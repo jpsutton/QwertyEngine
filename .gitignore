@@ -1,0 +1,43 @@
+# build output
+/build/
+/build-*/
+/dist/
+CMakeUserPresets.json
+compile_commands.json
+
+# packages
+*.AppImage
+*.flatpak
+*.pkg.tar.zst
+*.dmg
+*.zip
+
+# Original courseware and installers never belong here (docs/clean-room.md).
+*.exe
+*.dll
+*.msi
+*.cab
+*.iso
+*.bin
+*.dat
+*.wav
+*.mid
+*.avi
+*.smk
+*.bik
+
+# flatpak
+.flatpak-builder/
+/flatpak/build-dir/
+/flatpak/repo/
+
+# python / tooling caches
+__pycache__/
+*.pyc
+
+# editors / OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
