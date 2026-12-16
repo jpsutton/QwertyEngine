@@ -112,6 +112,12 @@ protected:
             m_caretState = !m_caretState;
             m_box->setCaretOn(m_caretState);
         }
+        // The bagged item leaves the screen while the next one is already on its way.
+        if (m_bag && m_bag->x() <= 48) {
+            m_bag->setVisible(false);
+            m_bag->stop();
+            m_bag = nullptr;
+        }
         if (!m_item || m_ending)
             return;
         // Arrival at the scanner.
@@ -133,12 +139,6 @@ protected:
             m_wordErrors = false;
             m_box->setVisible(true);
             drawBox();
-        }
-        if (m_state == State::Bagging && m_item->x() <= 48) {
-            m_item->setVisible(false);
-            m_item->stop();
-            m_state = State::Idle;
-            nextItem();
         }
     }
 
@@ -236,8 +236,12 @@ private:
             m_item->setPath(m_item->x(), m_item->y(), 48, m_y + 65, 6);
             m_item->setRate(m_itemRate + 60);
             m_item->start();
-            m_state = State::Bagging;
             effect(QStringLiteral("grocery.res"), QStringLiteral("PAPERBAG"));
+            // The next item is spawned right after every finished word (spec 06p1 §4.2 step 1).
+            m_bag = m_item;
+            m_item = nullptr;
+            m_state = State::Idle;
+            nextItem();
         } else {
             GameObj *splat = add(anim(m_splatId), GameObj::Kind::OneShot, 2, 100, m_splatPos);
             splat->setHideWhenDone(true);
@@ -259,7 +263,7 @@ private:
     QPoint m_splatPos;
     bool m_open = false, m_wordErrors = false, m_ending = false;
     State m_state = State::Idle;
-    GameObj *m_item = nullptr, *m_flash = nullptr;
+    GameObj *m_item = nullptr, *m_bag = nullptr, *m_flash = nullptr;
     SingleLineWindow *m_box = nullptr;
     QStringList m_words;
 };

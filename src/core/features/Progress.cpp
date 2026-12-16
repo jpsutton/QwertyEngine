@@ -84,12 +84,13 @@ QImage drawChart(const QSize &size, int axisX, int top, int base, const QVector<
     f.setPixelSize(11);
     f.setStyleStrategy(QFont::NoAntialias); // solid digits like the original's
     p.setFont(f);
-    for (int v = framed ? step : 0; v <= tickMax; v += step) { // the framed chart has no zero tick: the baseline is the zero
+    for (int v = 0; v <= tickMax; v += step) { // the framed chart has no zero tick (the baseline is the zero) but a 0 label
         const int y = base - int(v * scale);
         p.setPen(grey);
-        p.drawLine(axisX - 3, y, axisX, y);
+        if (!(framed && v == 0))
+            p.drawLine(axisX - 3, y, axisX, y);
         p.setPen(Qt::black);
-        p.drawText(QRect(0, y - 6, axisX - 6, 12), Qt::AlignRight | Qt::AlignVCenter, QString::number(v));
+        p.drawText(QRect(0, y - 6, axisX - (framed ? 5 : 6), 12), Qt::AlignRight | Qt::AlignVCenter, QString::number(v));
     }
     for (int i = 0; i < barGroups.size(); ++i) {
         const double cx = firstCentre + i * pitch;
@@ -102,7 +103,7 @@ QImage drawChart(const QSize &size, int axisX, int top, int base, const QVector<
         }
         if (!barGroups[i].label.isEmpty()) {
             p.setPen(Qt::black);
-            p.drawText(QRectF(cx - pitch / 2, base + 6, pitch, 14), Qt::AlignHCenter | Qt::AlignTop, barGroups[i].label);
+            p.drawText(QRectF(cx - pitch / 2 + (framed ? 2 : 0), base + 6, pitch, 14), Qt::AlignHCenter | Qt::AlignTop, barGroups[i].label);
         }
     }
     p.end();

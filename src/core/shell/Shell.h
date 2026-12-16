@@ -167,6 +167,9 @@ public:
     TextBox *textBox(int id) const;
     EditBox *editBox(int id) const;
     void setControlFocus(int id);
+    // Windows sends a synthetic pointer move when a window opens or closes under a resting pointer
+    // (spec 03 §8.5): hover is re-evaluated at the last known position.
+    void scheduleHoverRefresh();
     void setRadioChecked(int id, bool checked);
 
     // Help and message boxes (spec 03 §9).
@@ -305,9 +308,6 @@ private:
     bool m_featurePartScreen = false;
     QPoint m_pointer;
     bool m_pointerKnown = false, m_hoverRefreshPending = false;
-    // Windows sends a synthetic pointer move when a window opens or closes under a resting pointer
-    // (spec 03 §8.5): hover is re-evaluated at the last known position.
-    void scheduleHoverRefresh();
     bool m_layered = false; // spec 03 §5.3 "layered" flag for EXTENSION scripts
     QStringList m_history;
     QStringList m_visited;

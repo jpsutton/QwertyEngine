@@ -370,6 +370,7 @@ private:
             // Shown enabled and highlighted during its row, even when it is disabled otherwise.
             sh.setControl(m_tourRows[m_tourRow].control, ButtonOp::Enable);
             sh.setControl(m_tourRows[m_tourRow].control, ButtonOp::Highlight);
+            sh.setControlFocus(m_tourRows[m_tourRow].control); // the row's control takes the focus from Start (LT1)
         }
     }
 
