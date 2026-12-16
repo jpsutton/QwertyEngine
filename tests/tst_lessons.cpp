@@ -367,9 +367,12 @@ private slots:
         const QByteArray words = list({"alpha", "beta", "gamma"});
         TextGenerator gen([&](int) { return words; }, rng);
         const QString t = gen.randomWords(9019, 40);
-        QCOMPARE(t.size(), 40);
+        // Whole entries only; the text is not cut to the target (spec 04 §5.1): its length lies between
+        // target - 1 and target + longest entry - 1.
+        QVERIFY(t.size() >= 39 && t.size() <= 40 + 5 - 1);
+        QVERIFY(!t.endsWith(QLatin1Char(' ')));
         for (const QString &w : t.split(QLatin1Char(' '), Qt::SkipEmptyParts))
-            QVERIFY(QStringLiteral("alpha").startsWith(w) || QStringLiteral("beta").startsWith(w) || QStringLiteral("gamma").startsWith(w));
+            QVERIFY(w == QStringLiteral("alpha") || w == QStringLiteral("beta") || w == QStringLiteral("gamma"));
     }
 
     void dictionaryWordsAvoidUnknownKeys()

@@ -187,7 +187,7 @@ protected:
             m_peng->restart();
             effect(QStringLiteral("penguin.res"), QStringLiteral("PGPDIVE"));
             const int wait = m_peng->anim().frameCount() * m_peng->anim().frameDelayMs();
-            QTimer::singleShot(wait + 100, this, [this]() { QTimer::singleShot(3000, this, [this]() { finale(); }); });
+            QTimer::singleShot(wait, this, [this]() { finale(); }); // no pause after the dive (spec 06p2 §3.9)
         } else {
             QTimer::singleShot(3000, this, [this]() { finale(); });
         }

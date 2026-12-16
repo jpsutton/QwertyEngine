@@ -673,6 +673,7 @@ void Shell::buildScreen(const ScreenScript &s)
     for (const ButtonDef &bd : s.buttons)
         addButtonHot(bd, Hot::Kind::ScreenButton, kZButtons);
     m_stage.touch();
+    scheduleHoverRefresh();
     // The trailing EXTENSION line goes through Navigate: a script name or a feature.
     if (!s.extension.isEmpty()) {
         m_layered = true; // ... and one that ends with an EXTENSION line sets it
@@ -733,6 +734,7 @@ void Shell::buildExtension(const ScreenScript &s, bool chainedFromScreen)
     m_featurePartScreen = !s.fullScreen;
     createFeature(s.feature);
     m_stage.touch();
+    scheduleHoverRefresh();
 }
 
 void Shell::buildTransition(const ScreenScript &s)
@@ -1131,6 +1133,8 @@ void Shell::closeMenu()
 
 void Shell::mouseMove(const QPoint &p)
 {
+    m_pointer = p;
+    m_pointerKnown = true;
     if (m_dialog) {
         m_dialog->mouseMove(p);
         return;
@@ -1587,7 +1591,8 @@ void Shell::showMessage(const QString &text, const std::vector<int> &buttons, st
 {
     // Yes/No boxes (DIALOG 209) always use board 13100, whatever the screen's own board is (spec 03 §9.4).
     const bool yesNo = buttons.size() == 2 && buttons[0] == 6 && buttons[1] == 7;
-    dialogs::showMavisSays(*this, text, buttons, std::move(result), yesNo ? 13100 : m_mavisBoard, focusButton);
+    dialogs::showMavisSays(*this, text, buttons, std::move(result), yesNo ? 13100 : m_mavisBoard,
+                             focusButton ? focusButton : (yesNo ? 7 : 0)); // Yes/No boxes start with No focused (03 §9.4)
 }
 
 void Shell::openDialog(std::unique_ptr<Dialog> dialog)
@@ -1601,6 +1606,18 @@ void Shell::openDialog(std::unique_ptr<Dialog> dialog)
         leaveHot(m_hovered);
     m_tipTimer.stop();
     m_dialog = std::move(dialog);
+    scheduleHoverRefresh();
+}
+
+void Shell::scheduleHoverRefresh()
+{
+    if (!m_pointerKnown || m_hoverRefreshPending)
+        return;
+    m_hoverRefreshPending = true;
+    QTimer::singleShot(0, this, [this]() {
+        m_hoverRefreshPending = false;
+        mouseMove(m_pointer);
+    });
 }
 
 void Shell::closeDialog(Dialog *which)
@@ -1625,6 +1642,7 @@ void Shell::closeDialog(Dialog *which)
         }
     }
     m_stage.touch();
+    scheduleHoverRefresh();
 }
 
 // ---------------------------------------------------------------------- sound

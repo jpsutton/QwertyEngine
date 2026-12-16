@@ -45,6 +45,11 @@ that depends on one. See [docs/clean-room.md](docs/clean-room.md).
 | 36 | `spec/05-users-settings-progress-5.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `ae06c6e95033457c…`; replaces spec 05-4: custom folder case, designer labels 1174/1176, wizard text/LD5/LD6, ergonomics help text |
 | 37 | `spec/06-games-part1-3.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `b89bec9fbaaf47d8…`; replaces spec 06p1-2: Road Race pause pace car |
 | 38 | `spec/06-games-part2-4.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `42882b31fcd3f668…`; replaces spec 06p2-3: altitude and crash details, Creature Lab swirls hidden |
+| 39 | `spec/03-ui-framework-and-scripts-5.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `89bf9b7e1d5a46b5…`; replaces spec 03-4: Progress disabled on designer/VCR/practice, hover refresh, Yes/No initial focus, disclaimer dialog units |
+| 40 | `spec/04-lessons-and-typing-engine-7.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `7aed9e8aa807103e…`; replaces spec 04-6: text ends on a whole word, recent-list/History, L15 |
+| 41 | `spec/05-users-settings-progress-6.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `f9ed26db1e2ff17f…`; replaces spec 05-5: savedQuizSub carry-over, ergonomics stored ratings, L15, designer ASK box, title edit hover |
+| 42 | `spec/06-games-part2-5.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `bf70ba78f283d23f…`; replaces spec 06p2-4: Penguin end timing, FOA instruments/strip/descent clock |
+| 43 | `spec/08-hub-screens-3.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `c88f0ffe680c8c95…`; replaces spec 08-2: History enable rule |
 
 ## Design decisions
 

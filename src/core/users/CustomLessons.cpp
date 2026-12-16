@@ -76,7 +76,9 @@ bool saveCustomLesson(const QString &dir, const QString &fileName, const LessonR
             *error = f.errorString();
         return false;
     }
-    f.write(writeLessonFile(lesson));
+    LessonRecord stored = lesson;
+    stored.optionFlags[15] = 1; // every file the original writes has L15 = 1 (spec 05 §6.2)
+    f.write(writeLessonFile(stored));
     return true;
 }
 

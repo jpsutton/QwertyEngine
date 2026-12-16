@@ -395,7 +395,10 @@ private:
     {
         Shell &sh = shell();
         const bool running = m_state == State::Typing;
-        const bool hasHistory = !m_session.user().recent.isEmpty();
+        // History needs a recent lesson of the current typing mode (spec 08 §5.2).
+        bool hasHistory = false;
+        for (const LessonRecord &lr : m_session.user().recent)
+            hasHistory |= int(lr.mode) == m_session.mode();
         const Course &c = course();
         const bool sub0 = c.script().sub == 0;
         const bool designer = sh.appMode() == 3;
@@ -615,7 +618,7 @@ private:
     void lessonEnded(const LessonResult &r)
     {
         Shell &sh = shell();
-        m_runner.finishDisplay(r.end != LessonResult::End::Quit, r.end == LessonResult::End::Completed);
+        m_runner.finishDisplay(r.end != LessonResult::End::Quit, r.end == LessonResult::End::Completed, sh.appMode() == 3);
         m_state = State::Idle;
         m_completedThis = r.end == LessonResult::End::Completed;
         if (m_placement && r.end == LessonResult::End::Completed) {
@@ -676,6 +679,7 @@ private:
                     return;
                 }
                 s3.setAppMode(0);
+                m_runner.clear();
                 if (course().placementPending()) {
                     s3.navigate(QStringLiteral("TryLesson"));
                     return;

@@ -126,7 +126,9 @@ Evaluation evaluateLesson(Session &session, LessonItem &item, const LessonResult
     const CurriculumRecord courseLesson = course.current();
 
     // The recent-lesson list: at every lesson end, twice for time expired / too many errors.
-    addToRecent(session, item, (e.outcome == 3 || e.outcome == 4) ? 2 : 1);
+    // INTRO and DRILL lessons that end normally never reach this step in the original (spec 04 §9.2).
+    if (!((item.windowType == 0 || item.windowType == 1) && e.outcome >= 5))
+        addToRecent(session, item, (e.outcome == 3 || e.outcome == 4) ? 2 : 1);
 
     // Any lesson end on the lesson screen in course mode clears the placement flag.
     if (courseMode && !game)

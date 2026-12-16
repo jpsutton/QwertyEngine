@@ -101,7 +101,10 @@ QString TextGenerator::randomWords(int listId, int target)
             continue;
         text += e + QLatin1Char(' ');
     }
-    return text.left(target);
+    // Whole entries only: the text is not cut to the target, only its final blank is removed (spec 04 §5.1).
+    if (text.endsWith(QLatin1Char(' ')))
+        text.chop(1);
+    return text;
 }
 
 QString TextGenerator::entries(int listId, int target)

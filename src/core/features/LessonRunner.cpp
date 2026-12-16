@@ -328,13 +328,14 @@ LessonResult LessonRunner::result(LessonResult::End end) const
 
 // After the lesson: the typing window goes away (the Mavis panel takes its place); the pie,
 // the counters and the hands stay, the hands at rest after a completed lesson.
-void LessonRunner::finishDisplay(bool resetHands, bool fullPie)
+void LessonRunner::finishDisplay(bool resetHands, bool fullPie, bool keepWindow)
 {
     m_timer.stop();
     m_blink.stop();
     m_running = false;
-    m_window.reset();
-    if (m_guide) {
+    if (!keepWindow)
+        m_window.reset();
+    if (m_guide && !keepWindow) {
         m_shell.stage().remove(m_guide);
         m_guide.reset();
     }
