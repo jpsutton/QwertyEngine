@@ -554,8 +554,11 @@ private:
                 m->setVisible(false);
                 shell().stopMusic();
                 playOnce(QString::fromLatin1(kDest[m_dest].music));
-                // The arrival movie (Smacker) is not played yet; give the music a moment instead.
-                after(3000, [this]() { finish(false); });
+                // The arrival movie (a key or click skips it), then the end dialog.
+                static const char *movies[3] = {"Nshd.smk", "Shgl.smk", "Elot.smk"};
+                const QString file = shell().install().contentFile(QString::fromLatin1(movies[m_dest]));
+                if (!shell().playMovie(file, QPoint(0, 0), true, [this]() { finish(false); }))
+                    after(3000, [this]() { finish(false); });
             });
         });
     }

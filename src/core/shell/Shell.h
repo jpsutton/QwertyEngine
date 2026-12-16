@@ -7,6 +7,7 @@
 #include "shell/Dialog.h"
 #include "shell/Feature.h"
 #include "shell/GameInstall.h"
+#include "shell/Movie.h"
 #include "shell/ScreenScript.h"
 
 #include <QElapsedTimer>
@@ -216,6 +217,12 @@ public:
         m_moviePlayer = std::move(player);
     }
     bool movieActive() const { return m_movieActive; }
+    // Play a Smacker or FLC movie over the screen with its top-left at `pos` (spec 07 §3.2).
+    // `done` runs when it ended or was skipped; false when the file cannot be played (the caller
+    // then goes on as if it had finished). A skippable movie ends on a key, a click or when the
+    // application is deactivated.
+    bool playMovie(const QString &path, const QPoint &pos, bool skippable, std::function<void()> done);
+    void endMovie();
 
     // Shut the application down.
     void quit();
@@ -323,6 +330,9 @@ private:
     // Transitions and deferred navigation.
     QString m_transitionResult;
     bool m_movieActive = false;
+    bool m_movieSkippable = true;
+    std::unique_ptr<Movie> m_movie;
+    std::function<void()> m_movieDone;
     bool m_transitionDone = false;
     QStringList m_pendingNavigation;
     std::function<bool(const QString &, const QPoint &, bool)> m_moviePlayer;

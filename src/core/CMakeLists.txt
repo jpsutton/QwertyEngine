@@ -37,6 +37,7 @@ qt_add_library(qwertyengine_core STATIC
     shell/Controls.cpp
     shell/Dialog.cpp
     shell/Feature.cpp
+    shell/Movie.cpp
     shell/GameInstall.cpp
     shell/ScreenScript.cpp
     shell/Shell.cpp
@@ -56,6 +57,7 @@ qt_add_library(qwertyengine_core STATIC
     users/UserRecord.cpp
     users/UserStore.cpp
     res/Dib.cpp
+    res/Smacker.cpp
     res/FileUtil.cpp
     res/Flc.cpp
     res/IniFile.cpp

@@ -25,6 +25,10 @@ public:
     bool visible = true;
     bool opaque = false;   // backgrounds: every pixel hits and covers
     bool passThrough = false; // never the target of a hit test (labels, overlays)
+    // The bitmap this sprite was converted from, so that it can be converted again when the
+    // screen palette changes (the original draws raw indices against the current palette).
+    std::shared_ptr<const Bitmap> origin;
+    bool originTransparent = true;
 
     QRect rect() const { return QRect(pos, source.size()); }
     // True when stage point `p` lies on a visible, non-transparent pixel.
@@ -34,6 +38,9 @@ public:
 };
 
 using SpritePtr = std::shared_ptr<Sprite>;
+
+// Convert `sprite->origin` again for the screen palette `screen` (no-op without an origin).
+void reconvertSprite(Sprite &sprite, const Palette &screen);
 
 // Convert palette indices to colours. Pixels whose index (after `translation`,
 // when given and `keyOnTranslated`) or raw value equals `key` become transparent

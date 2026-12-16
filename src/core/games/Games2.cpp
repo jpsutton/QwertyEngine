@@ -133,12 +133,17 @@ protected:
         m_open = false;
         m_box->setVisible(false);
         shell().stopMusic();
-        playOnce(outcome == 5 ? QStringLiteral("GrWin.wav") : QStringLiteral("GrLose.wav"));
-        QTimer::singleShot(1500, this, [this, outcome]() {
+        const bool lose = outcome == 4;
+        playOnce(lose ? QStringLiteral("GrLose.wav") : QStringLiteral("GrWin.wav"));
+        // The modal result movie, then the end dialog.
+        auto endDialog = [this, outcome]() {
             const QString text = outcome == 4 ? shell().str(7303) : QString();
             const QString result = resultText();
             showEndDialog(text.isEmpty() ? result : text);
-        });
+        };
+        const QString movie = shell().install().contentFile(lose ? QStringLiteral("grocfail.smk") : QStringLiteral("grocrwrd.smk"));
+        if (!shell().playMovie(movie, QPoint(0, 0), false, endDialog))
+            QTimer::singleShot(1500, this, endDialog);
     }
 
 private:
