@@ -15,7 +15,7 @@ void openHistoryDialog(Shell &shell, std::function<void(const LessonRecord &)> o
 
 // The Custom Lesson dialog (button 1020, spec 08 §5.7), or with `speedTest` the Speed
 // Test area's chooser (OK instead of Start Lesson).
-void openCustomDialog(Shell &shell, bool speedTest, std::function<void(const LessonRecord &)> onChosen);
+void openCustomDialog(Shell &shell, bool speedTest, std::function<void(const LessonRecord &)> onChosen, std::function<void()> onCancel = {});
 
 // The Undelete dialog (spec 05 §6.5); `done` runs after the dialog closed and the
 // remembered lessons were restored.

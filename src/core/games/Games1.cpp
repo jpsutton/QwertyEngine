@@ -550,7 +550,7 @@ protected:
         // The modal result movie (552x240 at (46,97)), then two seconds, then the end dialog.
         const QString movie = shell().install().contentFile(win ? QStringLiteral("subrward.smk") : QStringLiteral("subfail.smk"));
         auto after = [this, outcome]() { QTimer::singleShot(2000, this, [this, outcome]() { showSubEnd(outcome); }); };
-        if (!shell().playMovie(movie, QPoint(46, 97), false, after))
+        if (!shell().playMovie(movie, QPoint(46, 97), false, after, true))
             after();
     }
 

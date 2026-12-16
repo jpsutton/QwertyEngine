@@ -160,7 +160,7 @@ void buildSummary(State &s)
     d->addText(QRect(QPoint(252, 58) + kPage, QSize(228, 132)), statusText(s, ms, mode, goal, level), dialogFont, Qt::black,
                Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap);
     s.defaultText = sh.str(7549);
-    s.helpText = d->addText(QRect(QPoint(40, 275) + kPage, QSize(450, 30)), s.defaultText, Fonts::font(Fonts::Arial), Qt::black,
+    s.helpText = d->addText(QRect(QPoint(40, 275) + kPage, QSize(450, 30)), s.defaultText, Fonts::font(Fonts::Dialog), Qt::black,
                             Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap);
 
     // The chart: AWPM (front), WPM, goal (back).
@@ -241,7 +241,7 @@ void buildOverTime(State &s)
 
     d->addButton(2206, QPoint(359, 214) + kPage);
     s.defaultText = sh.str(7551);
-    s.helpText = d->addText(QRect(QPoint(40, 285) + kPage, QSize(450, 46)), s.defaultText, Fonts::font(Fonts::Arial), Qt::black,
+    s.helpText = d->addText(QRect(QPoint(40, 285) + kPage, QSize(450, 46)), s.defaultText, Fonts::font(Fonts::Dialog), Qt::black,
                             Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap);
 }
 
@@ -314,7 +314,7 @@ void buildKeyProf(State &s)
     d->addImage(img, QPoint(0, 0));
 
     s.defaultText = sh.str(ten ? 7560 : 7550);
-    s.helpText = d->addText(QRect(QPoint(40, 285) + kPage, QSize(450, 40)), s.defaultText, Fonts::font(Fonts::Arial), Qt::black,
+    s.helpText = d->addText(QRect(QPoint(40, 285) + kPage, QSize(450, 40)), s.defaultText, Fonts::font(Fonts::Dialog), Qt::black,
                             Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap);
 }
 

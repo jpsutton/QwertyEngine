@@ -136,7 +136,7 @@ bool leavePage(const std::shared_ptr<State> &s)
         if (s->goal < min) {
             QString msg = shell.install().exeText("Please enter a goal speed of at least",
                                                   QStringLiteral("Please enter a goal speed of at least %d"));
-            shell.showMessage(msg.replace(QStringLiteral("%d"), QString::number(min)), {1});
+            dialogs::showSystemMessage(shell, shell.str(36).section(QLatin1Char('\n'), 0, 0), msg.replace(QStringLiteral("%d"), QString::number(min)), false, {}, QSize(300, 130));
             return false;
         }
     }

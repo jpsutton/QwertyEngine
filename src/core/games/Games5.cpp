@@ -557,7 +557,7 @@ private:
                 // The arrival movie (a key or click skips it), then the end dialog.
                 static const char *movies[3] = {"Nshd.smk", "Shgl.smk", "Elot.smk"};
                 const QString file = shell().install().contentFile(QString::fromLatin1(movies[m_dest]));
-                if (!shell().playMovie(file, QPoint(0, 0), true, [this]() { finish(false); }))
+                if (!shell().playMovie(file, QPoint(0, 0), true, [this]() { finish(false); }, true))
                     after(3000, [this]() { finish(false); });
             });
         });

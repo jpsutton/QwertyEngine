@@ -164,6 +164,11 @@ void showHelp(Shell &shell, const QString &text, int boardBitmap, std::function<
 // order. `result` receives the id of the pressed button (Cancel/other closes: 2).
 void showMavisSays(Shell &shell, const QString &text, const std::vector<int> &buttons, std::function<void(int)> result,
                    int boardBitmap = 0);
+// A plain system-style dialog (grey, caption bar, centred text, OK and optionally Cancel push buttons)
+// as the original's standard message boxes and the video-viewer disclaimer (spec 03 §9.6).
+// `result` receives 1 (OK) or 2 (Cancel).
+void showSystemMessage(Shell &shell, const QString &caption, const QString &text, bool withCancel, std::function<void(int)> result,
+                       const QSize &size = QSize(481, 219));
 // The About box (board 3023).
 void showAbout(Shell &shell, std::function<void()> onClosed = {});
 

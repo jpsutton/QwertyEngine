@@ -145,7 +145,7 @@ protected:
             showEndDialog(text.isEmpty() ? result : text);
         };
         const QString movie = shell().install().contentFile(lose ? QStringLiteral("grocfail.smk") : QStringLiteral("grocrwrd.smk"));
-        if (!shell().playMovie(movie, QPoint(0, 0), false, endDialog))
+        if (!shell().playMovie(movie, QPoint(0, 0), false, endDialog, true))
             QTimer::singleShot(1500, this, endDialog);
     }
 

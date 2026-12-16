@@ -29,6 +29,9 @@ public:
     // Remove the picture and the sound without calling `finished`.
     void stop();
     bool playing() const { return m_playing; }
+    // Keep the last frame on the stage after the end (until the movie object is destroyed).
+    void setHoldLast(bool hold) { m_holdLast = hold; }
+    bool holding() const { return m_holdLast && m_sprite; }
     // Advance to the frame that belongs to the clock; returns true while still playing.
     bool update();
 
@@ -51,6 +54,7 @@ private:
     int m_frames = 0, m_shown = -1;
     qint64 m_t0 = 0;
     bool m_playing = false;
+    bool m_holdLast = false;
     std::function<void()> m_finished;
     PcmClipPtr m_clip;
     QPoint m_pos;

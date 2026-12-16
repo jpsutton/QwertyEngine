@@ -33,6 +33,7 @@ public:
         int appMode = 0;
         int timeLimit = 0;          // seconds, 0 for none
         int errorLimit = 231;
+        bool speedTick = false;     // Practice / Speed Test: the speed counter follows a one-second tick
     };
 
     LessonRunner(Shell &shell, Session &session, QObject *parent = nullptr);
