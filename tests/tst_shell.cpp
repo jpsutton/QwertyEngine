@@ -345,6 +345,23 @@ private slots:
         QCOMPARE(result, 6);
     }
 
+    void aDialogOpenedOverAnotherStacksAndTheFirstSurvives()
+    {
+        int first = 0, second = 0;
+        m_shell->navigate(QStringLiteral("mvTest.fsc"));
+        m_shell->showMessage(QStringLiteral("Under"), {6, 7}, [&](int id) { first = id; });
+        m_shell->showMessage(QStringLiteral("Over"), {6, 7}, [&](int id) { second = id; });
+        QKeyEvent esc(QEvent::KeyPress, Qt::Key_Escape, Qt::NoModifier);
+        m_shell->keyPress(&esc); // closes the top box only
+        QCOMPARE(second, 2);
+        QCOMPARE(first, 0);
+        QVERIFY(m_shell->dialogOpen());
+        m_shell->keyPress(&esc);
+        QCOMPARE(first, 2);
+        QVERIFY(!m_shell->dialogOpen());
+        m_shell->idle(); // the closed dialogs are destroyed here
+    }
+
     void escapeClosesAMessageBoxWithResultTwo()
     {
         int result = 0;
