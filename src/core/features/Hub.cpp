@@ -120,7 +120,9 @@ public:
             showHelp(63659);
         } else {
             Hot *a = shell().controlHot(12129), *b = shell().controlHot(12164), *c = shell().controlHot(12511);
-            const bool overButton = (a && a->sprite->hits(p)) || (b && b->sprite->hits(p)) || (c && c->sprite->hits(p));
+            // Disabled controls report no hover, so over one the default (empty) help shows.
+            auto over = [&](Hot *h) { return h && !h->disabled && h->sprite->hits(p); };
+            const bool overButton = over(a) || over(b) || over(c);
             if (!overButton)
                 showHelp(63659);
         }

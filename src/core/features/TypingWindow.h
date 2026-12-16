@@ -75,6 +75,7 @@ struct KeyGuideTexts {
     QString str41258;       // exe strings used in the sentence
     QString str15, str16;
     QString str59, str60, str61, str62; // Tab and Backspace wordings
+    QString str41253, str41254;         // a character without a standard key location
 };
 
 // `key` is the character to press (Enter as '\r'); `fingerWording` selects the Keys &

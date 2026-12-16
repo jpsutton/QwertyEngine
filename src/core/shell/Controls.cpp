@@ -134,7 +134,7 @@ QRect ListBox::thumbRect() const
     const int travel = qMax(0, m_trackH - m_thumbH);
     const int maxFirst = qMax(1, int(m_items.size()) - visibleRows());
     const int y = trackTop + (m_items.size() > visibleRows() ? travel * m_first / maxFirst : 0);
-    return QRect(m_rect.width() - m_barW, y, m_barW, m_thumbH);
+    return QRect(barX(), y, m_barW, m_thumbH);
 }
 
 void ListBox::redraw()
@@ -143,7 +143,7 @@ void ListBox::redraw()
     img.fill(m_background);
     QPainter p(&img);
     p.setFont(Fonts::font(Fonts::Dialog));
-    const int textW = m_rect.width() - m_barW;
+    const int textW = barX();
     const int rows = visibleRows();
     for (int r = 0; r < rows; ++r) {
         const int index = m_first + r;
@@ -167,13 +167,18 @@ void ListBox::redraw()
     auto frame = [&](const Bitmap &b, int index) -> QImage {
         if (b.isNull())
             return QImage();
-        const SpritePtr s = makeBitmapSprite(b, m_stage.palette());
+        const SpritePtr s = makeBitmapSprite(b, m_stage.palette(), true, 0);
         return stripFrame(s, index);
     };
-    p.drawImage(barTop, frame(m_up, 0));
-    p.drawImage(barTop + QPoint(0, m_arrowH), frame(m_track, 0));
-    p.drawImage(barTop + QPoint(0, m_arrowH + m_trackH), frame(m_down, 0));
-    p.drawImage(thumbRect().topLeft(), frame(m_thumb, m_dragThumb ? 2 : 0));
+    // All parts show frame 1 while the list has the focus (spec 03 §8.6).
+    const int idle = m_focused ? 1 : 0;
+    p.drawImage(barTop, frame(m_up, idle));
+    p.drawImage(barTop + QPoint(0, m_arrowH), frame(m_track, idle));
+    p.drawImage(barTop + QPoint(0, m_arrowH + m_trackH), frame(m_down, idle));
+    p.drawImage(thumbRect().topLeft(), frame(m_thumb, m_dragThumb ? 2 : idle));
+    // The bar sits 3 px left of the right edge; those last columns are not painted.
+    p.setCompositionMode(QPainter::CompositionMode_Source);
+    p.fillRect(QRect(m_rect.width() - 3, 0, 3, m_rect.height()), Qt::transparent);
     p.end();
     m_stage.touch();
 }
@@ -181,7 +186,7 @@ void ListBox::redraw()
 int ListBox::rowAt(const QPoint &p) const
 {
     const QPoint local = p - m_rect.topLeft();
-    if (local.x() < 0 || local.x() >= m_rect.width() - m_barW || local.y() < 0 || local.y() >= m_rect.height())
+    if (local.x() < 0 || local.x() >= barX() || local.y() < 0 || local.y() >= m_rect.height())
         return -1;
     const int row = m_first + local.y() / rowHeight();
     return row < m_items.size() ? row : -1;
@@ -201,7 +206,7 @@ bool ListBox::mousePress(const QPoint &p, Qt::MouseButton b, qint64 nowMs)
     if (!m_sprite->visible || !m_rect.contains(p) || b != Qt::LeftButton || !m_enabled)
         return false;
     const QPoint local = p - m_rect.topLeft();
-    if (local.x() >= m_rect.width() - m_barW) {
+    if (local.x() >= barX()) {
         if (local.y() < m_arrowH) {
             scrollTo(m_first - 1);
         } else if (local.y() >= m_arrowH + m_trackH) {

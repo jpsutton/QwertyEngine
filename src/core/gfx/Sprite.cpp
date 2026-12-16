@@ -44,18 +44,27 @@ SpritePtr makeBackground(const QImage &indexed)
     return s;
 }
 
-SpritePtr makeBitmapSprite(const Bitmap &bitmap, const Palette &screen, bool transparent)
+static int effectiveKey(const Bitmap &bitmap, bool transparent, int key)
+{
+    if (key == -1 || (key == -2 && !transparent))
+        return -1;
+    return key >= 0 ? key : bitmap.keyIndex;
+}
+
+SpritePtr makeBitmapSprite(const Bitmap &bitmap, const Palette &screen, bool transparent, int keyOverride)
 {
     auto s = std::make_shared<Sprite>();
     const Palette own = paletteOf(bitmap.image);
     const Translation table = nearestTranslation(own, screen);
     const Translation *use = isIdentity(table) ? nullptr : &table;
-    const int key = transparent ? (use ? table[size_t(bitmap.keyIndex)] : bitmap.keyIndex) : -1;
+    const int raw = effectiveKey(bitmap, transparent, keyOverride);
+    const int key = raw < 0 ? -1 : (use ? table[size_t(raw)] : raw);
     s->image = colorize(bitmap.image, use, screen, key, true);
     s->source = s->image.rect();
-    s->opaque = !transparent;
+    s->opaque = raw < 0;
     s->origin = std::make_shared<Bitmap>(bitmap);
     s->originTransparent = transparent;
+    s->originKey = keyOverride;
     return s;
 }
 
@@ -67,7 +76,8 @@ void reconvertSprite(Sprite &sprite, const Palette &screen)
     const Palette own = paletteOf(bitmap.image);
     const Translation table = nearestTranslation(own, screen);
     const Translation *use = isIdentity(table) ? nullptr : &table;
-    const int key = sprite.originTransparent ? (use ? table[size_t(bitmap.keyIndex)] : bitmap.keyIndex) : -1;
+    const int raw = effectiveKey(bitmap, sprite.originTransparent, sprite.originKey);
+    const int key = raw < 0 ? -1 : (use ? table[size_t(raw)] : raw);
     sprite.image = colorize(bitmap.image, use, screen, key, true);
 }
 

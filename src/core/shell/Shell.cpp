@@ -24,6 +24,8 @@ int Hot::frame() const
     }
     if (disabled)
         return 3;
+    if (kind == Kind::SubMenu && open)
+        return 0; // an open sub-menu's title is drawn normal (spec 03 §8.4)
     if (!highlight && kind != Kind::Control)
         return 0; // NO_HIGHLIGHT: the frame never changes
     if (state == State::Pressed)
@@ -421,7 +423,6 @@ void Shell::destroyFeature()
 
 void Shell::destroyScreen(bool keepBackground)
 {
-    m_focusControl = nullptr;
     clearHover();
     destroyFeature();
     m_featurePartScreen = false;
@@ -464,7 +465,7 @@ void Shell::addButtonHot(const ButtonDef &def, Hot::Kind kind, int z)
     if (bm.isNull() && def.bitmapId >= 0)
         bm = m_assets.anyBitmap(def.bitmapId);
     if (!bm.isNull()) {
-        h->sprite = makeBitmapSprite(bm, m_stage.palette());
+        h->sprite = makeBitmapSprite(bm, m_stage.palette(), true, 0); // key 0 (spec 07 §4.2)
         h->sprite->source = QRect(0, 0, qMin(def.size.width(), bm.image.width()), def.size.height())
                                 .intersected(h->sprite->image.rect());
     } else {
@@ -482,7 +483,7 @@ void Shell::addButtonHot(const ButtonDef &def, Hot::Kind kind, int z)
     if (def.hasPopup) {
         const Bitmap pb = m_assets.ctrl(def.popupBitmap);
         if (!pb.isNull()) {
-            h->popup = makeBitmapSprite(pb, m_stage.palette());
+            h->popup = makeBitmapSprite(pb, m_stage.palette(), true, -1); // popup labels are opaque
             h->popupFrameHeight = def.popupSize.height();
             h->popup->source = QRect(0, 0, qMin(def.popupSize.width(), pb.image.width()), def.popupSize.height())
                                    .intersected(h->popup->image.rect());
@@ -512,7 +513,7 @@ void Shell::addControlHot(const ControlDef &def)
         h->hidden = def.button.hidden;
         const Bitmap bm = m_assets.anyBitmap(def.id);
         if (!bm.isNull()) {
-            h->sprite = makeBitmapSprite(bm, m_stage.palette());
+            h->sprite = makeBitmapSprite(bm, m_stage.palette(), true, 0);
             h->frameHeight = bm.image.height() / h->frameCount;
             h->sprite->source = QRect(0, 0, bm.image.width(), h->frameHeight);
         } else {
@@ -555,7 +556,7 @@ void Shell::buildMenu(const QString &menuScriptName)
 
     const Bitmap bar = m_assets.mavis(m.barBitmap);
     if (!bar.isNull()) {
-        SpritePtr sp = makeBitmapSprite(bar, m_stage.palette());
+        SpritePtr sp = makeBitmapSprite(bar, m_stage.palette(), true, -1); // the menu bar is opaque
         sp->pos = m.barPos;
         sp->z = kZMenuBar;
         m_stage.add(sp);
@@ -564,7 +565,7 @@ void Shell::buildMenu(const QString &menuScriptName)
     if (m.hasTitleBar) {
         const Bitmap tb = m_assets.mavis(m.titleBitmap);
         if (!tb.isNull()) {
-            SpritePtr sp = makeBitmapSprite(tb, m_stage.palette());
+            SpritePtr sp = makeBitmapSprite(tb, m_stage.palette(), true, -1); // so is the title bar
             sp->pos = m.titlePos;
             sp->z = kZMenuBar;
             m_stage.add(sp);
@@ -931,6 +932,8 @@ void Shell::setControlFocus(int id)
         e->setFocused(e->controlId() == id);
     if (Hot *h = controlHot(id))
         focusHot(h);
+    else
+        focusHot(nullptr); // an edit field holds the focus: no push button is in frame 1
 }
 
 void Shell::setRadioChecked(int id, bool checked)
@@ -981,18 +984,12 @@ void Shell::hidePopup(Hot &h)
 void Shell::enterHot(Hot *h)
 {
     m_hovered = h;
-    // A control-panel button keeps the focus frame after the pointer left it, until another one
-    // is entered (spec round-3 report G4).
-    if (m_focusControl && m_focusControl != h) {
-        Hot *old = m_focusControl;
-        m_focusControl = nullptr;
-        if (!old->disabled && old->state == Hot::State::Hover) {
-            old->state = Hot::State::Normal;
-            refreshHot(*old);
-        }
-    }
     if (!h || h->disabled)
         return;
+    // Hovering a push button gives it the keyboard focus, whose frame 1 stays after the pointer
+    // left (spec 03 §8.5); radios and tabs do not take the focus this way.
+    if (h->kind == Hot::Kind::Control && !h->radio)
+        focusHot(h);
     if (h->highlight && h->state == Hot::State::Normal) {
         h->state = Hot::State::Hover;
         refreshHot(*h);
@@ -1012,9 +1009,7 @@ void Shell::leaveHot(Hot *h)
         return;
     if (h->kind == Hot::Kind::Control && m_feature)
         m_feature->controlHover(0);
-    if (h->kind == Hot::Kind::Control && !h->disabled && h->state == Hot::State::Hover) {
-        m_focusControl = h; // keeps its focus frame
-    } else if (!h->disabled && h->state != Hot::State::Normal) {
+    if (!h->disabled && h->state != Hot::State::Normal) {
         h->state = Hot::State::Normal;
         refreshHot(*h);
     }
@@ -1059,6 +1054,8 @@ void Shell::openMenu(Hot *sub)
     closeMenu();
     m_openMenu = sub;
     sub->open = true;
+    sub->state = Hot::State::Normal;
+    refreshHot(*sub);
     playEffect(3602);
     if (sub->items.empty())
         return;
@@ -1120,19 +1117,53 @@ void Shell::mouseMove(const QPoint &p)
         l->mouseMove(p);
     if (m_feature)
         m_feature->mouseMove(p);
-    if (m_openMenu) {
-        const QRect area = m_openMenu->itemArea;
-        if (!area.contains(p)) {
-            closeMenu();
+    // The hand-over of the hovered object (spec 03 §8.4): the top-most stage object under the
+    // pointer decides; only an empty spot or another accepting button changes anything.
+    Hot *under = nullptr;
+    bool anyObject = false;
+    const auto &sprites = m_stage.sprites();
+    for (auto it = sprites.rbegin(); it != sprites.rend(); ++it) {
+        const Sprite *sp = it->get();
+        if (!sp->visible || !sp->rect().contains(p))
+            continue;
+        if (sp->opaque && sp->z == 0)
+            continue; // screen backgrounds do not count
+        bool popup = false;
+        for (const auto &hot : m_hots)
+            popup |= hot->popup.get() == sp;
+        if (popup)
+            continue;
+        Hot *owner = hotForSprite(sp);
+        if (owner) {
+            if (owner->kind == Hot::Kind::MenuItem && !(owner->parent && owner->parent->open))
+                continue;
+            under = owner;
+            anyObject = true;
+            break;
         }
+        if (sp->passThrough)
+            continue;
+        anyObject = true; // a sprite that is not a button
+        break;
     }
-    Hot *h = hotAt(p);
-    if (h && h->kind == Hot::Kind::MenuItem && !(h->parent && h->parent->open))
-        h = nullptr;
-    if (h != m_hovered) {
-        leaveHot(m_hovered);
-        enterHot(h);
+    if (!anyObject) {
+        if (m_openMenu)
+            closeMenu();
+        if (m_hovered) {
+            leaveHot(m_hovered);
+            m_hovered = nullptr;
+        }
+        return;
     }
+    if (!under)
+        return; // over a non-button sprite: nothing changes
+    const bool accepts = !under->disabled && under->sprite && under->sprite->hits(p);
+    if (!accepts || under == m_hovered)
+        return;
+    if (m_openMenu && under != m_openMenu && std::find(m_openMenu->items.begin(), m_openMenu->items.end(), under) == m_openMenu->items.end())
+        closeMenu();
+    leaveHot(m_hovered);
+    enterHot(under);
 }
 
 void Shell::pressHot(Hot *h)
@@ -1147,6 +1178,14 @@ void Shell::pressHot(Hot *h)
 
 void Shell::mousePress(const QPoint &p, Qt::MouseButton b)
 {
+    if (!m_dialog && b == Qt::LeftButton && m_controls) {
+        for (const auto &l : m_controls->lists) {
+            const bool inside = l->visible() && l->rect().contains(p);
+            l->setFocused(inside);
+            if (inside)
+                focusHot(nullptr);
+        }
+    }
     if (m_movieActive) {
         if (m_movieSkippable && b == Qt::LeftButton)
             endMovie();

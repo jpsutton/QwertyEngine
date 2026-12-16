@@ -17,7 +17,7 @@ namespace qe {
 
 namespace {
 
-const QPoint kPageOrigin(322, 0); // page board 12587 (318x404) on the right-hand part of the window
+const QPoint kPageOrigin(322, 35); // page board 12587 (318x404) on the right-hand part of the window
 enum Page { Checklist = 0, Evaluation = 1 };
 
 // Pictures P[i][k] of the question pictures (spec 05 §8).
@@ -103,7 +103,7 @@ void showPage(const std::shared_ptr<State> &sp)
         p.end();
         d->addImage(bob, QPoint(0, 0));
     }
-    d->addImage(mavisImage(sh, 12587), kPageOrigin);
+    d->addImage(mavisImage(sh, 12587).copy(0, 0, 368, 357), kPageOrigin); // clipped to the page
 
     const QFont font = Fonts::font(Fonts::Dialog);
     const int i = s.i;

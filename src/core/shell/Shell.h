@@ -304,7 +304,6 @@ private:
     QStringList m_history;
     QStringList m_visited;
     QStringList m_loadedScripts;
-    Hot *m_focusControl = nullptr; // the control-panel button that last had the pointer
     int m_appMode = 0;
     int m_helpStringId = 0;
     int m_helpBoard = 13107;

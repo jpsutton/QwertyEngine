@@ -65,7 +65,7 @@ int GraphicDialog::addButton(int id, const QPoint &pos, int bitmapId)
     b.id = id;
     const Bitmap bm = shell().assets().anyBitmap(bitmapId >= 0 ? bitmapId : id);
     if (!bm.isNull()) {
-        b.sprite = makeBitmapSprite(bm, shell().stage().palette());
+        b.sprite = makeBitmapSprite(bm, shell().stage().palette(), true, 0);
         b.frameHeight = bm.image.height() / 4;
         b.sprite->source = QRect(0, 0, bm.image.width(), b.frameHeight);
     } else {
@@ -197,7 +197,7 @@ int GraphicDialog::addRadio(int id, const QPoint &pos)
     b.radio = true;
     const Bitmap bm = shell().assets().anyBitmap(id);
     if (!bm.isNull()) {
-        b.sprite = makeBitmapSprite(bm, shell().stage().palette());
+        b.sprite = makeBitmapSprite(bm, shell().stage().palette(), true, 0);
         b.frameHeight = bm.image.height() / 5;
         b.sprite->source = QRect(0, 0, bm.image.width(), b.frameHeight);
     } else {
@@ -337,7 +337,9 @@ void GraphicDialog::refresh(int index)
         const bool focused = b.hover || index == m_focus;
         frame = !b.enabled ? 3 : b.checked ? (focused ? 4 : 2) : (focused ? 1 : 0);
     } else if (b.tab) {
-        frame = !b.enabled ? 3 : b.checked ? 4 : b.pressed ? 2 : (b.hover || index == m_focus) ? 1 : 0;
+        // Tabs are radio buttons: disabled 3, selected + focused 4, selected 2, focused 1, else 0.
+        const bool focused = b.hover || index == m_focus;
+        frame = !b.enabled ? 3 : b.checked ? (focused ? 4 : 2) : (focused ? 1 : 0);
     } else if (!b.enabled) {
         frame = 3;
     } else if (b.pressed) {

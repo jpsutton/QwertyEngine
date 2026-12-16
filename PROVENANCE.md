@@ -26,6 +26,11 @@ that depends on one. See [docs/clean-room.md](docs/clean-room.md).
 | 17 | `spec/06-games-part2-1.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `868f1162cab4c81d…`; replaces spec 06p2: Penguin glyph placement/readout/spawn timing, Far Off Adventures launch sequence, timers from the 8th keystroke, lower-row tiles, early-finish flow; answers my round-4 questions |
 | 18 | `spec/04-lessons-and-typing-engine-2.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `1ec905ba88045600…`; replaces spec 04-1: §13 Practice / Speed Test answers (title typed, text filter, speed test background and keyboard, leaving) |
 | 19 | `spec/08-hub-screens-1.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `de56f1c4efc316b5…`; replaces spec 08: §4 Keys & Fingers key-guide rect confirmed, 10-key Enter label |
+| 20 | `spec/03-ui-framework-and-scripts-2.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `56ae55067f027dd3…`; replaces spec 03-1: round-3 corrections (transparency classes, focus, scroll bar, sub-menu closing, Mavis-says boxes, lesson menu states, tab frames) |
+| 21 | `spec/04-lessons-and-typing-engine-3.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `234bc569622388ee…`; replaces spec 04-2: hands, meters, checkpoint timing, typing window margin and caret, key guide layout, ► rule, Start after a result |
+| 22 | `spec/05-users-settings-progress-3.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `ed1580365f1b669f…`; replaces spec 05-1: registration page origin and selection, login help, page origins of settings/progress/wizard/ergonomics, tab frames |
+| 23 | `spec/07-audio-video-rendering-1.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `ea5b87c422723cec…`; replaces spec 07: §4.2 transparency per sprite class, §4.5 slot-2 line pitch |
+| 24 | `spec/08-hub-screens-2.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `7e00d8b3def53c5b…`; replaces spec 08-1: ► rule, long tour, Start after a result, box styles |
 
 ## Design decisions
 

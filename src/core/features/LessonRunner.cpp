@@ -12,7 +12,7 @@ LessonRunner::LessonRunner(Shell &shell, Session &session, QObject *parent) : QO
 {
     m_timer.setInterval(1000);
     connect(&m_timer, &QTimer::timeout, this, &LessonRunner::tick);
-    m_blink.setInterval(330);
+    m_blink.setInterval(530); // the system caret blink rate
     connect(&m_blink, &QTimer::timeout, this, [this]() {
         static bool on = true;
         on = !on;
@@ -267,6 +267,8 @@ void LessonRunner::updateDisplay()
         t.str60 = m_shell.str(60);
         t.str61 = m_shell.str(61);
         t.str62 = m_shell.str(62);
+        t.str41253 = m_shell.str(41253);
+        t.str41254 = m_shell.str(41254);
         QChar key = m_typing.expected();
         if (m_item->rec.mode == 1 && key == QLatin1Char(' '))
             key = QLatin1Char('\r');
@@ -301,7 +303,7 @@ LessonResult LessonRunner::result(LessonResult::End end) const
 
 // After the lesson: the typing window goes away (the Mavis panel takes its place); the pie,
 // the counters and the hands stay, the hands at rest after a completed lesson.
-void LessonRunner::finishDisplay(bool resetHands)
+void LessonRunner::finishDisplay(bool resetHands, bool fullPie)
 {
     m_timer.stop();
     m_blink.stop();
@@ -311,6 +313,8 @@ void LessonRunner::finishDisplay(bool resetHands)
         m_shell.stage().remove(m_guide);
         m_guide.reset();
     }
+    if (fullPie && m_pie)
+        m_pie->setFrame(m_pie->frameCount() - 1); // the full pie at the end
     if (resetHands) {
         if (m_leftHand)
             m_leftHand->setFrame(0);
@@ -354,6 +358,8 @@ bool LessonRunner::keyPress(QKeyEvent *e)
     const qint64 t = m_shell.now();
     const bool intro = m_item->windowType == 0;
     // In an INTRO lesson a wrong key shows "Try again."
+    if (onBeforeKey && onBeforeKey(m_typing))
+        return true;
     const TypingSession::Outcome out = m_typing.key(k, t);
     if (!out.accepted)
         return true;

@@ -29,6 +29,7 @@ public:
     // screen palette changes (the original draws raw indices against the current palette).
     std::shared_ptr<const Bitmap> origin;
     bool originTransparent = true;
+    int originKey = -2; // see makeBitmapSprite
 
     QRect rect() const { return QRect(pos, source.size()); }
     // True when stage point `p` lies on a visible, non-transparent pixel.
@@ -56,7 +57,10 @@ SpritePtr makeBackground(const QImage &indexed);
 // the screen palette by the nearest-colour rule; the key (first stored pixel) is
 // converted with the same table and a pixel is transparent iff its converted value
 // equals the converted key. `transparent` false draws it opaque.
-SpritePtr makeBitmapSprite(const Bitmap &bitmap, const Palette &screen, bool transparent = true);
+// `key`: -2 = the default (transparent when `transparent`, keyed on the bitmap's first stored
+// pixel), -1 = opaque, >= 0 = transparent with that raw index as the key (spec 07 §4.2 sprite
+// classes: buttons and control parts use key 0, bars and popups are opaque).
+SpritePtr makeBitmapSprite(const Bitmap &bitmap, const Palette &screen, bool transparent = true, int key = -2);
 
 // One frame of an animation sprite in "remap mode": the frame's raw indices go
 // through the translation (own palette -> screen palette); raw index 0 is

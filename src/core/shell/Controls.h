@@ -38,6 +38,13 @@ public:
     void setVisible(bool v);
     bool visible() const { return m_sprite->visible; }
     void setEnabled(bool e) { m_enabled = e; }
+    void setFocused(bool f)
+    {
+        if (f != m_focused) {
+            m_focused = f;
+            redraw();
+        }
+    }
     QRect rect() const { return m_rect; }
     int controlId() const { return m_id; }
     SpritePtr sprite() const { return m_sprite; }
@@ -78,6 +85,9 @@ private:
     int m_trackH = 64;
     int m_thumbH = 13;
     int m_barW = 24;
+    bool m_focused = false;
+    // The scroll bar's left edge: 27 px from the right (the last 3 columns stay unpainted).
+    int barX() const { return m_rect.width() - 27; }
     bool m_dragThumb = false;
     int m_dragOffset = 0;
     qint64 m_lastClick = -1000;
