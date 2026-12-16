@@ -2,6 +2,7 @@
 // The Practice area, the Speed Test area and Keys & Fingers (spec 04 §13, spec 08 §4, §5.9).
 #include "features/Areas.h"
 
+#include "features/LessonDialogs.h"
 #include "features/LessonRunner.h"
 #include "features/Progress.h"
 #include "features/TypingWindow.h"
@@ -101,6 +102,7 @@ public:
     {
         Shell &sh = shell();
         sh.setBackground(11004);
+        sh.setAppMode(1);
         sh.applyCommonFeatureState();
         m_keyboard = drawKeyboardPicture(sh, m_session);
         const int age = m_session.user().user.ageGroup;
@@ -448,8 +450,15 @@ private:
         });
     }
 
-    // The custom-lesson chooser (dialog 119) is part of the custom lesson work (spec 05 §6).
-    void customTest() { entryPanel(); }
+    // The custom-lesson chooser in speed-test mode (dialog 119, spec 04 §13.3).
+    void customTest()
+    {
+        openCustomDialog(shell(), true, [this](const LessonRecord &r) {
+            m_item = itembuilder::custom(m_session, r, false);
+            m_item.windowType = 11;
+            beginTest(false);
+        });
+    }
 
     void beginTest(bool fresh)
     {

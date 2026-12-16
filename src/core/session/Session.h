@@ -8,6 +8,8 @@
 #include "shell/GameInstall.h"
 #include "users/UserStore.h"
 
+#include <optional>
+
 #include <QSet>
 
 #include <memory>
@@ -28,6 +30,14 @@ public:
     Curriculum &curriculum() { return m_curriculum; }
     Rand &rng() { return m_rng; }
     GameInstall &install() { return m_install; }
+
+    // A lesson chosen from the history, the custom-lesson dialog or the designer, to be
+    // played next by the lesson screen or a game; `pendingReplay` marks a replay from
+    // the history (F20). `designerGame` keeps the custom game for "play again" in
+    // designer mode.
+    std::optional<LessonRecord> pendingLesson;
+    bool pendingReplay = false;
+    std::optional<LessonRecord> designerGame;
 
     bool loggedIn() const { return m_loggedIn; }
     UserRecord &user() { return m_record; }

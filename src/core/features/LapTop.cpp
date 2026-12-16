@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "features/LapTop.h"
 
+#include "features/LessonDialogs.h"
 #include "features/LessonRunner.h"
 #include "features/Progress.h"
 #include "lessons/CFormat.h"
@@ -130,6 +131,14 @@ public:
         case 1019:
             previous();
             break;
+        case 1178:
+            if (m_state != State::Typing)
+                openHistoryDialog(shell(), [this](const LessonRecord &r) { playChosen(r, true); });
+            break;
+        case 1020:
+            if (m_state != State::Typing)
+                openCustomDialog(shell(), false, [this](const LessonRecord &r) { playChosen(r, false); });
+            break;
         case 1161:
             break; // repeat audio: dictation clips
         default:
@@ -223,8 +232,30 @@ private:
         shell().stage().touch();
     }
 
+    // A lesson picked from the history or the custom-lesson dialog starts at once.
+    void playChosen(const LessonRecord &r, bool replay)
+    {
+        m_session.pendingLesson = r;
+        m_session.pendingReplay = replay;
+        loadDefinition();
+        showEntryPanel();
+        updateButtons(false);
+        startPressed();
+    }
+
     void loadDefinition()
     {
+        if (m_session.pendingLesson) {
+            m_item = itembuilder::custom(m_session, *m_session.pendingLesson, m_session.pendingReplay);
+            m_placement = false;
+            m_generated = true;
+            m_completedThis = false;
+            if (m_item.gameLesson < 4)
+                m_session.pendingLesson.reset(); // games read it when they start
+            for (int i = 0; i < 3; ++i)
+                shell().setControl(12172 + i, i == course().level() ? ButtonOp::Show : ButtonOp::Hide);
+            return;
+        }
         Course &c = course();
         int ga = 0;
         if (shell().appMode() == 0 && !c.placementPending())
@@ -546,6 +577,10 @@ private:
         }
         const Evaluation e = evaluateLesson(m_session, m_item, r);
         m_session.save();
+        if (sh.appMode() == 3) {
+            designerEnd(r, e);
+            return;
+        }
         const bool quit = r.end == LessonResult::End::Quit;
         // A custom or replayed item leaves the course where it was; the next item is rebuilt either way.
         if (!quit && m_item.fromCourse && !m_item.isCustom())
@@ -575,6 +610,34 @@ private:
             course().tooManyFailures = false;
             askTooManyFailures();
         }
+    }
+
+    // The end of a lesson tested from the designer (spec 05 §6.4).
+    void designerEnd(const LessonResult &r, const Evaluation &e)
+    {
+        Shell &sh = shell();
+        auto ask = [this]() {
+            Shell &s2 = shell();
+            s2.showMessage(s2.str(63693), {6, 7}, [this](int id) {
+                Shell &s3 = shell();
+                if (id == 6) {
+                    s3.navigate(QStringLiteral("mvDesign.fsc"));
+                    return;
+                }
+                s3.setAppMode(0);
+                if (course().placementPending()) {
+                    s3.navigate(QStringLiteral("TryLesson"));
+                    return;
+                }
+                loadDefinition();
+                showEntryPanel();
+                updateButtons(false);
+            });
+        };
+        if (r.end == LessonResult::End::Completed && !e.text.isEmpty())
+            sh.showMessage(e.text, {1}, [ask](int) { ask(); });
+        else
+            ask();
     }
 
     void askTooManyFailures()

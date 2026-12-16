@@ -2,6 +2,7 @@
 #include "shell/Features.h"
 
 #include "features/Areas.h"
+#include "features/Designer.h"
 #include "features/Ergonomics.h"
 #include "features/Hub.h"
 #include "features/Progress.h"
@@ -31,6 +32,7 @@ void registerFeatures(Shell &shell)
     shell.registerFeature(QStringLiteral("PracticeArea"), [](Shell &s) { return createPracticeArea(s); });
     shell.registerFeature(QStringLiteral("SpeedTestArea"), [](Shell &s) { return createSpeedTestArea(s); });
     shell.registerFeature(QStringLiteral("KeysNFingers"), [](Shell &s) { return createKeysNFingers(s); });
+    shell.registerFeature(QStringLiteral("LessonDesigner"), [](Shell &s) { return createLessonDesigner(s); });
     shell.registerFeature(QStringLiteral("LapTop"), [](Shell &s) { return createLapTop(s); });
 }
 
