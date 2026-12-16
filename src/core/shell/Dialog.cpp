@@ -85,7 +85,7 @@ int GraphicDialog::addButton(int id, const QPoint &pos, int bitmapId)
     for (const auto &e : m_edits)
         editFocused |= e->focused();
     if (m_focus < 0 && !editFocused)
-        m_focus = 0;
+        m_focus = int(m_buttons.size()) - 1;
     refresh(int(m_buttons.size()) - 1);
     return int(m_buttons.size()) - 1;
 }
@@ -184,6 +184,8 @@ int GraphicDialog::addTab(int id, const QPoint &pos)
     const int index = addButton(id, pos);
     Button &b = m_buttons[size_t(index)];
     b.tab = true;
+    if (m_focus == index)
+        m_focus = -1; // tabs carry no tab stop: the focus starts on a page control (spec 05 §5.4)
     if (const Bitmap bm = shell().assets().anyBitmap(id); !bm.isNull()) {
         b.frameHeight = bm.image.height() / 5;
         b.sprite->source = QRect(0, 0, bm.image.width(), b.frameHeight);
@@ -454,7 +456,7 @@ int GraphicDialog::nextEnabled(int from, int step) const
     const int n = int(m_buttons.size());
     for (int k = 1; k <= n; ++k) {
         const int i = ((from + step * k) % n + n) % n;
-        if (m_buttons[size_t(i)].enabled)
+        if (m_buttons[size_t(i)].enabled && !m_buttons[size_t(i)].tab)
             return i;
     }
     return from;

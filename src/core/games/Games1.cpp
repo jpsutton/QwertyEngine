@@ -90,13 +90,17 @@ protected:
     void runEnd(int outcome) override
     {
         m_walkTimer.stop();
+        if (outcome == 4 || outcome == 3) {
+            // Spec 06p1 §3.4: the box opens in the same step and the stage is not redrawn, so the
+            // frozen bug parade and its placards stay visible behind it.
+            m_jump->stop();
+            showEndDialog(resultText().isEmpty() ? shell().str(7303) : resultText());
+            return;
+        }
+        // Completed: the bug is hidden and the last correct key left the placards empty.
         m_parade->setVisible(false);
         if (m_placards)
             m_placards->visible = false;
-        if (outcome == 4 || outcome == 3) {
-            QTimer::singleShot(500, this, [this, outcome]() { showEndDialog(resultText().isEmpty() ? shell().str(7303) : resultText()); });
-            return;
-        }
         static const int ids[24] = {2366, 2363, 2364, 2363, 2366, 2363, 2368, 2369, 2368, 2369, 2368, 2369,
                                     2374, 2375, 2374, 2375, 2378, 2379, 2382, 2383, 2382, 2383, 2382, 2383};
         static const int xs[24] = {15, 56, 15, 57, 15, 57, 124, 187, 124, 187, 117, 182, 5, 57, 4, 57, 4, 56, 111, 150, 110, 148, 111, 148};
@@ -205,7 +209,6 @@ protected:
                 o->start();
             m_sign->setVisible(true);
             m_sign->start();
-            m_speedGauge->setVisible(true);
         }
         if (!correct) {
             effectId(QStringLiteral("race.res"), 3368);

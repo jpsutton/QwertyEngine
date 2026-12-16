@@ -115,7 +115,7 @@ public:
 private:
     Stage &m_stage;
     QString m_lastText, m_lastTyped;
-    bool m_oneWord = false, m_lastRestart = false, m_lastShowCaret = true, m_caretOn = true, m_blinkRedraw = false;
+    bool m_oneWord = false, m_lastRestart = false, m_lastShowCaret = true, m_caretOn = true, m_blinkRedraw = false, m_keyed = false;
     QRect m_rect;
     QColor m_c[5];
     bool m_overstrike;

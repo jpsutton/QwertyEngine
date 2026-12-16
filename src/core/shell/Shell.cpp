@@ -642,6 +642,7 @@ void Shell::buildScreen(const ScreenScript &s)
     m_screenName = s.name.toUpper();
     m_visited.append(m_screenName);
     applyHelpDefaults(s, false);
+    m_layered = false; // spec 03 §5.3: a SCREEN script clears the "layered" flag ...
 
     if (s.backgroundId >= 0) {
         const Bitmap bg = m_assets.mavis(s.backgroundId);
@@ -659,6 +660,7 @@ void Shell::buildScreen(const ScreenScript &s)
     m_stage.touch();
     // The trailing EXTENSION line goes through Navigate: a script name or a feature.
     if (!s.extension.isEmpty()) {
+        m_layered = true; // ... and one that ends with an EXTENSION line sets it
         if (s.extension.contains(QStringLiteral(".fsc"), Qt::CaseInsensitive))
             loadScript(s.extension, true);
         else
@@ -674,8 +676,11 @@ void Shell::buildExtension(const ScreenScript &s, bool chainedFromScreen)
         runAction(s.feature);
         return;
     }
-    const bool layered = chainedFromScreen || m_featurePartScreen;
-    applyHelpDefaults(s, layered);
+    // Spec 03 §5.3: the Mavis-says / help boards are kept while the "layered" flag left by the
+    // previous script is set; the script's own SIZE line then sets or clears it.
+    (void)chainedFromScreen;
+    applyHelpDefaults(s, m_layered);
+    m_layered = !s.fullScreen;
     destroyFeature();
     if (s.fullScreen) {
         stopAllSounds(500);
@@ -719,6 +724,7 @@ void Shell::buildTransition(const ScreenScript &s)
     m_screenName = s.name.toUpper();
     m_visited.append(m_screenName);
     applyHelpDefaults(s, false);
+    m_layered = false;
     m_transitionResult = s.result;
     m_transitionDone = false;
     const QString movie = !s.smacker.isEmpty() ? s.smacker : s.flic;

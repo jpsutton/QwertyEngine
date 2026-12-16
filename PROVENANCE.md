@@ -31,6 +31,11 @@ that depends on one. See [docs/clean-room.md](docs/clean-room.md).
 | 22 | `spec/05-users-settings-progress-3.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `ed1580365f1b669f…`; replaces spec 05-1: registration page origin and selection, login help, page origins of settings/progress/wizard/ergonomics, tab frames |
 | 23 | `spec/07-audio-video-rendering-1.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `ea5b87c422723cec…`; replaces spec 07: §4.2 transparency per sprite class, §4.5 slot-2 line pitch |
 | 24 | `spec/08-hub-screens-2.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `7e00d8b3def53c5b…`; replaces spec 08-1: ► rule, long tour, Start after a result, box styles |
+| 25 | `spec/03-ui-framework-and-scripts-3.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `32ccb5b416602982…`; replaces spec 03-2: game scripts inherit the Mavis-says board via the "layered" flag; boxes do not repaint beneath them |
+| 26 | `spec/04-lessons-and-typing-engine-4.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `78dc91f5711cdacd…`; replaces spec 04-3: Practice board/tab/caption, Check-Out price box cross-reference |
+| 27 | `spec/05-users-settings-progress-4.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `d99bb2dbd093f756…`; replaces spec 05-3: settings tab frames, positions and overlaps |
+| 28 | `spec/06-games-part1-1.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `79b74b53f3f438a4…`; replaces spec 06p1: Chameleon end paths, speed gauge, game caret, Check-Out timer and price box, no-redraw rule, standard result text |
+| 29 | `spec/06-games-part2-2.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `2bb185a9cc20e00a…`; replaces spec 06p2-1: Far Off Adventures text extension, arrival movie and strip hiding, penguin riding offsets |
 
 ## Design decisions
 

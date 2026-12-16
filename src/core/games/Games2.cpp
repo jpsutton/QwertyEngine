@@ -86,7 +86,9 @@ protected:
     {
         // The price countdown runs only once the first key has been typed (the first price box stays
         // open until then; round-4 report CO2).
-        if (!m_open || typing().keystrokes() == 0)
+        // With the Timer setting Off the loaded limit is 0, the timer never ticks and prices never
+        // time out (spec 06p1 §4.2).
+        if (!m_open || typing().keystrokes() == 0 || !item().option(4))
             return;
         if (--m_left <= 0) {
             // Time ran out: the rest of the word counts as wrong characters.

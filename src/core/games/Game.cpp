@@ -182,6 +182,7 @@ int GameObj::update(qint64 now)
         }
         f += f < m_target ? 1 : -1;
         m_anim->setFrame(f);
+        setVisible(true); // a gauge shows itself once it steps (spec 06p1 §1.3)
         if (f >= m_anim->frameCount() - 1)
             return 1;
         return 0;
@@ -324,8 +325,15 @@ void SingleLineWindow::update(const QString &text, const QString &typedRow, bool
     }
     // The caret sits under the next character: X before the first key (the first character is
     // shifted one cell then), X - cw afterwards; its top is the typed row's cell bottom row.
+    // After the first typed key the caret stays at X - cw for the rest of the game, also after a
+    // Backspace back to the start (spec 06p1 §1.8); Space Junk's narrow window clamps it to 138.
+    if (typed > 0)
+        m_keyed = true;
+    int caretX = m_keyed ? X - cw : X;
+    if (caretX < 132)
+        caretX = 138;
     if (showCaret && m_caretOn)
-        p.fillRect(typed == 0 ? X : X - cw, typedY + lh - lh / 10, cw, 4, Qt::white);
+        p.fillRect(caretX, typedY + lh - lh / 10, cw, 4, Qt::white);
     p.end();
     m_stage.touch();
 }

@@ -58,6 +58,14 @@ protected:
         item.setOption(9, true); // no Backspace
         item.rec.maxErrors = 65535; // unlimited
         m_builderLimit = item.rec.timeLimit;
+        // Spec 06p2 §6.2: the text is made at least 45 x game-seconds characters long (4050 for 90 s)
+        // by appending a space and the item text again; it is practically never finished.
+        const QString base = item.rec.text;
+        const int minLen = 45 * (m_secInGames > 0 ? m_secInGames : m_builderLimit > 0 ? m_builderLimit : 90);
+        if (!base.trimmed().isEmpty()) {
+            while (item.rec.text.size() < minLen)
+                item.rec.text += QLatin1Char(' ') + base;
+        }
     }
 
     QByteArray fly(int id) { return assets().data(QStringLiteral("fly.res"), id); }
@@ -550,14 +558,19 @@ private:
         GameObj *m = add(fly(2701), GameObj::Kind::Loop, 28, 100, QPoint(int(m_mx), int(m_my)));
         m->start();
         startTimed(m, m_mx, m_my, d.landX, d.landY, 2, [this, m]() {
+            // A plain 1.5 s sleep in the original: nothing updates meanwhile (spec 06p2 §4.7 step 7).
+            for (auto &o : m_objects)
+                o->pause();
             after(1500, [this, m]() {
+                for (auto &o : m_objects)
+                    o->unpause();
                 m->setVisible(false);
                 shell().stopMusic();
                 playOnce(QString::fromLatin1(kDest[m_dest].music));
                 // The arrival movie (a key or click skips it), then the end dialog.
                 static const char *movies[3] = {"Nshd.smk", "Shgl.smk", "Elot.smk"};
                 const QString file = shell().install().contentFile(QString::fromLatin1(movies[m_dest]));
-                if (!shell().playMovie(file, QPoint(0, 0), true, [this]() { finish(false); }, true))
+                if (!shell().playMovie(file, QPoint(0, 0), false, [this]() { finish(false); }, true))
                     after(3000, [this]() { finish(false); });
             });
         });
