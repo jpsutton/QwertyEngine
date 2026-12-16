@@ -120,6 +120,7 @@ public:
     void remove() override;
 
 private:
+    int m_zBase = 1000;
     struct Button {
         int id = 0;
         SpritePtr sprite;

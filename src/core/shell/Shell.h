@@ -184,6 +184,8 @@ public:
     void openDialog(std::unique_ptr<Dialog> dialog);
     void closeDialog(Dialog *which = nullptr);
     bool dialogOpen() const { return m_dialog != nullptr; }
+    // How many dialogs are open (stacked ones included): later ones paint above earlier ones.
+    int dialogDepth() const { return int(m_dialogStack.size()) + (m_dialog ? 1 : 0); }
 
     // Sound (spec 07 §2): every call honours the user's switches.
     void playVoice(const QString &clipName);

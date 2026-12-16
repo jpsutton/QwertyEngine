@@ -140,10 +140,12 @@ QRect ListBox::thumbRect() const
 void ListBox::redraw()
 {
     QImage &img = m_sprite->image;
-    img.fill(m_background);
-    QPainter p(&img);
-    p.setFont(Fonts::font(Fonts::Dialog));
     const int textW = barX();
+    // Only the text area is painted white: the bar's transparent corners show the panel behind it.
+    img.fill(Qt::transparent);
+    QPainter p(&img);
+    p.fillRect(QRect(0, 0, textW, img.height()), m_background);
+    p.setFont(Fonts::font(Fonts::Dialog));
     const int rows = visibleRows();
     for (int r = 0; r < rows; ++r) {
         const int index = m_first + r;

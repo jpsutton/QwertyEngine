@@ -9,14 +9,13 @@
 namespace qe {
 
 namespace {
-constexpr int kZBoard = 1000;
-constexpr int kZButton = 1001;
 }
 
 // -------------------------------------------------------------- GraphicDialog
 
 GraphicDialog::GraphicDialog(Shell &shell, int boardBitmapId) : Dialog(shell)
 {
+    m_zBase = 1000 + 20 * shell.dialogDepth(); // a dialog opened over another one paints above it
     const Bitmap board = shell.assets().mavis(boardBitmapId);
     if (!board.isNull()) {
         // Boards are drawn in the bitmap's own colours, never remapped to the screen palette (spec 07 §4.3).
@@ -34,7 +33,7 @@ GraphicDialog::GraphicDialog(Shell &shell, int boardBitmapId) : Dialog(shell)
     // Centred on the 640x480 client area: (320 - floor(w/2), 240 - floor(h/2)).
     m_origin = QPoint(320 - m_boardSize.width() / 2, 240 - m_boardSize.height() / 2);
     m_board->pos = m_origin;
-    m_board->z = kZBoard;
+    m_board->z = m_zBase;
     shell.stage().add(m_board);
 }
 
@@ -80,7 +79,7 @@ int GraphicDialog::addButton(int id, const QPoint &pos, int bitmapId)
         b.frameHeight = 22;
     }
     b.sprite->pos = m_origin + pos;
-    b.sprite->z = kZButton;
+    b.sprite->z = (m_zBase + 1);
     shell().stage().add(b.sprite);
     m_buttons.push_back(std::move(b));
     bool editFocused = false;
@@ -101,7 +100,7 @@ QSize GraphicDialog::buttonSize(int index) const
 
 int GraphicDialog::addText(const QRect &rect, const QString &text, const QFont &font, const QColor &color, int flags)
 {
-    SpritePtr s = makeTextSprite(text, rect.translated(m_origin), font, color, kZButton, flags);
+    SpritePtr s = makeTextSprite(text, rect.translated(m_origin), font, color, (m_zBase + 1), flags);
     s->passThrough = true;
     shell().stage().add(s);
     m_texts.push_back(s);
@@ -116,7 +115,7 @@ void GraphicDialog::setText(int textIndex, const QString &text)
 
 void GraphicDialog::addImage(const QImage &argb, const QPoint &pos)
 {
-    SpritePtr s = spriteFromImage(argb, m_origin + pos, kZButton);
+    SpritePtr s = spriteFromImage(argb, m_origin + pos, (m_zBase + 1));
     s->passThrough = true;
     shell().stage().add(s);
     m_images.push_back(s);
@@ -133,7 +132,7 @@ void GraphicDialog::setBoard(int bitmapId)
     m_board->fixedColours = true;
     m_boardSize = board.image.size();
     m_board->pos = m_origin;
-    m_board->z = kZBoard;
+    m_board->z = m_zBase;
     st.add(m_board);
 }
 
@@ -216,7 +215,7 @@ int GraphicDialog::addRadio(int id, const QPoint &pos)
     }
     b.hotSize = QSize(qMax(70, b.sprite->source.width()), qMax(17, b.sprite->source.height()));
     b.sprite->pos = m_origin + pos;
-    b.sprite->z = kZButton;
+    b.sprite->z = (m_zBase + 1);
     shell().stage().add(b.sprite);
     m_buttons.push_back(std::move(b));
     refresh(int(m_buttons.size()) - 1);
@@ -244,7 +243,7 @@ bool GraphicDialog::isChecked(int id) const
 
 EditBox *GraphicDialog::addEdit(int id, const QRect &rect)
 {
-    m_edits.push_back(std::make_unique<EditBox>(shell().stage(), id, rect.translated(m_origin), kZButton));
+    m_edits.push_back(std::make_unique<EditBox>(shell().stage(), id, rect.translated(m_origin), (m_zBase + 1)));
     return m_edits.back().get();
 }
 
@@ -635,7 +634,7 @@ public:
         }
         m_sprite = std::make_shared<Sprite>();
         m_sprite->pos = m_origin;
-        m_sprite->z = kZBoard;
+        m_sprite->z = 1000 + 20 * shell.dialogDepth(); // above every dialog already open
         m_sprite->opaque = true;
         shell.stage().add(m_sprite);
         draw();
@@ -724,7 +723,7 @@ private:
         p.drawImage(QPoint(0, 0), QImage());
         const QRect textArea(20, 34, m_size.width() - 40, m_size.height() - 34 - 50);
         p.drawImage(textArea.topLeft(),
-                    renderText(m_text, textArea.size(), Fonts::font(Fonts::Dialog), Qt::black, Qt::AlignHCenter | Qt::AlignVCenter | Qt::TextWordWrap));
+                    renderText(m_text, textArea.size(), Fonts::font(Fonts::Arial), Qt::black, Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap));
         p.setFont(Fonts::font(Fonts::Arial));
         button(p, m_ok, QStringLiteral("OK"), m_pressed == 1 && m_hover == 1, true);
         if (m_cancel)

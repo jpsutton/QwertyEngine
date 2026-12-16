@@ -12,6 +12,8 @@
 #include "shell/Text.h"
 #include "users/CustomLessons.h"
 
+#include <QPainter>
+#include <QPolygon>
 #include <QFile>
 
 #include <memory>
@@ -293,7 +295,31 @@ void showPage(const std::shared_ptr<W> &sp, std::shared_ptr<Pages> pages)
         e->onChanged = [sp, id, value, max]() { *value = qMin(max, sp->dlg->edit(id)->text().toInt()); };
         return e;
     };
-    auto spin = [&](int editId, const QRect &r, int *value, int min, int max) { pages->spins.push_back({editId, r, value, min, max}); };
+    auto spin = [&](int editId, const QRect &r, int *value, int min, int max) {
+        pages->spins.push_back({editId, r, value, min, max});
+        // The up/down control right of the edit: two bevelled 17 x 10 px buttons with arrows.
+        QImage img(QSize(17, r.height()), QImage::Format_ARGB32_Premultiplied);
+        img.fill(QColor(192, 192, 192));
+        QPainter p(&img);
+        const int half = r.height() / 2;
+        for (int k = 0; k < 2; ++k) {
+            const QRect b(0, k * half, 17, k == 0 ? half : r.height() - half);
+            p.setPen(Qt::white);
+            p.drawLine(b.topLeft(), b.topRight());
+            p.drawLine(b.topLeft(), b.bottomLeft());
+            p.setPen(QColor(128, 128, 128));
+            p.drawLine(b.bottomLeft(), b.bottomRight());
+            p.drawLine(b.topRight(), b.bottomRight());
+            p.setPen(Qt::black);
+            p.setBrush(Qt::black);
+            const QPoint c(b.center().x() + 1, b.center().y() + 1);
+            const QPolygon tri = k == 0 ? QPolygon({c + QPoint(-3, 1), c + QPoint(3, 1), c + QPoint(0, -2)})
+                                        : QPolygon({c + QPoint(-3, -1), c + QPoint(3, -1), c + QPoint(0, 2)});
+            p.drawPolygon(tri);
+        }
+        p.end();
+        d->addImage(img, r.topLeft() + P);
+    };
 
     switch (w.page) {
     case 0: {

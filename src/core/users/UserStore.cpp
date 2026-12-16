@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "users/UserStore.h"
 
+#include "res/FileUtil.h"
+
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -8,6 +10,20 @@
 #include <algorithm>
 
 namespace qe {
+
+QString UserStore::customDir() const
+{
+    const QString found = resolveCaseInsensitive(m_dir, QStringLiteral("custom"));
+    return found.isEmpty() ? m_dir + QStringLiteral("/custom") : found;
+}
+
+QString UserStore::toDeleteDir() const
+{
+    const QString base = customDir();
+    const QString found = resolveCaseInsensitive(base, QStringLiteral("ToDelete"));
+    return found.isEmpty() ? base + QStringLiteral("/ToDelete") : found;
+}
+
 
 QString UserStore::pathFor(const QString &fullName) const
 {
