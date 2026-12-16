@@ -32,16 +32,17 @@ the specifications in `spec/`; see `docs/clean-room.md` and `PROVENANCE.md`.
 `ctest` runs unit tests on synthetic data only (no original assets exist in this
 repository). The dirty side runs real-data checks and reports in words.
 
-## Not implemented yet
+## Not implemented / simplified
 
-Check `git log` and the feature registry (`src/core/features/Features.cpp`) for the
-current state. At the time of writing these are missing: Smacker/AVI movies
-(transitions and the game arrival movies are skipped), settings sheet, progress
-window and certificates (the Print Certificate buttons only re-show the panel),
-ergonomics, lesson designer and its dialogs, history and custom-lesson dialogs (the
-Speed Test "Custom" button re-shows the entry panel), video viewer, credits.
+Everything in the specification has an implementation. Known gaps and simplifications:
 
-Known simplifications: Practice import does not write its copy into the install's
-`Practice\<age>\Custom` folder (the copies are never listed again); the Penguin
-ambient water sound is re-triggered by a timer instead of looped; the Far Off
-Adventures arrival movie is replaced by a short wait.
+- AVI playback (video viewer, ergonomics videos) needs Qt Multimedia with an FFmpeg
+  backend at build time; the CI packages do not bundle it yet, so those videos are
+  unavailable there (`QWERTYENGINE_AVI`).
+- Print Certificate / Print on the progress tabs write a PDF.
+- Practice import does not write its copy into the install's `Practice\<age>\Custom` folder.
+- The Penguin ambient water sound is re-triggered by a timer instead of looped.
+- `LaunchBrowser` does nothing.
+- The Undelete dialog selects one lesson at a time (the original's list is multi-select).
+- Open items from the dirty-side reports: transparency classes of shell sprites (G2), scroll
+  bar position and focus look, rollover details (see `docs/round3-report.md`).
