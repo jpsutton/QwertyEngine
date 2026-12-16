@@ -1,0 +1,381 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "features/LessonRunner.h"
+
+#include "lessons/Scoring.h"
+#include "session/Session.h"
+#include "shell/Shell.h"
+#include "shell/Text.h"
+
+namespace qe {
+
+LessonRunner::LessonRunner(Shell &shell, Session &session, QObject *parent) : QObject(parent), m_shell(shell), m_session(session)
+{
+    m_timer.setInterval(1000);
+    connect(&m_timer, &QTimer::timeout, this, &LessonRunner::tick);
+}
+
+LessonRunner::~LessonRunner()
+{
+    clear();
+}
+
+void LessonRunner::clear()
+{
+    m_timer.stop();
+    m_running = false;
+    m_window.reset();
+    if (m_guide) {
+        m_shell.stage().remove(m_guide);
+        m_guide.reset();
+    }
+    m_leftHand.reset();
+    m_rightHand.reset();
+    m_pie.reset();
+    for (const SpritePtr &s : std::as_const(m_countdown))
+        m_shell.stage().remove(s);
+    for (const SpritePtr &s : std::as_const(m_speed))
+        m_shell.stage().remove(s);
+    m_countdown.clear();
+    m_speed.clear();
+    if (m_colon) {
+        m_shell.stage().remove(m_colon);
+        m_colon.reset();
+    }
+}
+
+void LessonRunner::begin(LessonItem &item, const Options &options)
+{
+    clear();
+    m_item = &item;
+    m_o = options;
+    const SettingsInfo &s = m_session.user().settings;
+    const int mode = item.rec.mode;
+    m_keyboard = mode == 1 ? KeyMap::Keypad : (m_session.user().user.keyboardStyle ? KeyMap::Natural : KeyMap::Standard);
+    m_speedGauge = s.s[5] != 0;
+    m_tryAgain = false;
+    m_pieCounter = 0;
+
+    TypingSession::Config cfg;
+    cfg.text = item.rec.text;
+    cfg.mode = mode;
+    cfg.stopOnError = item.flag(0);
+    cfg.restartWord = item.flag(3);
+    cfg.backspaceSetting = !item.option(9);
+    cfg.placement = options.placement;
+    cfg.intro = item.windowType == 0;
+    cfg.errorLimit = options.errorLimit;
+
+    const bool intro = item.windowType == 0;
+    if (intro) {
+        // The key-guide window: one key at a time.
+        m_guide = std::make_shared<Sprite>();
+        m_guide->image = QImage(options.windowRect.size(), QImage::Format_ARGB32_Premultiplied);
+        m_guide->image.fill(Qt::white);
+        m_guide->source = m_guide->image.rect();
+        m_guide->pos = options.windowRect.topLeft();
+        m_guide->z = 50;
+        m_guide->opaque = true;
+        m_shell.stage().add(m_guide);
+    } else {
+        TypingWindow::Options w;
+        w.rect = options.windowRect;
+        w.fontSlot = s.font ? 1 : 0;
+        w.overstrike = s.display == 1;
+        w.hiddenText = item.hiddenText;
+        w.showCaret = !item.option(6);
+        w.eolOn = item.option(10);
+        m_window = std::make_unique<TypingWindow>(m_shell.stage(), w);
+        cfg.text = m_window->setText(item.rec.text);
+        item.rec.text = cfg.text;
+    }
+    m_typing.start(cfg);
+
+    // Guide hands (spec 04 §6.3).
+    if (item.option(8) && !intro) {
+        Assets &a = m_shell.assets();
+        auto make = [&](int id, const QPoint &pos) {
+            const QByteArray data = a.data(QStringLiteral("anim.res"), id);
+            auto h = std::make_unique<AnimSprite>(m_shell.stage(), data, pos, 40);
+            h->setVisible(true);
+            return h;
+        };
+        if (mode == 1) {
+            m_rightHand = make(2506, QPoint(286, 329));
+        } else if (m_keyboard == KeyMap::Natural) {
+            m_leftHand = make(2507, QPoint(40, 310));
+            m_rightHand = make(2508, QPoint(213, 310));
+        } else {
+            m_leftHand = make(2504, QPoint(109, 310));
+            m_rightHand = make(2505, QPoint(230, 310));
+        }
+    }
+    if (options.pie && !intro && item.windowType >= 2) {
+        const QByteArray data = m_shell.assets().data(QStringLiteral("anim.res"), 2492);
+        m_pie = std::make_unique<AnimSprite>(m_shell.stage(), data, QPoint(574, 79), 40);
+        m_pie->setVisible(true);
+    }
+    m_running = true;
+    updateDisplay();
+    updateHands();
+    updateCountdown();
+    if (m_speedGauge && item.windowType >= 2)
+        showSpeedCounter(0);
+    m_timer.start();
+}
+
+void LessonRunner::drawDigits(QList<SpritePtr> &sprites, const QString &digits, const QPoint &origin, bool hideLeadingZeros)
+{
+    for (const SpritePtr &s : std::as_const(sprites))
+        m_shell.stage().remove(s);
+    sprites.clear();
+    int x = origin.x();
+    bool leading = hideLeadingZeros;
+    for (int i = 0; i < digits.size(); ++i) {
+        const QChar c = digits[i];
+        if (!c.isDigit())
+            continue;
+        const int d = c.digitValue();
+        if (leading && d == 0 && i + 1 < digits.size()) {
+            x += 11;
+            continue;
+        }
+        leading = false;
+        const Bitmap bm = m_shell.assets().mavis(2494 + d);
+        if (!bm.isNull()) {
+            SpritePtr s = makeBitmapSprite(bm, m_shell.stage().palette());
+            s->pos = QPoint(x, origin.y());
+            s->z = 10;
+            s->passThrough = true;
+            m_shell.stage().add(s);
+            sprites.append(s);
+        }
+        x += 11;
+    }
+}
+
+void LessonRunner::showSpeedCounter(int value)
+{
+    const bool tenKey = m_item && m_item->rec.mode == 1;
+    drawDigits(m_speed, QStringLiteral("%1").arg(qBound(0, value, 999), 3, 10, QLatin1Char('0')),
+               tenKey ? QPoint(494, 345) : QPoint(25, 346), true);
+}
+
+void LessonRunner::updateCountdown()
+{
+    if (m_o.timeLimit <= 0) {
+        return;
+    }
+    int remaining = m_o.timeLimit;
+    if (m_typing.started())
+        remaining = m_o.timeLimit - int(m_typing.elapsedMs() / 1000);
+    remaining = qMax(0, remaining);
+    const int minutes = remaining / 60, seconds = remaining % 60;
+    for (const SpritePtr &s : std::as_const(m_countdown))
+        m_shell.stage().remove(s);
+    m_countdown.clear();
+    if (minutes > 60 || seconds > 60)
+        return;
+    const QPoint o(561, 167);
+    auto digit = [&](int d, int x) {
+        const Bitmap bm = m_shell.assets().mavis(2494 + d);
+        if (bm.isNull())
+            return;
+        SpritePtr s = makeBitmapSprite(bm, m_shell.stage().palette());
+        s->pos = QPoint(x, o.y());
+        s->z = 10;
+        s->passThrough = true;
+        m_shell.stage().add(s);
+        m_countdown.append(s);
+    };
+    if (minutes / 10 != 0)
+        digit(minutes / 10, o.x());
+    digit(minutes % 10, o.x() + 11);
+    digit(seconds / 10, o.x() + 27);
+    digit(seconds % 10, o.x() + 38);
+    if (!m_colon) {
+        const Bitmap bm = m_shell.assets().mavis(2642);
+        if (!bm.isNull()) {
+            m_colon = makeBitmapSprite(bm, m_shell.stage().palette());
+            m_colon->pos = QPoint(o.x() + 22, o.y());
+            m_colon->z = 10;
+            m_colon->passThrough = true;
+            m_shell.stage().add(m_colon);
+        }
+    }
+}
+
+void LessonRunner::updatePie()
+{
+    if (!m_pie)
+        return;
+    const int N = m_pie->frameCount();
+    const int T = int(m_item->rec.text.size());
+    if (N <= 0 || T <= 0)
+        return;
+    int target = N * m_typing.position() / T;
+    if (target == N - 1 && m_typing.position() + 1 < T)
+        target = N - 2;
+    target = qBound(0, target, N - 1);
+    const int cur = m_pie->frame();
+    m_pie->setFrame(cur < target ? cur + 1 : cur > target ? cur - 1 : cur);
+}
+
+void LessonRunner::updateHands()
+{
+    if (!m_leftHand && !m_rightHand)
+        return;
+    const KeyMap &map = KeyMap::get(m_keyboard);
+    const QChar next = m_typing.expected();
+    const int code = next.isNull() ? 0 : next.unicode();
+    // A pose's first frame (1-based in the original's table); 0 means the hand is not used.
+    auto show = [&](AnimSprite *h, int frame) {
+        if (h)
+            h->setFrame(frame > 0 ? frame - 1 : 0);
+    };
+    if (m_keyboard == KeyMap::Keypad) {
+        show(m_rightHand.get(), map.rightFrame(code == '\r' ? 13 : code));
+    } else {
+        show(m_leftHand.get(), map.leftFrame(code));
+        show(m_rightHand.get(), map.rightFrame(code));
+    }
+}
+
+void LessonRunner::updateDisplay()
+{
+    if (m_window)
+        m_window->update(m_typing.position(), m_typing.typedRow(), m_typing.pendingWrong());
+    if (m_guide) {
+        KeyGuideTexts t;
+        t.list9005 = splitList(m_session.lessonObject(9005));
+        t.str41258 = m_shell.str(41258);
+        t.str15 = m_shell.str(15);
+        t.str16 = m_shell.str(16);
+        t.str59 = m_shell.str(59);
+        t.str60 = m_shell.str(60);
+        t.str61 = m_shell.str(61);
+        t.str62 = m_shell.str(62);
+        QChar key = m_typing.expected();
+        if (m_item->rec.mode == 1 && key == QLatin1Char(' '))
+            key = QLatin1Char('\r');
+        if (!key.isNull()) {
+            m_guide->image = renderKeyGuide(t, key, false, m_tryAgain, m_keyboard, m_guide->image.size(), 0);
+            m_shell.stage().touch();
+        }
+    }
+}
+
+int LessonRunner::liveAdjustedSpeed() const
+{
+    const int mode = m_item ? m_item->rec.mode : 0;
+    const quint32 gross = typingSpeed(mode, quint32(m_typing.position()), m_typing.elapsedMs());
+    return int(adjustedSpeed(gross, accuracyFraction(quint32(m_typing.position()), m_typing.errors())));
+}
+
+LessonResult LessonRunner::result(LessonResult::End end) const
+{
+    LessonResult r;
+    r.end = end;
+    r.keystrokes = m_typing.keystrokes();
+    r.errors = m_typing.errors();
+    r.chars = quint32(m_typing.position());
+    r.elapsedMs = m_typing.elapsedMs();
+    r.typed = m_typing.typed();
+    r.intervals = m_typing.intervals();
+    r.placement = m_o.placement;
+    r.appMode = m_o.appMode;
+    return r;
+}
+
+void LessonRunner::finish(LessonResult::End end)
+{
+    if (!m_running)
+        return;
+    m_running = false;
+    m_timer.stop();
+    const LessonResult r = result(end);
+    if (onEnd)
+        onEnd(r);
+}
+
+bool LessonRunner::keyPress(QKeyEvent *e)
+{
+    if (!m_running)
+        return false;
+    if (e->key() == Qt::Key_Escape)
+        return false; // pause is handled by the screen
+    if (e->modifiers() & (Qt::AltModifier | Qt::ControlModifier)) {
+        return true; // Alt and Ctrl combinations are ignored (Ctrl+R replays a dictation cue)
+    }
+    ushort k = 0;
+    if (e->key() == Qt::Key_Backspace)
+        k = 8;
+    else if (e->key() == Qt::Key_Return || e->key() == Qt::Key_Enter)
+        k = 13;
+    else if (!e->text().isEmpty() && e->text()[0].isPrint())
+        k = e->text()[0].unicode();
+    else
+        return e->key() == Qt::Key_Tab; // Tab is swallowed while typing
+    const qint64 t = m_shell.now();
+    const bool intro = m_item->windowType == 0;
+    // In an INTRO lesson a wrong key shows "Try again."
+    const TypingSession::Outcome out = m_typing.key(k, t);
+    if (!out.accepted)
+        return true;
+    if (out.error) {
+        m_shell.playEffect(3577);
+        m_tryAgain = intro;
+    } else if (k != 8) {
+        m_tryAgain = false;
+    }
+    updateDisplay();
+    updateHands();
+    updatePie();
+    if (m_speedGauge && m_item->windowType >= 2)
+        showSpeedCounter(liveAdjustedSpeed());
+    updateCountdown();
+    if (onKey)
+        onKey(m_typing);
+    if (!m_running)
+        return true;
+    if (out.end == TypingSession::End::Completed)
+        finish(LessonResult::End::Completed);
+    else if (out.end == TypingSession::End::TooManyErrors)
+        finish(LessonResult::End::TooManyErrors);
+    return true;
+}
+
+void LessonRunner::tick()
+{
+    if (!m_running)
+        return;
+    if (m_speedGauge && m_item->windowType >= 2)
+        showSpeedCounter(liveAdjustedSpeed());
+    if (m_o.timeLimit > 0 && m_typing.started()) {
+        updateCountdown();
+        if (m_typing.elapsedMs() / 1000 >= quint32(m_o.timeLimit))
+            finish(LessonResult::End::TimeExpired);
+    }
+}
+
+void LessonRunner::pause(int endButtonId, int stringId, std::function<void(int)> onChoice)
+{
+    if (!m_running)
+        return;
+    m_timer.stop();
+    m_pauseStart = m_shell.now();
+    m_shell.showMessage(m_shell.str(stringId), {1274, 1275, endButtonId}, [this, onChoice](int id) {
+        if (id == 1274 || id == 2)
+            resumeAfterPause(m_shell.now() - m_pauseStart);
+        if (onChoice)
+            onChoice(id == 2 ? 1274 : id);
+    });
+}
+
+void LessonRunner::resumeAfterPause(qint64 pausedMs)
+{
+    m_typing.shiftTimes(pausedMs);
+    if (m_running)
+        m_timer.start();
+}
+
+} // namespace qe

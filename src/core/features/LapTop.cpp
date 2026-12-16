@@ -1,0 +1,621 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "features/LapTop.h"
+
+#include "features/LessonRunner.h"
+#include "lessons/CFormat.h"
+#include "lessons/Scoring.h"
+#include "session/Session.h"
+#include "shell/Shell.h"
+#include "shell/Text.h"
+
+#include <QTimer>
+
+namespace qe {
+
+namespace {
+
+// Mavis' spoken lesson intros by voice code (spec 04 §9.6).
+int introVoice(const QString &code, Rand &rng)
+{
+    struct Pool {
+        const char *code;
+        int base;
+        int count;
+    };
+    static const Pool pools[] = {{"REV", 3569, 3}, {"KIW", 3296, 3}, {"KPW", 3302, 3}, {"GDW", 3305, 3}, {"COW", 3308, 3},
+                                 {"ERGW", 3311, 11}, {"QUW", 3322, 4}, {"KPEW", 3326, 3}, {"IDW", 3578, 2}, {"SPW", 3331, 3},
+                                 {"NUW", 3334, 3}, {"ADV", 3337, 2}, {"RGW", 3389, 12}, {"DIW", 3350, 3}, {"ADW", 3353, 4},
+                                 {"REM", 3563, 2}, {"PBW", 3565, 4}, {"SPDTST", 3594, 2}, {"GOALTST", 3322, 4}, {"EW", 3340, 10}};
+    if (code == QLatin1String("PRW"))
+        return rng.range(0, 1) ? 3746 : 3282;
+    if (code == QLatin1String("KDW")) {
+        static const int ids[6] = {3299, 3300, 3301, 3763, 3764, 3765};
+        return ids[rng.range(0, 5)];
+    }
+    for (const Pool &p : pools) {
+        if (code == QLatin1String(p.code))
+            return p.base + rng.range(0, p.count - 1);
+    }
+    return 3311 + rng.range(0, 10);
+}
+
+class LapTopFeature : public Feature
+{
+public:
+    explicit LapTopFeature(Shell &shell) : Feature(shell), m_session(*shell.session()), m_runner(shell, *shell.session(), this) {}
+
+    void start() override
+    {
+        Shell &sh = shell();
+        sh.setBackground(11001);
+        sh.setElement(QStringLiteral("IDC_PAUSE"), ButtonOp::Enable);
+        sh.setElement(QStringLiteral("IDC_GOTO"), ButtonOp::Enable);
+        drawKeyboard();
+        createPanel();
+        for (int id : {12149, 12150, 12172, 12173, 12174})
+            sh.setControl(id, ButtonOp::Hide);
+        m_runner.onEnd = [this](const LessonResult &r) { lessonEnded(r); };
+        m_runner.onKey = [this](TypingSession &t) { placementKey(t); };
+        loadDefinition();
+        showEntryPanel();
+        updateButtons(true);
+        entryVoice();
+    }
+
+    void shutdown() override
+    {
+        m_runner.clear();
+        m_tour.stop();
+        if (m_session.loggedIn())
+            m_session.save();
+    }
+
+    bool keyPress(QKeyEvent *e) override
+    {
+        if (m_state == State::Typing) {
+            if (e->key() == Qt::Key_Escape) {
+                pause();
+                return true;
+            }
+            return m_runner.keyPress(e);
+        }
+        if (m_state == State::Idle && (e->key() == Qt::Key_Return || e->key() == Qt::Key_Enter)) {
+            if (shell().controlEnabled(12031) && shell().controlVisible(12031)) {
+                startPressed();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    bool mousePress(const QPoint &, Qt::MouseButton b) override
+    {
+        if (b == Qt::LeftButton)
+            endTour();
+        return false;
+    }
+
+    void pause() override
+    {
+        if (m_state != State::Typing)
+            return;
+        m_runner.pause(1146, 41216, [this](int id) {
+            if (id == 1275)
+                startOver();
+            else if (id == 1146)
+                finishNow(LessonResult::End::Quit);
+        });
+    }
+
+    void applicationActivated(bool active) override
+    {
+        if (!active)
+            endTour();
+    }
+
+    QString controlClicked(int id) override
+    {
+        endTour();
+        switch (id) {
+        case 12031:
+            startPressed();
+            break;
+        case 1164:
+            startOver();
+            break;
+        case 1165:
+            skip();
+            break;
+        case 1019:
+            previous();
+            break;
+        case 1161:
+            break; // repeat audio: dictation clips
+        default:
+            break;
+        }
+        return QString();
+    }
+
+    void controlHover(int id) override
+    {
+        Shell &sh = shell();
+        sh.setControl(12150, id == 1019 ? ButtonOp::Show : ButtonOp::Hide);
+        sh.setControl(12149, id == 1165 ? ButtonOp::Show : ButtonOp::Hide);
+    }
+
+    int helpStringAt(const QPoint &p) override
+    {
+        const bool ten = m_session.mode() == 1;
+        if (!ten) {
+            if (QRect(QPoint(562, 161), QPoint(611, 190)).contains(p))
+                return 63703;
+            if (QRect(QPoint(562, 78), QPoint(611, 106)).contains(p))
+                return 63704;
+            if (QRect(QPoint(134, 313), QPoint(640, 480)).contains(p))
+                return 63669;
+            if (QRect(QPoint(31, 333), QPoint(80, 367)).contains(p))
+                return 63406;
+        } else {
+            if (QRect(QPoint(1, 313), QPoint(410, 457)).contains(p))
+                return 63669;
+            if (QRect(QPoint(488, 329), QPoint(548, 367)).contains(p))
+                return 63407;
+        }
+        return 63717;
+    }
+
+private:
+    enum class State { Idle, Typing, Waiting };
+
+    Course &course() { return m_session.course(); }
+    bool hasNext() { return m_session.curriculum().record(m_session.mode(), course().script().chapter, course().script().sub + 1).chapter == m_item.def.chapter && m_session.curriculum().record(m_session.mode(), course().script().chapter, course().script().sub + 1).valid; }
+
+    void drawKeyboard()
+    {
+        Shell &sh = shell();
+        const int id = m_session.mode() == 1 ? 2491 : (m_session.user().user.keyboardStyle ? 2490 : 2489);
+        const Bitmap bm = sh.assets().mavis(id);
+        if (bm.isNull())
+            return;
+        m_keyboard = makeBitmapSprite(bm, sh.stage().palette());
+        m_keyboard->pos = QPoint(0, 310);
+        m_keyboard->z = 5;
+        m_keyboard->passThrough = true;
+        sh.stage().add(m_keyboard);
+    }
+
+    void createPanel()
+    {
+        Shell &sh = shell();
+        const Bitmap bm = sh.assets().mavis(3154);
+        if (!bm.isNull()) {
+            m_panelBoard = makeBitmapSprite(bm, sh.stage().palette(), false);
+            m_panelBoard->pos = QPoint(112, 27);
+            m_panelBoard->z = 45;
+            sh.stage().add(m_panelBoard);
+        }
+        m_panelText = std::make_shared<Sprite>();
+        m_panelText->pos = QPoint(112 + 39, 27 + 20);
+        m_panelText->z = 46;
+        m_panelText->passThrough = true;
+        sh.stage().add(m_panelText);
+    }
+
+    void showPanel(const QString &text)
+    {
+        if (m_panelBoard)
+            m_panelBoard->visible = true;
+        const QSize size(372 - 39, 113 - 20);
+        m_panelText->image = renderText(text, size, Fonts::font(Fonts::Dialog), Qt::black,
+                                        Qt::AlignHCenter | Qt::AlignVCenter | Qt::TextWordWrap);
+        m_panelText->source = m_panelText->image.rect();
+        m_panelText->visible = true;
+        shell().stage().touch();
+    }
+
+    void hidePanel()
+    {
+        if (m_panelBoard)
+            m_panelBoard->visible = false;
+        m_panelText->visible = false;
+        shell().stage().touch();
+    }
+
+    void loadDefinition()
+    {
+        Course &c = course();
+        int ga = 0;
+        if (shell().appMode() == 0 && !c.placementPending())
+            ga = c.goalAssessmentId();
+        const CurriculumRecord &rec = ga ? m_session.curriculum().byId(ga) : c.current();
+        c.enterLesson(rec);
+        m_item = itembuilder::course(m_session, rec);
+        m_placement = c.placementPending() && rec.chapter == 0;
+        m_generated = false;
+        m_completedThis = false;
+        // Level indicators: only the current level's is shown.
+        for (int i = 0; i < 3; ++i)
+            shell().setControl(12172 + i, i == c.level() ? ButtonOp::Show : ButtonOp::Hide);
+    }
+
+    QString descriptionText()
+    {
+        const Course &c = course();
+        if (shell().appMode() == 0 && c.script().detourActive)
+            return shell().str(6272);
+        return m_item.rec.description;
+    }
+
+    void showEntryPanel()
+    {
+        m_state = State::Idle;
+        showPanel(descriptionText());
+    }
+
+    void entryVoice()
+    {
+        Shell &sh = shell();
+        if (!sh.prefs().voice)
+            return;
+        if (m_placement) {
+            sh.playVoiceId(m_session.rng().range(0, 1) ? 3746 : 3282);
+            return;
+        }
+        if (!sh.onceKeySet(QStringLiteral("LessonIntro"))) {
+            sh.setOnceKey(QStringLiteral("LessonIntro"));
+            startTour(true);
+        } else if (!sh.onceKeySet(QStringLiteral("LessonReentry"))) {
+            sh.setOnceKey(QStringLiteral("LessonReentry"));
+            startTour(false);
+        } else {
+            sh.playVoiceId(introVoice(m_item.voiceCode, m_session.rng()));
+        }
+    }
+
+    // ---- tours (spec 08 §5.3)
+    struct TourRow {
+        int voice;
+        int control;
+        int ms;
+    };
+
+    void startTour(bool longTour)
+    {
+        m_tourRows.clear();
+        m_tourRows.append({3766, 0, 1960});
+        if (longTour) {
+            m_tourRows.append({3767, 1020, 3885});
+            m_tourRows.append({3769, 1161, 7250});
+            m_tourRows.append({3771, 1178, 3987});
+            m_tourRows.append({3772, 1019, 3676});
+            m_tourRows.append({3772, 1165, 3976});
+        }
+        m_tourRows.append({3770, 12031, 5721});
+        m_tourRow = 0;
+        m_tourStart = shell().now();
+        shell().playVoiceId(m_tourRows[0].voice);
+        connect(&m_tour, &QTimer::timeout, this, &LapTopFeature::tourTick, Qt::UniqueConnection);
+        m_tour.start(200);
+    }
+
+    void tourTick()
+    {
+        Shell &sh = shell();
+        if (!sh.prefs().voice) {
+            endTour();
+            return;
+        }
+        if (sh.now() - m_tourStart < m_tourRows[m_tourRow].ms)
+            return;
+        if (m_tourRows[m_tourRow].control)
+            sh.setControl(m_tourRows[m_tourRow].control, ButtonOp::Enable);
+        if (++m_tourRow >= m_tourRows.size()) {
+            endTour();
+            return;
+        }
+        m_tourStart = sh.now();
+        const int prev = m_tourRows[m_tourRow - 1].voice;
+        if (m_tourRows[m_tourRow].voice != prev)
+            sh.playVoiceId(m_tourRows[m_tourRow].voice);
+        if (m_tourRows[m_tourRow].control)
+            sh.setControl(m_tourRows[m_tourRow].control, ButtonOp::Highlight);
+    }
+
+    void endTour()
+    {
+        if (!m_tour.isActive())
+            return;
+        m_tour.stop();
+        shell().fadeVoice(500);
+        for (const TourRow &r : std::as_const(m_tourRows)) {
+            if (r.control)
+                shell().setControl(r.control, ButtonOp::Enable);
+        }
+    }
+
+    // ---- buttons (spec 08 §5.2)
+    void updateButtons(bool firstDisplay)
+    {
+        Shell &sh = shell();
+        const bool running = m_state == State::Typing;
+        const bool hasHistory = !m_session.user().recent.isEmpty();
+        const Course &c = course();
+        const bool sub0 = c.script().sub == 0;
+        const bool designer = sh.appMode() == 3;
+        auto enable = [&](int id, bool on) { sh.setControl(id, on ? ButtonOp::Enable : ButtonOp::Disable); };
+        enable(1178, !running && hasHistory);
+        enable(1020, !running);
+        enable(1165, !running && hasNext());
+        enable(1019, !running && !sub0 && !c.script().proficiencyPending && !c.script().detourActive && c.level() != 2);
+        if (m_placement || designer) {
+            enable(1020, false);
+            enable(1019, false);
+            enable(1165, false);
+            if (designer)
+                enable(1178, false);
+        }
+        sh.setControl(12031, running ? ButtonOp::Hide : ButtonOp::Show);
+        sh.setControl(1164, running ? ButtonOp::Show : ButtonOp::Hide);
+        sh.setControl(1161, running ? ButtonOp::Hide : ButtonOp::Show);
+        if (!running)
+            enable(1161, false); // nothing to repeat yet
+        (void)firstDisplay;
+    }
+
+    // ---- starting, restarting, skipping
+    void startPressed()
+    {
+        if (m_state == State::Typing)
+            return;
+        Shell &sh = shell();
+        if (m_item.gameLesson >= 4 && m_item.gameLesson != 11) {
+            static const QHash<int, QString> scripts = {
+                {4, "mvCham.fsc"}, {5, "mvFly.fsc"}, {6, "mvRace.fsc"}, {7, "mvSub.fsc"}, {8, "mvGroc.fsc"},
+                {9, "mvSpace.fsc"}, {12, "mvPeng.fsc"}, {13, "mvCreLab.fsc"}};
+            sh.navigate(scripts.value(m_item.gameLesson, QStringLiteral("mvLesson.fsc")));
+            return;
+        }
+        if (m_item.windowType == 11) {
+            sh.navigate(QStringLiteral("mvSpeedTst.fsc"));
+            return;
+        }
+        if (!m_generated) {
+            itembuilder::generateText(m_session, m_item);
+            m_generated = true;
+        }
+        if (m_state == State::Idle && (m_item.flag(6) || m_item.flag(5)) && !m_secondPress) {
+            // The first press only shows Mavis' message; the second starts typing.
+            m_secondPress = true;
+            if (m_item.flag(6)) {
+                showPanel(sh.str(53));
+                sh.playVoiceId(3350 + m_session.rng().range(0, 2));
+            } else {
+                showPanel(m_item.rec.transcriptionText.isEmpty()
+                              ? formatC(sh.str(41255), {m_item.exercise})
+                              : m_item.rec.transcriptionText);
+            }
+            return;
+        }
+        m_secondPress = false;
+        beginTyping();
+    }
+
+    void beginTyping()
+    {
+        Shell &sh = shell();
+        hidePanel();
+        m_state = State::Typing;
+        LessonRunner::Options o;
+        o.placement = m_placement;
+        o.appMode = sh.appMode();
+        o.timeLimit = itembuilder::timeLimitSeconds(m_session, m_item);
+        o.errorLimit = m_item.fromCourse ? 231 : m_item.rec.maxErrors;
+        m_sections = {};
+        m_checkpointIndex = 0;
+        m_item.rec.title = m_item.rec.title;
+        m_runner.begin(m_item, o);
+        updateButtons(false);
+        if (!m_item.flag(19))
+            emit sh.warpCursorRequested(QPoint(o.windowRect.right() - 5, o.windowRect.bottom() - 5));
+    }
+
+    void startOver()
+    {
+        if (m_state != State::Typing && m_state != State::Idle)
+            return;
+        m_runner.clear();
+        if (m_item.windowType <= 1 || !m_generated) {
+            itembuilder::generateText(m_session, m_item); // intros and drills are regenerated
+            m_generated = true;
+        }
+        beginTyping();
+    }
+
+    void skip()
+    {
+        Course &c = course();
+        if (!m_completedThis || !c.script().sub) {
+            c.afterLesson(m_item.def, 0, 0, {});
+        }
+        // Skip on through the intro, drill and practice lessons.
+        for (int guard = 0; guard < 20; ++guard) {
+            const CurriculumRecord &next = c.current();
+            if (next.valid && next.windowType() < 3 && next.normalFlag)
+                c.afterLesson(next, 0, 0, {});
+            else
+                break;
+        }
+        c.chooseAdvancedSub();
+        loadDefinition();
+        showEntryPanel();
+        updateButtons(false);
+        m_session.save();
+    }
+
+    void previous()
+    {
+        course().previousLesson();
+        loadDefinition();
+        showEntryPanel();
+        updateButtons(false);
+    }
+
+    // ---- placement test (spec 04 §7)
+    struct Section {
+        quint32 keys = 0, errors = 0, startPos = 0;
+        qint64 startTime = -1;
+        double accThreshold = 0.80;
+        int speedThreshold = 20;
+        int passed = 0;
+        bool init = false;
+    };
+
+    void placementKey(TypingSession &t)
+    {
+        if (!m_placement)
+            return;
+        Section &s = m_sections;
+        if (!s.init) {
+            s.init = true;
+            s.speedThreshold = m_session.mode() == 1 ? 150 : 20;
+            s.startTime = t.firstTime();
+        }
+        const QList<int> &cps = m_item.checkpoints;
+        if (m_checkpointIndex >= cps.size() || t.position() < cps[m_checkpointIndex])
+            return;
+        ++m_checkpointIndex;
+        const quint32 keys = t.keystrokes() - s.keys;
+        const quint32 errors = t.errors() - s.errors;
+        const double acc = accuracyFraction(keys, errors);
+        const quint32 chars = quint32(t.position()) - s.startPos;
+        const quint32 ms = quint32(qMax<qint64>(0, t.lastTime() - s.startTime));
+        const quint32 speed = typingSpeed(m_session.mode(), chars, ms);
+        const int adjusted = int(adjustedSpeed(speed, acc));
+        const bool ok = acc >= s.accThreshold;
+        if (ok)
+            ++s.passed;
+        if (ok && adjusted >= s.speedThreshold) {
+            s.accThreshold += m_session.mode() == 1 ? 0.03 : 0.02;
+            s.speedThreshold += m_session.mode() == 1 ? 20 : 5;
+            s.keys = t.keystrokes();
+            s.errors = t.errors();
+            s.startPos = quint32(t.position());
+            s.startTime = t.lastTime();
+        } else {
+            m_runner.endEarly();
+        }
+    }
+
+    void placementDone(const LessonResult &r)
+    {
+        LessonItem item = m_item;
+        evaluateLesson(m_session, item, r);
+        const int index = placementIndex(m_sections.passed);
+        course().applyPlacement(index);
+        const int mode = m_session.mode();
+        const QStringList msgs = splitList(m_session.lessonObject(mode == 1 ? 9301 : 9300));
+        showPanel(index < msgs.size() ? msgs[index] : QString());
+        static const int typingVoice[8] = {3287, 3288, 3288, 3289, 3292, 3294, 3290, 3295};
+        static const int tenVoice[8] = {3287, 3288, 3288, 3290, 3291, 3291, 3291, 3295};
+        shell().playVoiceId((mode == 1 ? tenVoice : typingVoice)[index]);
+        m_placement = false;
+        m_session.save();
+        loadDefinition();
+        m_state = State::Idle;
+        updateButtons(false);
+    }
+
+    // ---- the end of a lesson
+    void finishNow(LessonResult::End end)
+    {
+        m_runner.clear();
+        lessonEnded(m_runner.result(end));
+    }
+
+    void lessonEnded(const LessonResult &r)
+    {
+        Shell &sh = shell();
+        m_runner.clear();
+        m_state = State::Idle;
+        m_completedThis = r.end == LessonResult::End::Completed;
+        if (m_placement && r.end == LessonResult::End::Completed) {
+            placementDone(r);
+            return;
+        }
+        const Evaluation e = evaluateLesson(m_session, m_item, r);
+        m_session.save();
+        const bool quit = r.end == LessonResult::End::Quit;
+        // A custom or replayed item leaves the course where it was; the next item is rebuilt either way.
+        if (!quit && m_item.fromCourse && !m_item.isCustom())
+            course().chooseAdvancedSub();
+        loadDefinition();
+        if (quit || m_item.windowType == 0) {
+            showEntryPanel();
+        } else {
+            showPanel(e.text.isEmpty() ? descriptionText() : e.text);
+        }
+        if (e.voiceId && sh.prefs().voice)
+            sh.playVoiceId(e.voiceId);
+        updateButtons(false);
+        if (e.goalAchieved) {
+            sh.showMessage(e.text, {1}, {});
+        }
+        if (e.tooManyFailures) {
+            course().tooManyFailures = false;
+            askTooManyFailures();
+        }
+    }
+
+    void askTooManyFailures()
+    {
+        Shell &sh = shell();
+        Course &c = course();
+        const bool high = c.script().chapter >= 4;
+        const QString text = sh.str(41261) + sh.str(high ? 41262 : 41263);
+        const std::vector<int> buttons = high ? std::vector<int>{2, 1280, 1281} : std::vector<int>{2, 1281};
+        sh.showMessage(text, buttons, [this](int id) {
+            Course &cc = course();
+            if (id == 1280) {
+                cc.script().chapter = 0;
+                cc.script().failCount = 3;
+                cc.setPlacementPending(true);
+                shell().setAppMode(0);
+                shell().navigate(QStringLiteral("TryLesson"));
+                return;
+            }
+            if (id == 1281)
+                ++cc.script().chapter;
+            else
+                cc.script().failCount = 3;
+            loadDefinition();
+            showEntryPanel();
+            updateButtons(false);
+        });
+    }
+
+    Session &m_session;
+    LessonRunner m_runner;
+    LessonItem m_item;
+    State m_state = State::Idle;
+    bool m_placement = false;
+    bool m_generated = false;
+    bool m_completedThis = false;
+    bool m_secondPress = false;
+    Section m_sections;
+    int m_checkpointIndex = 0;
+    SpritePtr m_keyboard, m_panelBoard, m_panelText;
+    QTimer m_tour;
+    QList<TourRow> m_tourRows;
+    int m_tourRow = 0;
+    qint64 m_tourStart = 0;
+};
+
+} // namespace
+
+Feature *createLapTop(Shell &shell)
+{
+    return new LapTopFeature(shell);
+}
+
+} // namespace qe

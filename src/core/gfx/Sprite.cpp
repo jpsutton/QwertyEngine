@@ -1,0 +1,65 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "gfx/Sprite.h"
+
+namespace qe {
+
+bool Sprite::hits(const QPoint &p) const
+{
+    if (!visible || passThrough || !rect().contains(p))
+        return false;
+    if (opaque)
+        return true;
+    const QPoint local = p - pos + source.topLeft();
+    return qAlpha(image.pixel(local)) != 0;
+}
+
+void Sprite::setFrame(int i, int frameHeight)
+{
+    source = QRect(0, i * frameHeight, source.width(), frameHeight).intersected(image.rect());
+}
+
+QImage colorize(const QImage &indexed, const Translation *translation, const Palette &colours, int key,
+                bool keyOnTranslated)
+{
+    QImage out(indexed.size(), QImage::Format_ARGB32_Premultiplied);
+    for (int y = 0; y < indexed.height(); ++y) {
+        const uchar *src = indexed.constScanLine(y);
+        auto *dst = reinterpret_cast<QRgb *>(out.scanLine(y));
+        for (int x = 0; x < indexed.width(); ++x) {
+            const int raw = src[x];
+            const int mapped = translation ? (*translation)[size_t(raw)] : raw;
+            const int tested = keyOnTranslated ? mapped : raw;
+            dst[x] = (key >= 0 && tested == key) ? 0u : (colours[size_t(mapped)] | 0xFF000000u);
+        }
+    }
+    return out;
+}
+
+SpritePtr makeBackground(const QImage &indexed)
+{
+    auto s = std::make_shared<Sprite>();
+    s->image = colorize(indexed, nullptr, paletteOf(indexed), -1, false);
+    s->source = s->image.rect();
+    s->opaque = true;
+    return s;
+}
+
+SpritePtr makeBitmapSprite(const Bitmap &bitmap, const Palette &screen, bool transparent)
+{
+    auto s = std::make_shared<Sprite>();
+    const Palette own = paletteOf(bitmap.image);
+    const Translation table = nearestTranslation(own, screen);
+    const Translation *use = isIdentity(table) ? nullptr : &table;
+    const int key = transparent ? (use ? table[size_t(bitmap.keyIndex)] : bitmap.keyIndex) : -1;
+    s->image = colorize(bitmap.image, use, screen, key, true);
+    s->source = s->image.rect();
+    s->opaque = !transparent;
+    return s;
+}
+
+QImage remapFrame(const QImage &indexedFrame, const Translation &translation, const Palette &screen)
+{
+    return colorize(indexedFrame, &translation, screen, 0, false);
+}
+
+} // namespace qe

@@ -170,6 +170,63 @@ private slots:
         QCOMPARE(row(d.image(), 1), (QList<int>{1, 1, 1, 1}));
     }
 
+    void rawCopyToleratesAnUnderstatedChunkSize()
+    {
+        // The original's encoder writes width*height+4 as the size of a raw-copy chunk
+        // although width*height bytes follow the 6-byte header (spec 01 §5).
+        QByteArray chunkData("\x01\x02\x03\x04", 4);
+        QByteArray wrong;
+        put32(wrong, quint32(4 + 4)); // header says 6+4-2
+        put16(wrong, 16);
+        wrong.append(chunkData);
+        QByteArray f = frame({});
+        f.append(wrong);
+        // fix the frame header: one chunk, frame size covering the raw bytes
+        f[6] = 1;
+        const quint32 size = quint32(f.size());
+        for (int i = 0; i < 4; ++i)
+            f[i] = char((size >> (8 * i)) & 0xFF);
+        // a second frame after it must be found through the frame size
+        QByteArray second = frame({chunk(16, QByteArray("\x09\x09\x09\x09", 4))});
+        qe::FlcDecoder d;
+        QString err;
+        QVERIFY(d.load(flc(4, 1, {f, second}), &err));
+        QVERIFY2(d.nextFrame(&err), qPrintable(err));
+        QCOMPARE(row(d.image(), 0), (QList<int>{1, 2, 3, 4}));
+        QVERIFY2(d.nextFrame(&err), qPrintable(err));
+        QCOMPARE(row(d.image(), 0), (QList<int>{9, 9, 9, 9}));
+    }
+
+    void oneByDeltaOverrunOnOddWidthsIsClipped()
+    {
+        // Width 3: a packet of two words (4 bytes) from x=0 runs one pixel past the row.
+        QByteArray delta;
+        put16(delta, 1);
+        put16(delta, 1);
+        delta.append(char(0));
+        delta.append(char(2));
+        delta.append(char(5));
+        delta.append(char(6));
+        delta.append(char(7));
+        delta.append(char(8));
+        QByteArray fill; // and a fill of two words (4 bytes) from x=1 on the next frame
+        put16(fill, 1);
+        put16(fill, 1);
+        fill.append(char(1));
+        fill.append(char(-2));
+        fill.append(char(3));
+        fill.append(char(4));
+        QByteArray raw("\x00\x00\x00", 3);
+        qe::FlcDecoder d;
+        QString err;
+        QVERIFY(d.load(flc(3, 1, {frame({chunk(16, raw)}), frame({chunk(7, delta)}), frame({chunk(7, fill)})}), &err));
+        QVERIFY2(d.nextFrame(&err), qPrintable(err));
+        QVERIFY2(d.nextFrame(&err), qPrintable(err));
+        QCOMPARE(row(d.image(), 0), (QList<int>{5, 6, 7}));
+        QVERIFY2(d.nextFrame(&err), qPrintable(err));
+        QCOMPARE(row(d.image(), 0), (QList<int>{5, 3, 4}));
+    }
+
     void rejectsDamagedFiles()
     {
         qe::FlcDecoder d;

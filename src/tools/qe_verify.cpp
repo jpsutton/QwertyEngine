@@ -8,14 +8,17 @@
 // Output is counts and mismatch descriptions only; it never prints object data.
 //
 //   qe-verify <run-dir> <catalog.tsv> [--exe <Mavis10.exe>]
+#include "audio/PcmClip.h"
 #include "res/Dib.h"
 #include "res/FileUtil.h"
 #include "res/Flc.h"
 #include "res/PeResources.h"
 #include "res/ResourceManager.h"
 #include "res/Wav.h"
+#include "shell/ScreenScript.h"
 
 #include <QCoreApplication>
+#include <QDir>
 #include <QFile>
 #include <QMap>
 #include <QTextStream>
@@ -104,6 +107,8 @@ int main(int argc, char *argv[])
     };
 
     QMap<QString, int> checked;
+    int decodedSounds = 0;
+    qint64 decodedMs = 0;
     for (const Row &row : catalog) {
         const qe::TrcFile *file = rm.container(row.container);
         const QString label = QStringLiteral("%1 #%2 (%3)")
@@ -168,9 +173,100 @@ int main(int argc, char *argv[])
                                         .arg(w.dataSize);
                 if (got != row.detail)
                     problem(label + QStringLiteral(": sound is %1, catalog says %2").arg(got, row.detail));
+                QString decodeError;
+                const qe::PcmClipPtr clip = qe::decodeWavClip(data, &decodeError);
+                if (!clip) {
+                    problem(label + QStringLiteral(": sound does not decode: ") + decodeError);
+                } else {
+                    ++decodedSounds;
+                    if (clip->channels != w.channels || clip->sampleRate != int(w.sampleRate))
+                        problem(label + QStringLiteral(": decoded as %1 channel(s) at %2 Hz, header says %3 at %4")
+                                    .arg(clip->channels).arg(clip->sampleRate).arg(w.channels).arg(w.sampleRate));
+                    if (w.format == 1 && w.blockAlign > 0 && clip->frames != w.dataSize / w.blockAlign)
+                        problem(label + QStringLiteral(": PCM sound decodes to %1 frames, data holds %2")
+                                    .arg(clip->frames).arg(w.dataSize / w.blockAlign));
+                    decodedMs += clip->durationMs();
+                }
             }
         }
         ++checked[row.container];
+    }
+
+    // Screen scripts: every object of Scripts.res parses, and nothing is left over.
+    {
+        const qe::TrcFile *scripts = rm.container(QStringLiteral("scripts.res"));
+        int parsed = 0;
+        for (const qe::ResEntry &e : scripts->entries()) {
+            if (e.type != 1)
+                continue;
+            const QString text = QString::fromLatin1(scripts->read(e));
+            const qe::ScreenScript s = qe::parseScreenScript(text);
+            ++parsed;
+            if (!s.ok)
+                problem(QStringLiteral("script %1: %2").arg(e.name, s.error));
+            else if (!s.unparsedLines.isEmpty())
+                problem(QStringLiteral("script %1: %2 line(s) not consumed, the first starts with \"%3\"")
+                            .arg(e.name)
+                            .arg(s.unparsedLines.size())
+                            .arg(s.unparsedLines.first().split(QLatin1Char(' ')).first()));
+        }
+        out << "scripts parsed: " << parsed << "\n";
+    }
+
+    // Loose files: every Content/*.flc decodes completely; every Content/Music/*.wav
+    // has a readable WAVE header. (Smacker movies are only counted.)
+    {
+        const QString content = qe::resolveCaseInsensitive(args[1], QStringLiteral("Content"));
+        int flcCount = 0, musicCount = 0, smkCount = 0;
+        qint64 musicMs = 0;
+        if (!content.isEmpty()) {
+            const QDir dir(content);
+            for (const QString &name : dir.entryList(QDir::Files)) {
+                const QString lower = name.toLower();
+                if (lower.endsWith(QLatin1String(".smk")))
+                    ++smkCount;
+                if (!lower.endsWith(QLatin1String(".flc")))
+                    continue;
+                ++flcCount;
+                QFile f(dir.filePath(name));
+                QString flcError;
+                qe::FlcDecoder flc;
+                if (!f.open(QIODevice::ReadOnly) || !flc.load(f.readAll(), &flcError)) {
+                    problem(QStringLiteral("Content/%1: %2").arg(name, flcError));
+                    continue;
+                }
+                while (!flc.atEnd()) {
+                    if (!flc.nextFrame(&flcError)) {
+                        problem(QStringLiteral("Content/%1: frame %2: %3").arg(name).arg(flc.currentFrame() + 1).arg(flcError));
+                        break;
+                    }
+                }
+            }
+            const QString music = qe::resolveCaseInsensitive(content, QStringLiteral("Music"));
+            if (!music.isEmpty()) {
+                const QDir mdir(music);
+                for (const QString &name : mdir.entryList(QDir::Files)) {
+                    if (!name.toLower().endsWith(QLatin1String(".wav")))
+                        continue;
+                    ++musicCount;
+                    QFile f(mdir.filePath(name));
+                    qe::WavInfo w;
+                    QString wavError;
+                    const QByteArray bytes = f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+                    if (!qe::parseWav(bytes, &w, &wavError)) {
+                        problem(QStringLiteral("Content/Music/%1: %2").arg(name, wavError));
+                    } else {
+                        const qe::PcmClipPtr clip = qe::decodeWavClip(bytes, &wavError);
+                        if (!clip)
+                            problem(QStringLiteral("Content/Music/%1: does not decode: %2").arg(name, wavError));
+                        else
+                            musicMs += clip->durationMs();
+                    }
+                }
+            }
+        }
+        out << "loose files: " << flcCount << " animations decoded, " << musicCount << " music files decoded ("
+            << musicMs / 1000 << " s), " << smkCount << " Smacker movies\n";
     }
 
     // Objects the catalog does not list.
@@ -184,6 +280,7 @@ int main(int argc, char *argv[])
             problem(QStringLiteral("%1 holds %2 objects, the catalog lists %3").arg(f->fileName()).arg(f->entries().size()).arg(listed));
     }
 
+    out << "sounds decoded: " << decodedSounds << " (" << decodedMs / 1000 << " s)\n";
     out << "containers opened: " << rm.containers().size() << "\n";
     for (auto it = checked.constBegin(); it != checked.constEnd(); ++it)
         out << "  " << it.key() << ": " << it.value() << " objects checked\n";

@@ -87,6 +87,14 @@ bool FlcDecoder::nextFrame(QString *error)
                 return fail(QStringLiteral("FLC frame %1 is cut short").arg(m_next));
             const quint32 csize = u32(f + at);
             const quint16 ctype = u16(f + at + 4);
+            if (ctype == 16) {
+                // The original's encoder under-states the size of a raw-copy chunk
+                // (spec 01 §5): the pixels follow the 6-byte header whatever the size
+                // field says, and the chunk is the last of its frame.
+                if (!decodeChunk(ctype, f + at + 6, qsizetype(size) - at - 6, error))
+                    return false;
+                break;
+            }
             if (csize < 6 || at + qsizetype(csize) > qsizetype(size))
                 return fail(QStringLiteral("FLC frame %1 has a bad chunk").arg(m_next));
             if (!decodeChunk(ctype, f + at + 6, qsizetype(csize) - 6, error))
@@ -173,18 +181,23 @@ bool FlcDecoder::decodeChunk(quint16 type, const uchar *p, qsizetype size, QStri
                     x += p[0];
                     const int count = qint8(p[1]);
                     p += 2;
+                    // With an odd width a packet can end one pixel past the row edge
+                    // (spec 01 §5): write what fits and drop the excess byte.
                     if (count >= 0) {
-                        if (!need(count * 2) || x + count * 2 > w)
+                        if (!need(count * 2) || x > w)
                             return fail("delta copy is out of range");
-                        memcpy(row + x, p, size_t(count) * 2);
+                        memcpy(row + x, p, size_t(qMin(count * 2, w - x)));
                         p += count * 2;
                         x += count * 2;
                     } else {
-                        if (!need(2) || x + -count * 2 > w)
+                        if (!need(2) || x > w)
                             return fail("delta fill is out of range");
                         for (int i = 0; i < -count; ++i) {
-                            row[x++] = p[0];
-                            row[x++] = p[1];
+                            if (x < w)
+                                row[x] = p[0];
+                            if (x + 1 < w)
+                                row[x + 1] = p[1];
+                            x += 2;
                         }
                         p += 2;
                     }
@@ -262,7 +275,7 @@ bool FlcDecoder::decodeChunk(quint16 type, const uchar *p, qsizetype size, QStri
         }
         return true;
     }
-    case 16: // FLI_COPY
+    case 16: // FLI_COPY; `size` is what is left of the frame (see nextFrame)
         if (!need(qsizetype(w) * h))
             return fail("short raw frame");
         for (int y = 0; y < h; ++y)
