@@ -133,12 +133,14 @@ protected:
         const double t = double(m_gt);
         // Rhythm classification.
         int cls = 0;
+        // Store t; the pre-filled entries count, so the period adapts from the very first key:
+        // period = (t - t[-n]) div n with n = WeightedCharCount (spec 06p2 §4.5).
         m_hist.push_back(m_gt);
-        if (m_hist.size() > size_t(kWeightedChars))
+        if (m_hist.size() > size_t(kWeightedChars) + 1)
             m_hist.pop_front();
         ++m_realKeys;
-        if (m_realKeys > kCharsBeforeAdjust && m_hist.size() > 1)
-            m_period = double(m_hist.back() - m_hist.front()) / double(m_hist.size() - 1);
+        if (m_hist.size() == size_t(kWeightedChars) + 1)
+            m_period = double((m_hist.back() - m_hist.front()) / kWeightedChars);
         Sync s;
         if (t < m_expected - kSlack) {
             s = Sync::Out;
@@ -212,6 +214,8 @@ protected:
         runScheduled();
         if (m_flight && !m_losing)
             flightStep(dt);
+        else if (m_machineShown && !m_losing && !m_ending)
+            jitter(dt);
         updateSights();
     }
 
@@ -381,6 +385,22 @@ private:
         }
     }
 
+    // The machine wanders sideways from the moment it appears, also before the first key (spec 06p2 §4.5).
+    void jitter(qint64 dt)
+    {
+        // Horizontal jitter on a 1 ms virtual tick.
+        m_jitter += dt;
+        int n = 0;
+        while (m_jitter >= 1 && n++ < 400) {
+            --m_jitter;
+            if (randomInt(0, 100) < 6) {
+                m_mx += randomInt(-2, 2);
+                moveMachine();
+            }
+        }
+        m_jitter = 0;
+    }
+
     void flightStep(qint64 dt)
     {
         // The beat clock and the altitude steps run on a 1 ms virtual tick, as the original's
@@ -407,17 +427,7 @@ private:
                 moveMachine();
             }
         }
-        // Horizontal jitter on a 1 ms virtual tick.
-        m_jitter += dt;
-        int n = 0;
-        while (m_jitter >= 1 && n++ < 400) {
-            --m_jitter;
-            if (randomInt(0, 100) < 6) {
-                m_mx += randomInt(-2, 2);
-                moveMachine();
-            }
-        }
-        m_jitter = 0;
+        jitter(dt);
         // One-second tick.
         if (m_warm && !m_endRequested && m_gt >= m_nextTick) {
             m_nextTick += 1000;

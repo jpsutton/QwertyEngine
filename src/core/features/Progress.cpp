@@ -40,7 +40,8 @@ int niceStep(double max)
 {
     // Observed on the original: data 40 -> step 6, 87 -> 20, 150 -> 30, 191 -> 30, i.e. the smallest
     // step of 1/2/3/6 x 10^n that gives at most 7 intervals up to the data maximum.
-    static const int mant[] = {1, 2, 3, 6};
+    // (data 31 -> 5, 40 -> 6, 60 -> 10, 87 -> 20, 150 -> 30, 191 -> 30)
+    static const int mant[] = {1, 2, 3, 5, 6};
     for (int scale = 1; scale <= 100000; scale *= 10)
         for (int m : mant)
             if (max / (m * scale) <= 7.0)
@@ -70,15 +71,16 @@ QImage drawChart(const QSize &size, int axisX, int top, int base, const QVector<
         // chart has only the Y ticks (round-6 PG-S2 / PG-O2).
         p.drawLine(axisX + 1, top - 1, axisX + 1, base);
         p.drawLine(axisX + 1, base, size.width() - 10, base);
-        for (int i = 0; i < barGroups.size(); ++i) {
+        for (int i = 0; i < qMax(5, int(barGroups.size())); ++i) {
             const int x = int(firstCentre + i * pitch + 0.5);
             p.drawLine(x, base + 1, x, base + 4);
         }
     }
     QFont f = Fonts::font(Fonts::Arial);
     f.setPixelSize(11);
+    f.setStyleStrategy(QFont::NoAntialias); // solid digits like the original's
     p.setFont(f);
-    for (int v = 0; v <= tickMax; v += step) {
+    for (int v = framed ? step : 0; v <= tickMax; v += step) { // the framed chart has no zero tick: the baseline is the zero
         const int y = base - int(v * scale);
         p.setPen(grey);
         p.drawLine(axisX - 3, y, axisX, y);
@@ -382,6 +384,7 @@ void showTab(const std::shared_ptr<State> &sp)
         d->addButton(2201, QPoint(72, 396));
         d->addButton(2202, QPoint(358, 396));
     }
+    d->clearFocus(); // no button is focused at entry (round-7 PG-S4, left SHIFT)
     (void)sh;
 }
 

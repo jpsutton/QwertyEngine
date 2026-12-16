@@ -57,7 +57,7 @@ ListBox::~ListBox()
 
 int ListBox::visibleRows() const
 {
-    return m_rect.height() / rowHeight();
+    return clientHeight() / rowHeight();
 }
 
 void ListBox::setItems(const QStringList &items)
@@ -145,11 +145,12 @@ void ListBox::redraw()
     img.fill(Qt::transparent);
     QPainter p(&img);
     // The white area is a whole number of rows tall (round-6 PR8): the rest shows the panel behind.
-    p.fillRect(QRect(0, 0, textW, (img.height() / rowHeight()) * rowHeight()), m_background);
+    p.fillRect(QRect(0, 0, textW, clientHeight()), m_background);
+    p.setClipRect(QRect(0, 0, textW, clientHeight()));
     QFont listFont = Fonts::font(Fonts::Dialog);
     listFont.setStyleStrategy(QFont::NoAntialias); // the original draws list text without smoothing
     p.setFont(listFont);
-    const int rows = visibleRows();
+    const int rows = (clientHeight() + rowHeight() - 1) / rowHeight(); // the last row may be cut off
     for (int r = 0; r < rows; ++r) {
         const int index = m_first + r;
         if (index >= m_items.size())
@@ -167,6 +168,7 @@ void ListBox::redraw()
             p.drawRect(row.adjusted(0, 0, -1, -1));
         }
     }
+    p.setClipping(false);
     // Scroll bar: up arrow, track, down arrow, thumb (frame 0 each).
     const QPoint barTop(textW, 0);
     auto frame = [&](const Bitmap &b, int index) -> QImage {

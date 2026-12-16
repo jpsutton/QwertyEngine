@@ -503,6 +503,8 @@ private:
         m_typing = false;
         setAreaState(shell(), false);
         setPickerVisible(true);
+        if (ListBox *l = shell().listBox(12143))
+            l->setFocused(true); // the list has the focus again (round-7 PR10)
     }
 
     void practiceEnded(const LessonResult &r)

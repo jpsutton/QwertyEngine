@@ -15,6 +15,7 @@
 #include <QPainter>
 #include <QPolygon>
 #include <QFile>
+#include <QFileInfo>
 
 #include <memory>
 
@@ -110,7 +111,8 @@ void initLimits(W &w)
         w.length = mode == 1 ? w.base.text.size() : w.base.text.size() / 5;
         return;
     }
-    const int chars = (level + 1) * 150;
+    // A user text sets the length and the error limit from its own size (round-7 D.1).
+    const int chars = w.userText && !w.userTextValue.isEmpty() ? int(w.userTextValue.size()) : (level + 1) * 150;
     w.length = qMin(999, mode == 1 ? chars : chars / 5);
     w.maxErrors = qMin(255, chars / qMax(1, 100 - w.accuracy));
     w.timeLimit = 0;
@@ -328,6 +330,7 @@ void showPage(const std::shared_ptr<W> &sp, std::shared_ptr<Pages> pages)
         for (const Source &s : w.sources)
             names << s.name;
         w.list = std::make_unique<ListBox>(sh.assets(), sh.stage(), 1192, QRect(QPoint(16, 117) + P + d->origin(), QSize(200, 83)), false, 20, 1003);
+        w.list->setClientHeight(62); // 4 full rows and the top of the 5th (round-7 LD11)
         w.list->setItems(names);
         w.list->setCurrentRow(w.userText ? -1 : w.sourceIndex);
         w.list->onSelectionChanged = [sp]() {
@@ -410,8 +413,7 @@ void showPage(const std::shared_ptr<W> &sp, std::shared_ptr<Pages> pages)
     d->addButton(w.page == 3 ? 1215 : 1260, QPoint(290, 384));
     d->addButton(1265, QPoint(420, 384));
     d->setButtonEnabled(1259, w.page > 0);
-    if (w.page > 0)
-        d->setFocusButton(w.page == 3 ? 1215 : 1260); // NEXT has the keyboard focus on pages 2-4
+    d->clearFocus(); // the focus follows the pointer: no button is focused by default
 }
 
 } // namespace
@@ -457,9 +459,14 @@ void openCustomWizard(Shell &shell, const CustomFile *editing, std::function<voi
         case 1184: {
             // "Other Text...": a text file of the user's own.
             Shell &sh = *st.shell;
-            const QString path = sh.chooseFile(sh.str(7463), QStringLiteral("*.txt"), false);
+            QString filter = sh.str(7459).section(QLatin1Char('|'), 0, 0);
+            if (filter.isEmpty())
+                filter = QStringLiteral("Text Files (*.txt)");
+            QString& remembered = sh.session()->user().settings.lastFolder;
+            const QString path = sh.chooseFile(sh.str(7463), filter, false, remembered.isEmpty() ? sh.session()->store().customDir() : remembered);
             if (path.isEmpty())
                 break;
+            remembered = QFileInfo(path).absolutePath(); // the folder is remembered in the settings
             QFile f(path);
             if (!f.open(QIODevice::ReadOnly))
                 break;
@@ -476,7 +483,11 @@ void openCustomWizard(Shell &shell, const CustomFile *editing, std::function<voi
                 if (keep)
                     text += QChar(c);
             }
-            text = text.trimmed();
+            // Leading blanks go; the file's line end stays as one trailing CR (round-7 D.1).
+            while (!text.isEmpty() && text.front().isSpace())
+                text.remove(0, 1);
+            while (text.endsWith(QLatin1Char(' ')))
+                text.chop(1);
             if (text.size() * 2 < raw.size()) {
                 sh.showMessage(sh.str(7481), {1}, {});
                 break;
@@ -488,7 +499,7 @@ void openCustomWizard(Shell &shell, const CustomFile *editing, std::function<voi
             st.userText = true;
             if (st.list)
                 st.list->setCurrentRow(-1);
-            st.dlg->setText(st.descText, QString());
+            st.dlg->setText(st.descText, sh.str(7485 + 11)); // the user-text description
             st.dlg->setText(st.sourceLabel, sh.str(7155));
             break;
         }

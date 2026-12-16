@@ -61,7 +61,8 @@ QVector<TypingWindow::Line> TypingWindow::wrap(const QString &text, int width)
             } else {
                 // Wrap after the last space that still fits; otherwise break hard.
                 int sp = -1;
-                for (int i = start + width - 1; i > start; --i) {
+                // The blank that ends the line may be the character just past the limit (round-7 LW1).
+                for (int i = qMin(n - 1, start + width); i > start; --i) {
                     if (text[i] == QLatin1Char(' ')) {
                         sp = i;
                         break;

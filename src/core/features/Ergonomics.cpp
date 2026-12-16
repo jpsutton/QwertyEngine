@@ -152,8 +152,7 @@ void showPage(const std::shared_ptr<State> &sp)
     d->addButton(2202, QPoint(547, 403));
     d->setButtonEnabled(12554, !(checklist && i == 0));
     d->setButtonEnabled(12555, !(!checklist && i == 13));
-    if (checklist || i != 13)
-        d->setFocusButton(12555); // NEXT holds the keyboard focus, so the Video button stays in frame 0
+    d->clearFocus(); // no button is focused when a page is laid out (round-7 ER7)
 
     // Narration: each item at most once per opening and page.
     if (sh.prefs().voice && !s.spoken[s.page].contains(i)) {

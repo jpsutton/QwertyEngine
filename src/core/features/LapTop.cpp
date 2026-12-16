@@ -59,6 +59,9 @@ public:
         m_runner.onEnd = [this](const LessonResult &r) { lessonEnded(r); };
         m_runner.onBeforeKey = [this](TypingSession &t) { return placementKey(t); };
         loadDefinition();
+        // Start Lesson is focused on entering a normal course lesson, but not from the placement prompt
+        // or the designer (round-7 LD9b).
+        m_played = !(m_placement || sh.appMode() == 3);
         showEntryPanel();
         updateButtons(true);
         entryVoice();

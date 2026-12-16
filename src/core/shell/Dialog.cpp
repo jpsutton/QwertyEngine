@@ -59,6 +59,7 @@ void GraphicDialog::remove()
         st.remove(s);
     m_buttons.clear();
     m_texts.clear();
+    m_textInfo.clear();
     m_images.clear();
     m_board.reset();
 }
@@ -105,13 +106,20 @@ int GraphicDialog::addText(const QRect &rect, const QString &text, const QFont &
     s->passThrough = true;
     shell().stage().add(s);
     m_texts.push_back(s);
+    m_textInfo.push_back({rect.size(), font, color, flags});
     return int(m_texts.size()) - 1;
 }
 
 void GraphicDialog::setText(int textIndex, const QString &text)
 {
-    (void)textIndex;
-    (void)text; // fixed text only; dialogs with changing text use TextBox
+    if (textIndex < 0 || textIndex >= int(m_texts.size()))
+        return;
+    const TextInfo &t = m_textInfo[size_t(textIndex)];
+    const SpritePtr fresh = spriteFromImage(renderText(text, t.size, t.font, t.color, t.flags), QPoint(), 0);
+    SpritePtr &s = m_texts[size_t(textIndex)];
+    s->image = fresh->image;
+    s->source = fresh->source;
+    shell().stage().touch();
 }
 
 void GraphicDialog::addImage(const QImage &argb, const QPoint &pos)
@@ -170,6 +178,7 @@ void GraphicDialog::clearPage()
     while (m_texts.size() > m_pageTexts) {
         st.remove(m_texts.back());
         m_texts.pop_back();
+        m_textInfo.pop_back();
     }
     while (m_images.size() > m_pageImages) {
         st.remove(m_images.back());
@@ -298,6 +307,14 @@ void GraphicDialog::setButtonEnabled(int id, bool enabled)
             refresh(int(i));
         }
     }
+}
+
+void GraphicDialog::clearFocus()
+{
+    const int old = m_focus;
+    m_focus = -1;
+    if (old >= 0 && old < int(m_buttons.size()))
+        refresh(old);
 }
 
 void GraphicDialog::setFocusButton(int id)
@@ -714,7 +731,7 @@ private:
     static QFont disclaimerFont()
     {
         QFont f = Fonts::font(Fonts::Arial);
-        f.setPixelSize(13); // MS Sans Serif 10 pt: 16 px line pitch
+        f.setPixelSize(14); // MS Sans Serif 10 pt: 16 px line pitch
         return f;
     }
     int hit(const QPoint &p) const
