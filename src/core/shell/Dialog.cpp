@@ -79,7 +79,10 @@ int GraphicDialog::addButton(int id, const QPoint &pos, int bitmapId)
     b.sprite->z = kZButton;
     shell().stage().add(b.sprite);
     m_buttons.push_back(std::move(b));
-    if (m_focus < 0)
+    bool editFocused = false;
+    for (const auto &e : m_edits)
+        editFocused |= e->focused();
+    if (m_focus < 0 && !editFocused)
         m_focus = 0;
     refresh(int(m_buttons.size()) - 1);
     return int(m_buttons.size()) - 1;
@@ -251,6 +254,13 @@ void GraphicDialog::setFocusEdit(int id)
 {
     for (const auto &e : m_edits)
         e->setFocused(e->controlId() == id);
+    // With an edit focused no button has the keyboard focus (their frame stays 0).
+    if (m_focus >= 0 && id != 0) {
+        const int old = m_focus;
+        m_focus = -1;
+        if (old < int(m_buttons.size()))
+            refresh(old);
+    }
 }
 
 void GraphicDialog::setButtonVisible(int id, bool visible)
@@ -362,7 +372,7 @@ void GraphicDialog::close(int result)
         return;
     m_closed = true;
     auto callback = m_onButton;
-    shell().closeDialog(); // this object lives on until the shell's next idle pass
+    shell().closeDialog(this); // this object lives on until the shell's next idle pass
     if (callback)
         callback(result);
 }
@@ -524,12 +534,15 @@ void showMavisSays(Shell &shell, const QString &text, const std::vector<int> &bu
     const int board = boardBitmap > 0 ? boardBitmap : 13100;
     const bool generic = board == 13100;
     const QRect textRect = generic ? QRect(QPoint(67, 59), QPoint(340, 163)) : QRect(QPoint(65, 48), QPoint(348, 129));
-    const QRect rowA = generic ? QRect(QPoint(9, 209), QPoint(407, 258)) : QRect(QPoint(9, 215), QPoint(253, 260));
-    const QRect rowB = generic ? QRect(QPoint(9, 170), QPoint(408, 205)) : QRect(QPoint(9, 166), QPoint(253, 211));
-    const QRect rowC = generic ? QRect(QPoint(9, 170), QPoint(408, 205)) : QRect(QPoint(9, 133), QPoint(253, 166));
+    // The corners are exclusive: the original's rows are 33 px high etc.
+    auto row = [](QPoint a, QPoint b) { return QRect(a, QSize(b.x() - a.x(), b.y() - a.y())); };
+    const QRect rowA = generic ? row(QPoint(9, 209), QPoint(407, 258)) : row(QPoint(9, 215), QPoint(253, 260));
+    const QRect rowB = generic ? row(QPoint(9, 170), QPoint(408, 205)) : row(QPoint(9, 166), QPoint(253, 211));
+    const QRect rowC = generic ? row(QPoint(9, 170), QPoint(408, 205)) : row(QPoint(9, 133), QPoint(253, 166));
 
     auto *d = new GraphicDialog(shell, board);
-    d->addText(textRect, text, Fonts::font(Fonts::Dialog), Qt::black);
+    // Each line centred, the block centred vertically in the text rectangle.
+    d->addText(textRect, text, Fonts::font(Fonts::Dialog), Qt::black, Qt::AlignHCenter | Qt::AlignVCenter | Qt::TextWordWrap);
 
     // Measure the buttons first.
     std::vector<QSize> sizes;
@@ -576,6 +589,10 @@ void showMavisSays(Shell &shell, const QString &text, const std::vector<int> &bu
     // Results: Enter Classroom (12513) and OK (1) give 1; Continue (1114), Cancel (2)
     // and any other way of closing give 2; every other button gives its own id.
     d->setCancelResult(2);
+    // The defaults box starts with Enter Classroom focused.
+    for (int id : buttons)
+        if (id == 12513)
+            d->setFocusButton(12513);
     d->setOnButton([result](int id) {
         if (!result)
             return;

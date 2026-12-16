@@ -148,10 +148,17 @@ Evaluation evaluateLesson(Session &session, LessonItem &item, const LessonResult
     const bool drill = item.windowType == 1;
     const Triple t{r.errors, r.elapsedMs, r.keystrokes};
 
-    if (intro)
+    const bool plainCourseItem = item.fromCourse && !item.isCustom() && !item.isReplay() && courseMode;
+    if (intro) {
+        // A completed INTRO moves on to the next lesson (spec 04 §8.2).
+        if (plainCourseItem)
+            course.afterLesson(item.def, 0, 0, {});
         return e;
+    }
     if (drill) {
         session.user().stats.mode[size_t(mode)].totalTypingMs += r.elapsedMs;
+        if (plainCourseItem)
+            course.afterLesson(item.def, 0, 0, {});
         return e;
     }
 

@@ -583,11 +583,12 @@ private:
             return;
         }
         const bool quit = r.end == LessonResult::End::Quit;
+        const bool wasIntro = m_item.windowType == 0; // before the next lesson replaces the item
         // A custom or replayed item leaves the course where it was; the next item is rebuilt either way.
         if (!quit && m_item.fromCourse && !m_item.isCustom())
             course().chooseAdvancedSub();
         loadDefinition();
-        if (quit || m_item.windowType == 0) {
+        if (quit || (wasIntro && e.text.isEmpty())) {
             showEntryPanel();
         } else {
             showPanel(e.text.isEmpty() ? descriptionText() : e.text);

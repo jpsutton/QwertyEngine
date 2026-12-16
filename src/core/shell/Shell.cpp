@@ -1458,8 +1458,10 @@ void Shell::showMessage(const QString &text, const std::vector<int> &buttons, st
 
 void Shell::openDialog(std::unique_ptr<Dialog> dialog)
 {
+    // A dialog opened over another one (a Mavis-says box over the registration wizard) stacks
+    // on top; the one underneath stays visible but gets no input.
     if (m_dialog)
-        closeDialog();
+        m_dialogStack.push_back(std::move(m_dialog));
     // The screen underneath stops reacting while the dialog is up.
     if (m_hovered)
         leaveHot(m_hovered);
@@ -1467,12 +1469,27 @@ void Shell::openDialog(std::unique_ptr<Dialog> dialog)
     m_dialog = std::move(dialog);
 }
 
-void Shell::closeDialog()
+void Shell::closeDialog(Dialog *which)
 {
     if (!m_dialog)
         return;
-    m_dialog->remove();
-    m_graveyard.push_back(std::move(m_dialog));
+    if (!which || which == m_dialog.get()) {
+        m_dialog->remove();
+        m_graveyard.push_back(std::move(m_dialog));
+        if (!m_dialogStack.empty()) {
+            m_dialog = std::move(m_dialogStack.back());
+            m_dialogStack.pop_back();
+        }
+    } else {
+        for (size_t i = 0; i < m_dialogStack.size(); ++i) {
+            if (m_dialogStack[i].get() == which) {
+                which->remove();
+                m_graveyard.push_back(std::move(m_dialogStack[i]));
+                m_dialogStack.erase(m_dialogStack.begin() + long(i));
+                break;
+            }
+        }
+    }
     m_stage.touch();
 }
 

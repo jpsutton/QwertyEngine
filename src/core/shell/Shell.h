@@ -178,7 +178,7 @@ public:
 
     // Dialogs.
     void openDialog(std::unique_ptr<Dialog> dialog);
-    void closeDialog();
+    void closeDialog(Dialog *which = nullptr);
     bool dialogOpen() const { return m_dialog != nullptr; }
 
     // Sound (spec 07 §2): every call honours the user's switches.
@@ -315,7 +315,8 @@ private:
     bool m_active = true;
 
     // Dialogs.
-    std::unique_ptr<Dialog> m_dialog;
+    std::unique_ptr<Dialog> m_dialog;                    // the top dialog
+    std::vector<std::unique_ptr<Dialog>> m_dialogStack;  // dialogs buried under it
     std::vector<std::unique_ptr<Dialog>> m_graveyard;
 
     // Transitions and deferred navigation.
