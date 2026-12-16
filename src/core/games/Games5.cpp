@@ -109,8 +109,10 @@ protected:
         m_mx = 260;
         m_my = 90;
 
-        m_alt = add(fly(4340), GameObj::Kind::Single, 24, 100, QPoint(500, 360), false);
-        m_compass = add(fly(2610), GameObj::Kind::Plain, 25, 50, QPoint(20, 360), false);
+        // The altimeter and the compass are on screen from the start, before the first key (round-6 FO5).
+        m_alt = add(fly(4340), GameObj::Kind::Single, 24, 100, QPoint(500, 360), true);
+        m_alt->setFrame(kAltUnits / 2 + 1);
+        m_compass = add(fly(2610), GameObj::Kind::Plain, 25, 50, QPoint(20, 360), true);
         m_last = now();
         rebuildStrip();
         m_secInGames = 90;
@@ -595,8 +597,8 @@ private:
             m_cliff->setVisible(false);
         hideMachine();
         const double crashY = 309 - 25 - 45;
-        GameObj *m = add(fly(2715), GameObj::Kind::Loop, 28, 100, QPoint(int(m_mx), int(m_my)));
-        m->start();
+        GameObj *m = add(fly(2715), GameObj::Kind::OneShot, 28, 100, QPoint(int(m_mx), int(m_my))); // falls once and stays (FO6)
+        m->restart();
         startTimed(m, m_mx, m_my, m_mx, crashY, 1, [this]() {
             m_sun->stop();
             shell().stopMusic();

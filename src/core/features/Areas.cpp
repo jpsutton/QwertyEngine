@@ -248,6 +248,8 @@ public:
         m_prefix = age == 2 ? QStringLiteral("A-") : age == 1 ? QStringLiteral("13-") : QStringLiteral("8-");
         m_runner.onEnd = [this](const LessonResult &r) { practiceEnded(r); };
         loadTop();
+        if (ListBox *l = sh.listBox(12143))
+            l->setFocused(true); // the list has the keyboard focus on entry (grey scroll bar, round-6 PR9)
     }
 
     void shutdown() override

@@ -288,8 +288,7 @@ void showPage(const std::shared_ptr<W> &sp, std::shared_ptr<Pages> pages)
     auto edit = [&](int id, const QRect &r, int *value, int max) {
         EditBox *e = d->addEdit(id, r.translated(P));
         e->setFont(font);
-        e->setCentered(true);
-        e->setMaxLength(4);
+        e->setMaxLength(4); // numeric edits are left-aligned (ES_LEFT in the templates)
         e->setValidator([](QChar c) { return c.isDigit(); });
         e->setText(QString::number(*value));
         e->onChanged = [sp, id, value, max]() { *value = qMin(max, sp->dlg->edit(id)->text().toInt()); };
@@ -297,27 +296,8 @@ void showPage(const std::shared_ptr<W> &sp, std::shared_ptr<Pages> pages)
     };
     auto spin = [&](int editId, const QRect &r, int *value, int min, int max) {
         pages->spins.push_back({editId, r, value, min, max});
-        // The up/down control right of the edit: two bevelled 17 x 10 px buttons with arrows.
-        QImage img(QSize(17, r.height()), QImage::Format_ARGB32_Premultiplied);
-        img.fill(QColor(192, 192, 192));
-        QPainter p(&img);
-        const int half = r.height() / 2;
-        for (int k = 0; k < 2; ++k) {
-            const QRect b(0, k * half, 17, k == 0 ? half : r.height() - half);
-            p.setPen(Qt::white);
-            p.drawLine(b.topLeft(), b.topRight());
-            p.drawLine(b.topLeft(), b.bottomLeft());
-            p.setPen(QColor(128, 128, 128));
-            p.drawLine(b.bottomLeft(), b.bottomRight());
-            p.drawLine(b.topRight(), b.bottomRight());
-            p.setPen(Qt::black);
-            p.setBrush(Qt::black);
-            const QPoint c(b.center().x() + 1, b.center().y() + 1);
-            const QPolygon tri = k == 0 ? QPolygon({c + QPoint(-3, 1), c + QPoint(3, 1), c + QPoint(0, -2)})
-                                        : QPolygon({c + QPoint(-3, -1), c + QPoint(3, -1), c + QPoint(0, 2)});
-            p.drawPolygon(tri);
-        }
-        p.end();
+        // The up/down control right of the edit.
+        const QImage img = dialogs::spinImage(r.size());
         d->addImage(img, r.topLeft() + P);
     };
 
@@ -343,12 +323,12 @@ void showPage(const std::shared_ptr<W> &sp, std::shared_ptr<Pages> pages)
         // The help panel opens with STR 41225 and afterwards follows the mouse pointer only (spec 05 §6.6).
         w.helpText = d->addText(QRect(QPoint(32, 277) + P, QSize(428, 55)), sh.str(41225), font, Qt::black, Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap);
         // Label 1109: the name of the selected text source (STR 7155 after OTHER TEXT).
-        w.sourceLabel = d->addText(QRect(QPoint(14, 86) + P, QSize(204, 15)), w.userText ? sh.str(7155) : w.sources[size_t(w.sourceIndex)].name, font,
+        w.sourceLabel = d->addText(QRect(QPoint(21, 93) + P, QSize(177, 16)), w.userText ? sh.str(7155) : w.sources[size_t(w.sourceIndex)].name, font,
                                    Qt::black, Qt::AlignLeft | Qt::AlignTop);
         QStringList names;
         for (const Source &s : w.sources)
             names << s.name;
-        w.list = std::make_unique<ListBox>(sh.assets(), sh.stage(), 1192, QRect(QPoint(14, 115) + P + d->origin(), QSize(204, 83)), false, 20, 1003);
+        w.list = std::make_unique<ListBox>(sh.assets(), sh.stage(), 1192, QRect(QPoint(16, 117) + P + d->origin(), QSize(200, 83)), false, 20, 1003);
         w.list->setItems(names);
         w.list->setCurrentRow(w.userText ? -1 : w.sourceIndex);
         w.list->onSelectionChanged = [sp]() {
@@ -431,6 +411,8 @@ void showPage(const std::shared_ptr<W> &sp, std::shared_ptr<Pages> pages)
     d->addButton(w.page == 3 ? 1215 : 1260, QPoint(290, 384));
     d->addButton(1265, QPoint(420, 384));
     d->setButtonEnabled(1259, w.page > 0);
+    if (w.page > 0)
+        d->setFocusButton(w.page == 3 ? 1215 : 1260); // NEXT has the keyboard focus on pages 2-4
 }
 
 } // namespace
@@ -560,8 +542,8 @@ void openCustomWizard(Shell &shell, const CustomFile *editing, std::function<voi
     d->releaseHook = [w](const QPoint &p) { return w->list && w->list->mouseRelease(p); };
     d->moveHook = [w, pages](const QPoint &p) {
         W &st = *w;
-        if (st.list && st.list->mouseMove(p))
-            return true;
+        if (st.list)
+            st.list->mouseMove(p); // it always reports "handled"; the help text still follows the pointer
         static const int defaultHelp[4] = {0, 7503, 7505, 7504}; // page 0 shows nothing off a control
         int help = defaultHelp[st.page];
         const QPoint rel = p - kPage - st.dlg->origin();

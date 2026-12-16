@@ -133,12 +133,12 @@ void showPage(const std::shared_ptr<State> &sp)
             text = sh.str(63614 + 3 * (i - 1) + (s.rating[i] == 0 ? 0 : s.flip[i]));
         d->addText(QRect(kPageOrigin + QPoint(30, 85), QSize(260, 120)), text, font, Qt::black, Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap);
     }
-    if (!checklist && i <= 12) {
+    if (!checklist && i <= 13) {
         // The Video button is on every Evaluation page and enabled only for questions with a video.
         d->addButton(12553, kPageOrigin + QPoint(210, 224));
         d->setButtonEnabled(12553, videoFor(i) != 0);
     }
-    if (i <= 12)
+    if (i <= 12 || !checklist)
         d->addText(QRect(kPageOrigin + QPoint(32, 285), QSize(255, 45)), sh.str(checklist ? 63612 : 63613), font, Qt::black,
                    Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap);
 
@@ -152,6 +152,8 @@ void showPage(const std::shared_ptr<State> &sp)
     d->addButton(2202, QPoint(547, 403));
     d->setButtonEnabled(12554, !(checklist && i == 0));
     d->setButtonEnabled(12555, !(!checklist && i == 13));
+    if (checklist || i != 13)
+        d->setFocusButton(12555); // NEXT holds the keyboard focus, so the Video button stays in frame 0
 
     // Narration: each item at most once per opening and page.
     if (sh.prefs().voice && !s.spoken[s.page].contains(i)) {

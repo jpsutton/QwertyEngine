@@ -435,7 +435,7 @@ private:
         // The completed iceberg is nudged 50 px left and 50 div |trunc(vx)| px down.
         const int vx = qMax(1, int(std::abs(done.plate->vx())));
         done.plate->setPos(done.plate->x() - 50, done.plate->y() + 50 / vx);
-        done.glyphs.reset();
+        // The finished word stays drawn on its iceberg in the typed colour (round-6 PG4).
         m_typingOn = false;
         showSpeed();
         const int next = m_bergs[size_t(bergIndex)].word + 1;

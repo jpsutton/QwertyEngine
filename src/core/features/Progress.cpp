@@ -50,7 +50,8 @@ int niceStep(double max)
 
 // A vertical bar chart on a white plot area: grey Y axis with ticks and labels, grey baseline,
 // the three bars of a slot overlapped (spec 05 §7.3).
-QImage drawChart(const QSize &size, int axisX, int top, int base, const QVector<SlotBars> &barGroups, double pitch, double barWidth, double firstCentre)
+QImage drawChart(const QSize &size, int axisX, int top, int base, const QVector<SlotBars> &barGroups, double pitch, double barWidth, double firstCentre,
+                 bool framed = false)
 {
     QImage img(size, QImage::Format_ARGB32_Premultiplied);
     img.fill(Qt::transparent); // the chart sits on the board's white panel, there is no plot box of its own
@@ -64,10 +65,18 @@ QImage drawChart(const QSize &size, int axisX, int top, int base, const QVector<
     const double scale = double(base - top) / max; // the largest value reaches the top of the plot
     const QColor grey(166, 166, 166);
     p.setPen(grey);
-    p.drawLine(axisX, top, axisX, base);
-    p.drawLine(axisX, base, size.width() - 1, base);
+    if (framed) {
+        // Progress Over Time: axis line, baseline and one 4 px tick under every slot; the Summary
+        // chart has only the Y ticks (round-6 PG-S2 / PG-O2).
+        p.drawLine(axisX + 1, top - 1, axisX + 1, base);
+        p.drawLine(axisX + 1, base, size.width() - 10, base);
+        for (int i = 0; i < barGroups.size(); ++i) {
+            const int x = int(firstCentre + i * pitch + 0.5);
+            p.drawLine(x, base + 1, x, base + 4);
+        }
+    }
     QFont f = Fonts::font(Fonts::Arial);
-    f.setPixelSize(8);
+    f.setPixelSize(11);
     p.setFont(f);
     for (int v = 0; v <= tickMax; v += step) {
         const int y = base - int(v * scale);
@@ -87,7 +96,7 @@ QImage drawChart(const QSize &size, int axisX, int top, int base, const QVector<
         }
         if (!barGroups[i].label.isEmpty()) {
             p.setPen(Qt::black);
-            p.drawText(QRectF(cx - pitch / 2, base + 2, pitch, 12), Qt::AlignHCenter | Qt::AlignTop, barGroups[i].label);
+            p.drawText(QRectF(cx - pitch / 2, base + 6, pitch, 14), Qt::AlignHCenter | Qt::AlignTop, barGroups[i].label);
         }
     }
     p.end();
@@ -175,7 +184,7 @@ void buildSummary(State &s)
     bars.colour[2] = QColor(144, 199, 207);
     const QSize size(120, 140);
     // Measured on the original: base at chart y 105, the top of the plot at 10, one 45 px bar.
-    const QImage chart = drawChart(size, 28, 10, 105, {bars}, 60, 45, 59.5);
+    const QImage chart = drawChart(size, 28, 10, 106, {bars}, 60, 45, 59.5);
     const QPoint at(40, 84);
     d->addImage(chart, at + kPage - QPoint(0, 0));
     const QString unitAdj = mode == 1 ? QStringLiteral("AKPM") : QStringLiteral("AWPM");
@@ -206,7 +215,7 @@ void buildOverTime(State &s)
     const QString unitAdj = mode == 1 ? QStringLiteral("AKPM") : QStringLiteral("AWPM");
     const QString unit = mode == 1 ? QStringLiteral("KPM") : QStringLiteral("WPM");
     const QSize size(357, 136);
-    const int axisX = 30;
+    const int axisX = 34;
     const double pitch = qMin(62.0, 312.0 / n);
     const double barW = qMin(52.0, pitch - 6);
     const double firstCentre = 35.5 + pitch / 2;
@@ -239,7 +248,7 @@ void buildOverTime(State &s)
         const QPointF c(firstCentre + i * pitch, 0);
         addHot(s, QRect(at + QPoint(int(c.x() - pitch / 2), 0), QSize(int(pitch), size.height())), text);
     }
-    const QImage chart = drawChart(size, axisX, 10, 106, barGroups, pitch, barW, firstCentre);
+    const QImage chart = drawChart(size, axisX, 10, 107, barGroups, pitch, barW, firstCentre, true);
     d->addImage(chart, at + kPage);
 
     d->addButton(2206, QPoint(359, 214) + kPage);

@@ -153,7 +153,7 @@ private:
             // Letter k appears in bursts: five letters, 20 ms apart, every half second.
             while (m_shownLetters < m_name.size()) {
                 const int k = m_shownLetters;
-                const qint64 at = 72300 + 500 * (k / 5) + 20 * (k % 5);
+                const qint64 at = 72800 + 500 * (k / 5) + 20 * (k % 5); // first burst on tick 728 (round-6 CR2)
                 if (ms < at)
                     break;
                 int x = m_x0;

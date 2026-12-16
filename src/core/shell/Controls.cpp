@@ -144,8 +144,11 @@ void ListBox::redraw()
     // Only the text area is painted white: the bar's transparent corners show the panel behind it.
     img.fill(Qt::transparent);
     QPainter p(&img);
-    p.fillRect(QRect(0, 0, textW, img.height()), m_background);
-    p.setFont(Fonts::font(Fonts::Dialog));
+    // The white area is a whole number of rows tall (round-6 PR8): the rest shows the panel behind.
+    p.fillRect(QRect(0, 0, textW, (img.height() / rowHeight()) * rowHeight()), m_background);
+    QFont listFont = Fonts::font(Fonts::Dialog);
+    listFont.setStyleStrategy(QFont::NoAntialias); // the original draws list text without smoothing
+    p.setFont(listFont);
     const int rows = visibleRows();
     for (int r = 0; r < rows; ++r) {
         const int index = m_first + r;
@@ -158,7 +161,7 @@ void ListBox::redraw()
         } else {
             p.setPen(m_text);
         }
-        p.drawText(row.adjusted(2, 0, -2, 0), Qt::AlignLeft | Qt::AlignVCenter, m_items[index]);
+        p.drawText(row.adjusted(0, 0, -2, 0), Qt::AlignLeft | Qt::AlignVCenter, m_items[index]);
         if (index == m_current) {
             p.setPen(QPen(Qt::white, 1, Qt::DotLine));
             p.drawRect(row.adjusted(0, 0, -1, -1));

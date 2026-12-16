@@ -5,6 +5,7 @@
 #include "shell/Text.h"
 
 #include <QPainter>
+#include <QPolygon>
 
 namespace qe {
 
@@ -516,6 +517,31 @@ QRect centredIn(const QSize &s, const QRect &area)
 
 } // namespace
 
+QImage spinImage(const QSize &size)
+{
+    QImage img(size, QImage::Format_ARGB32_Premultiplied);
+    img.fill(QColor(192, 192, 192));
+    QPainter p(&img);
+    const int half = size.height() / 2;
+    for (int k = 0; k < 2; ++k) {
+        const QRect b(0, k * half, size.width(), k == 0 ? half : size.height() - half);
+        p.setPen(Qt::white);
+        p.drawLine(b.topLeft(), b.topRight());
+        p.drawLine(b.topLeft(), b.bottomLeft());
+        p.setPen(QColor(128, 128, 128));
+        p.drawLine(b.bottomLeft(), b.bottomRight());
+        p.drawLine(b.topRight(), b.bottomRight());
+        p.setPen(Qt::black);
+        p.setBrush(Qt::black);
+        const QPoint c(b.center().x() + 1, b.center().y() + 1);
+        const QPolygon tri = k == 0 ? QPolygon({c + QPoint(-3, 1), c + QPoint(3, 1), c + QPoint(0, -2)})
+                                    : QPolygon({c + QPoint(-3, -1), c + QPoint(3, -1), c + QPoint(0, 2)});
+        p.drawPolygon(tri);
+    }
+    p.end();
+    return img;
+}
+
 void showHelp(Shell &shell, const QString &text, int boardBitmap, std::function<void()> onClosed)
 {
     const int board = boardBitmap > 0 ? boardBitmap : 13107;
@@ -537,7 +563,7 @@ void showHelp(Shell &shell, const QString &text, int boardBitmap, std::function<
 }
 
 void showMavisSays(Shell &shell, const QString &text, const std::vector<int> &buttons, std::function<void(int)> result,
-                   int boardBitmap)
+                   int boardBitmap, int focusButton)
 {
     const int board = boardBitmap > 0 ? boardBitmap : 13100;
     const bool generic = board == 13100;
@@ -611,6 +637,8 @@ void showMavisSays(Shell &shell, const QString &text, const std::vector<int> &bu
         else
             result(id);
     });
+    if (focusButton)
+        d->setFocusButton(focusButton);
     d->open();
 }
 
@@ -626,7 +654,12 @@ public:
         m_caption = caption;
         m_text = text;
         const QSize bs(75, 23);
-        if (withCancel) {
+        m_template = size.width() >= 400; // the disclaimer's dialog template (round-6 VCR1)
+        if (m_template) {
+            // Buttons 50 x 14 dialog units at (50,92) and (145,92); 8 x 16 px per unit pair here.
+            m_ok = QRect(QPoint(100, size.height() - 35), QSize(100, 28));
+            m_cancelRect = QRect(QPoint(290, size.height() - 35), QSize(100, 28));
+        } else if (withCancel) {
             m_ok = QRect(QPoint(size.width() / 2 - bs.width() - 6, size.height() - bs.height() - 12), bs);
             m_cancelRect = QRect(QPoint(size.width() / 2 + 6, size.height() - bs.height() - 12), bs);
         } else {
@@ -677,6 +710,13 @@ public:
     void remove() override { shell().stage().remove(m_sprite); }
 
 private:
+    bool m_template = false;
+    static QFont disclaimerFont()
+    {
+        QFont f = Fonts::font(Fonts::Arial);
+        f.setPixelSize(13); // MS Sans Serif 10 pt: 16 px line pitch
+        return f;
+    }
     int hit(const QPoint &p) const
     {
         if (m_ok.contains(p))
@@ -723,7 +763,8 @@ private:
         p.drawImage(QPoint(0, 0), QImage());
         const QRect textArea(20, 34, m_size.width() - 40, m_size.height() - 34 - 50);
         p.drawImage(textArea.topLeft(),
-                    renderText(m_text, textArea.size(), Fonts::font(Fonts::Arial), Qt::black, Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap));
+                    renderText(m_text, textArea.size(), m_template ? disclaimerFont() : Fonts::font(Fonts::Arial), Qt::black,
+                                   (m_template ? Qt::AlignHCenter : Qt::AlignLeft) | Qt::AlignTop | Qt::TextWordWrap));
         p.setFont(Fonts::font(Fonts::Arial));
         button(p, m_ok, QStringLiteral("OK"), m_pressed == 1 && m_hover == 1, true);
         if (m_cancel)

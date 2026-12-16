@@ -298,6 +298,7 @@ void showTab(const std::shared_ptr<State> &sp)
         e->setText(QString::number(s.goal));
         e->onChanged = [sp]() { sp->goal = qMin(32767, sp->dlg->edit(1344)->text().toInt()); };
         d->setFocusEdit(1344);
+        d->addImage(dialogs::spinImage(QSize(29, 25)), QPoint(454, 165) + kPage); // the up/down arrows (round-6 ST-S1)
     }
     if (!s.voiceVoiced && sh.prefs().voice) {
         s.voiceVoiced = true;

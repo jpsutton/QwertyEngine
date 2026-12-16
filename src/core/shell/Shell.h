@@ -178,7 +178,7 @@ public:
     void showScreenHelp();
     void toggleHelpMode();
     bool helpMode() const { return m_helpMode; }
-    void showMessage(const QString &text, const std::vector<int> &buttons = {1}, std::function<void(int)> result = {});
+    void showMessage(const QString &text, const std::vector<int> &buttons = {1}, std::function<void(int)> result = {}, int focusButton = 0);
 
     // Dialogs.
     void openDialog(std::unique_ptr<Dialog> dialog);
