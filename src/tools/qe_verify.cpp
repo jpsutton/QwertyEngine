@@ -16,6 +16,7 @@
 #include "res/Wav.h"
 
 #include <QCoreApplication>
+#include <QDir>
 #include <QFile>
 #include <QMap>
 #include <QTextStream>
@@ -171,6 +172,53 @@ int main(int argc, char *argv[])
             }
         }
         ++checked[row.container];
+    }
+
+    // Loose files: every Content/*.flc decodes completely; every Content/Music/*.wav
+    // has a readable WAVE header. (Smacker movies are only counted.)
+    {
+        const QString content = qe::resolveCaseInsensitive(args[1], QStringLiteral("Content"));
+        int flcCount = 0, musicCount = 0, smkCount = 0;
+        if (!content.isEmpty()) {
+            const QDir dir(content);
+            for (const QString &name : dir.entryList(QDir::Files)) {
+                const QString lower = name.toLower();
+                if (lower.endsWith(QLatin1String(".smk")))
+                    ++smkCount;
+                if (!lower.endsWith(QLatin1String(".flc")))
+                    continue;
+                ++flcCount;
+                QFile f(dir.filePath(name));
+                QString flcError;
+                qe::FlcDecoder flc;
+                if (!f.open(QIODevice::ReadOnly) || !flc.load(f.readAll(), &flcError)) {
+                    problem(QStringLiteral("Content/%1: %2").arg(name, flcError));
+                    continue;
+                }
+                while (!flc.atEnd()) {
+                    if (!flc.nextFrame(&flcError)) {
+                        problem(QStringLiteral("Content/%1: frame %2: %3").arg(name).arg(flc.currentFrame() + 1).arg(flcError));
+                        break;
+                    }
+                }
+            }
+            const QString music = qe::resolveCaseInsensitive(content, QStringLiteral("Music"));
+            if (!music.isEmpty()) {
+                const QDir mdir(music);
+                for (const QString &name : mdir.entryList(QDir::Files)) {
+                    if (!name.toLower().endsWith(QLatin1String(".wav")))
+                        continue;
+                    ++musicCount;
+                    QFile f(mdir.filePath(name));
+                    qe::WavInfo w;
+                    QString wavError;
+                    if (!f.open(QIODevice::ReadOnly) || !qe::parseWav(f.readAll(), &w, &wavError))
+                        problem(QStringLiteral("Content/Music/%1: %2").arg(name, wavError));
+                }
+            }
+        }
+        out << "loose files: " << flcCount << " animations decoded, " << musicCount << " music files, " << smkCount
+            << " Smacker movies\n";
     }
 
     // Objects the catalog does not list.

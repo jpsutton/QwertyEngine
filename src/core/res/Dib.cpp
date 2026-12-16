@@ -95,4 +95,18 @@ QImage dibToImage(QByteArrayView dib, QString *error)
     return image;
 }
 
+Bitmap dibToBitmap(QByteArrayView dib, QString *error)
+{
+    Bitmap b;
+    b.image = dibToImage(dib, error);
+    if (b.image.isNull() || b.image.format() != QImage::Format_Indexed8)
+        return b;
+    // The first stored row is the bottom row of a bottom-up DIB, the top row of a
+    // top-down one.
+    const auto *p = reinterpret_cast<const uint8_t *>(dib.constData());
+    const bool bottomUp = static_cast<qint32>(u32(p + 8)) > 0;
+    b.keyIndex = b.image.pixelIndex(0, bottomUp ? b.image.height() - 1 : 0);
+    return b;
+}
+
 } // namespace qe

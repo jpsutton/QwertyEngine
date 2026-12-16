@@ -19,6 +19,7 @@ that depends on one. See [docs/clean-room.md](docs/clean-room.md).
 | 10 | `spec/07-audio-video-rendering.md` | 2026-12-15 | dirty-side session 438b6248 | sha256 `c674315ad7e7a2a9…`, verified against the sender's hash |
 | 11 | `spec/08-hub-screens.md` | 2026-12-15 | dirty-side session 438b6248 | sha256 `0f4db7f03971a1f6…`, verified against the sender's hash |
 | 12 | `spec/99-open-questions.md` | 2026-12-15 | dirty-side session 438b6248 | sha256 `ed12fef0d439f093…`, verified against the sender's hash |
+| 13 | `spec/01-containers-and-formats-1.md` | 2026-12-15 | dirty-side session 438b6248 | sha256 `2edf2f61117c38f4…`; replaces spec 01: adds "Encoder quirks the decoder must tolerate" (raw-copy chunk size, odd-width delta overrun), found by test round 1 |
 
 ## Design decisions
 
@@ -26,3 +27,5 @@ that depends on one. See [docs/clean-room.md](docs/clean-room.md).
 | --- | --- | --- |
 | 2026-12-15 | Engine in Qt 6 and C++20; courseware is loaded at run time from the user's own install, never shipped | Project setup, no specification |
 | 2026-12-15 | Spec set accepted. Behaviour-level pseudocode in `04` and `05` (written by the dirty side) is used as an algorithm description; no code, disassembly or asset data found by scan | Specs 04, 05 |
+| 2026-12-15 | Test round 1 (`qe-verify` on the original install, run by the dirty side): the container layer matched the catalog everywhere. FLC decoding changed to ignore a raw-copy chunk's size field and to clip odd-width delta overruns | Spec 01-1 §5, test round 1 log |
+| 2026-12-15 | Rendering: one 32-bit compositor; sprites keep the original's palette rules (nearest-colour conversion, key = first stored pixel) as precomputed ARGB | Spec 07 §4.2, §4.3 |

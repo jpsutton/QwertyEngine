@@ -6,6 +6,9 @@ configure_file(version.h.in "${CMAKE_CURRENT_BINARY_DIR}/qwertyengine/version.h"
 qt_add_library(qwertyengine_core STATIC
     version.cpp
     "${CMAKE_CURRENT_BINARY_DIR}/qwertyengine/version.h"
+    gfx/Palette.cpp
+    gfx/Sprite.cpp
+    gfx/Stage.cpp
     res/Crc32.cpp
     res/Dib.cpp
     res/FileUtil.cpp
