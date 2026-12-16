@@ -65,6 +65,7 @@ that depends on one. See [docs/clean-room.md](docs/clean-room.md).
 | 56 | `spec/04-lessons-and-typing-engine-10.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `3a7a8eefee14e990…`; replaces spec 04-9: W at the separator keystroke, hands at rest on every Start |
 | 57 | `spec/05-users-settings-progress-9.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `df1c4729517dbb23…`; replaces spec 05-8: ergonomics partial repaint and focus, settings help/focus at open, USE DEFAULTS frame |
 | 58 | `spec/06-games-part1-6.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `16aa7aaa87b5d026…`; replaces spec 06p1-5: Check-Out step 5 W at the separator |
+| 59 | `spec/99-open-questions-1.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `98b762ad1818417f…`; replaces spec 99: A24 ergonomics partial-repaint leftover listed as an optional quirk |
 
 ## Design decisions
 
