@@ -1,0 +1,98 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#pragma once
+
+#include "features/TypingWindow.h"
+#include "gfx/AnimSprite.h"
+#include "lessons/Evaluation.h"
+#include "lessons/ItemBuilder.h"
+#include "lessons/TypingSession.h"
+
+#include <QKeyEvent>
+#include <QObject>
+#include <QTimer>
+
+#include <functional>
+#include <memory>
+
+namespace qe {
+
+class Shell;
+class Session;
+
+// Runs one typed item on a screen: the typing window (or the key-guide window), the
+// guide hands, the meters, the countdown and the error sound (spec 04 §6, §10). The
+// lesson screen, the Practice area and the Speed Test area all use it.
+class LessonRunner : public QObject
+{
+    Q_OBJECT
+public:
+    struct Options {
+        QRect windowRect = QRect(112, 22, 412, 278);
+        bool pie = true;            // progress pie (lesson screen only)
+        bool placement = false;
+        int appMode = 0;
+        int timeLimit = 0;          // seconds, 0 for none
+        int errorLimit = 231;
+    };
+
+    LessonRunner(Shell &shell, Session &session, QObject *parent = nullptr);
+    ~LessonRunner() override;
+
+    // Start typing `item` (its text is already generated).
+    void begin(LessonItem &item, const Options &options);
+    // Remove everything the runner shows.
+    void clear();
+    bool running() const { return m_running; }
+
+    // Keyboard input from the shell; returns true when the key was used.
+    bool keyPress(QKeyEvent *e);
+    // The PAUSE action / Esc: asks Resume / Start Over / End. `onChoice` receives
+    // 1274, 1275 or 1146-1148 (end).
+    void pause(int endButtonId, int stringId, std::function<void(int)> onChoice);
+    void resumeAfterPause(qint64 pausedMs);
+    // End the run now as completed (the placement test stops at a failed checkpoint).
+    void endEarly() { finish(LessonResult::End::Completed); }
+
+    // Called when the lesson ended (completed, time expired, too many errors).
+    std::function<void(const LessonResult &)> onEnd;
+    // After every keystroke (for the placement test's checkpoints and the like).
+    std::function<void(TypingSession &)> onKey;
+
+    TypingSession &typing() { return m_typing; }
+    const LessonItem &item() const { return *m_item; }
+    LessonResult result(LessonResult::End end) const;
+    // Live adjusted speed from (position, errors) and the elapsed time.
+    int liveAdjustedSpeed() const;
+    // Used by the placement test: restart the live meters' section.
+    void showSpeedCounter(int value);
+
+private:
+    void finish(LessonResult::End end);
+    void updateDisplay();
+    void updateHands();
+    void updatePie();
+    void updateCountdown();
+    void tick();
+    void drawDigits(QList<SpritePtr> &sprites, const QString &digits, const QPoint &origin, bool hideLeadingZeros);
+
+    Shell &m_shell;
+    Session &m_session;
+    LessonItem *m_item = nullptr;
+    Options m_o;
+    TypingSession m_typing;
+    std::unique_ptr<TypingWindow> m_window;
+    SpritePtr m_guide;                 // key-guide window sprite
+    std::unique_ptr<AnimSprite> m_leftHand, m_rightHand;
+    std::unique_ptr<AnimSprite> m_pie;
+    QList<SpritePtr> m_countdown, m_speed;
+    SpritePtr m_colon;
+    QTimer m_timer;
+    bool m_running = false;
+    bool m_tryAgain = false;
+    bool m_speedGauge = true;
+    int m_pieCounter = 0;
+    qint64 m_pauseStart = 0;
+    KeyMap::Kind m_keyboard = KeyMap::Standard;
+};
+
+} // namespace qe

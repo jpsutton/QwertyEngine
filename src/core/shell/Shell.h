@@ -150,6 +150,10 @@ public:
     // The state of a game: pause/exit on, go-to off.
     void applyGameState();
 
+    // A full-screen feature draws its own background: `mavis.res` bitmap `id`, whose
+    // palette becomes the screen palette (spec 07 §4.3).
+    void setBackground(int mavisBitmapId);
+
     // Control panel (CONTROLS) access by control id.
     void setControl(int id, ButtonOp op);
     bool controlEnabled(int id) const;
@@ -222,6 +226,8 @@ signals:
     void windowTitleChanged(const QString &title);
     void minimizeRequested();
     void moveWindowBy(const QPoint &delta);
+    // The pointer should be moved to this stage position (spec 08 §5.4).
+    void warpCursorRequested(const QPoint &stagePos);
 
 private:
     struct Controls;

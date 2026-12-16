@@ -11,7 +11,11 @@ qt_add_library(qwertyengine_core STATIC
     audio/PcmClip.cpp
     features/Features.cpp
     features/Hub.cpp
+    features/LapTop.cpp
+    features/LessonRunner.cpp
     features/Registration.cpp
+    features/TypingWindow.cpp
+    gfx/AnimSprite.cpp
     gfx/Palette.cpp
     gfx/Sprite.cpp
     gfx/Stage.cpp
@@ -26,10 +30,13 @@ qt_add_library(qwertyengine_core STATIC
     shell/Text.cpp
     lessons/Course.cpp
     lessons/Curriculum.cpp
+    lessons/Evaluation.cpp
+    lessons/ItemBuilder.cpp
     lessons/KeyAnalysis.cpp
     lessons/KeyMap.cpp
     lessons/KeyMapData.cpp
     lessons/TextGen.cpp
+    lessons/TypingSession.cpp
     res/Crc32.cpp
     users/Archive.cpp
     users/UserRecord.cpp

@@ -793,6 +793,21 @@ void Shell::applyGameState()
     setElement(QStringLiteral("IDC_GOTO"), ButtonOp::Disable);
 }
 
+void Shell::setBackground(int mavisBitmapId)
+{
+    if (m_background) {
+        m_stage.remove(m_background);
+        m_background.reset();
+    }
+    const Bitmap bg = m_assets.mavis(mavisBitmapId);
+    if (bg.isNull())
+        return;
+    m_background = makeBackground(bg.image);
+    m_background->z = 0;
+    m_stage.setPalette(paletteOf(bg.image));
+    m_stage.add(m_background);
+}
+
 Hot *Shell::controlHot(int id)
 {
     for (const auto &h : m_hots) {

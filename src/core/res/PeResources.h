@@ -28,6 +28,9 @@ public:
     // Every string of the STRINGTABLE by its string id: block B holds the strings
     // 16*(B-1) ... 16*(B-1)+15, each a u16 length followed by UTF-16LE characters.
     const QHash<int, QString> &strings() const { return m_strings; }
+    // A NUL-terminated single-byte string of the executable's data that begins with
+    // `prefix` (spec 04 Appendix C); empty when not found.
+    QString findString(const QByteArray &prefix) const;
     QString string(int id, const QString &fallback = QString()) const { return m_strings.value(id, fallback); }
 
 private:

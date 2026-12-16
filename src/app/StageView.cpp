@@ -18,6 +18,11 @@ StageView::StageView(Shell &shell, QWidget *parent) : QWidget(parent), m_shell(s
     connect(&m_timer, &QTimer::timeout, this, &StageView::tick);
     m_timer.start();
     connect(&shell, &Shell::cursorShapeChanged, this, [this](Qt::CursorShape c) { setCursor(c); });
+    connect(&shell, &Shell::warpCursorRequested, this, [this](const QPoint &stagePos) {
+        const QRect r = targetRect();
+        const QPoint local(r.left() + stagePos.x() * r.width() / Stage::kWidth, r.top() + stagePos.y() * r.height() / Stage::kHeight);
+        QCursor::setPos(mapToGlobal(local));
+    });
 }
 
 void StageView::tick()

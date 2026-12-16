@@ -165,6 +165,20 @@ QByteArray PeResources::resource(quint32 type, quint32 id) const
     return m_exe.mid(off, qsizetype(it->size));
 }
 
+QString PeResources::findString(const QByteArray &prefix) const
+{
+    // The text starts right after a NUL (or the start of the data).
+    qsizetype at = 0;
+    while ((at = m_exe.indexOf(prefix, at)) >= 0) {
+        if (at == 0 || m_exe[at - 1] == '\0') {
+            const qsizetype end = m_exe.indexOf('\0', at);
+            return QString::fromLatin1(m_exe.mid(at, end < 0 ? -1 : end - at));
+        }
+        ++at;
+    }
+    return QString();
+}
+
 QList<quint32> PeResources::ids(quint32 type) const
 {
     QList<quint32> out;

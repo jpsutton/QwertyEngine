@@ -29,6 +29,13 @@ public:
 
     // STRINGTABLE text of the original executable (spec 02 §6).
     QString str(int id) const { return m_exe.string(id); }
+    // A hard-coded text of the executable's data, by its beginning (spec 04 Appendix C);
+    // `fallback` is used when the executable lacks it.
+    QString exeText(const char *prefix, const QString &fallback = QString()) const
+    {
+        const QString s = m_hasExe ? m_exe.findString(prefix) : QString();
+        return s.isEmpty() ? fallback : s;
+    }
 
     // Directories and files, resolved case-insensitively; empty when absent.
     QString contentDir() const { return m_contentDir; }   // Content/ : movies, animations, credits bitmap
