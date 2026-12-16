@@ -2,7 +2,8 @@
 ;
 ; scripts/ci/package-nsis.sh runs makensis with these defines:
 ;   VERSION      x.y.z, from CMakeLists.txt
-;   SRCDIR       the folder package-windows.sh staged (QwertyEngine.exe, Qt DLLs, runtime)
+;   SRCDIR       the folder package-windows.sh staged (QwertyEngine.exe, Qt DLLs,
+;                runtime, LICENSE.txt)
 ;   OUTFILE      the installer to write
 ;   ICON         resources/qwertyengine.ico
 ;   FILELIST     generated .nsh that deletes every installed file and folder
@@ -49,6 +50,7 @@ VIAddVersionKey "LegalCopyright" "Copyright ${PUBLISHER}"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${APPNAME}.exe"
 
 !insertmacro MUI_PAGE_WELCOME
+!insertmacro MUI_PAGE_LICENSE "${SRCDIR}/LICENSE.txt"
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH

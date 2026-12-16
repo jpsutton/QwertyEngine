@@ -22,7 +22,9 @@ trap 'rm -rf "$work"' EXIT
 unzip -q "$zip" -d "$work"
 name=$(basename "$zip" .zip)
 src=$work/$name
-[[ -f $src/QwertyEngine.exe ]] || { echo "no QwertyEngine.exe in $zip" >&2; exit 1; }
+for f in QwertyEngine.exe LICENSE.txt; do
+  [[ -f $src/$f ]] || { echo "no $f in $zip" >&2; exit 1; }
+done
 
 # The uninstaller deletes exactly what the installer wrote: every file, then
 # every folder, deepest first.

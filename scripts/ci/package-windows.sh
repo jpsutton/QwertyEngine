@@ -26,5 +26,6 @@ crt=$(find "$(cygpath -u "$VCToolsRedistDir")/x64" -maxdepth 1 -type d -name 'Mi
 [[ -n $crt ]] || { echo "no MSVC runtime under $VCToolsRedistDir" >&2; exit 1; }
 cp "$crt"/msvcp140.dll "$crt"/vcruntime140.dll "$crt"/vcruntime140_1.dll "$stage/"
 cp README.md "$stage/README.md"
+cp LICENSE "$stage/LICENSE.txt"
 (cd "$build" && 7z a -tzip -mx=9 "$out/$name.zip" "$name" >/dev/null)
 ls -la "$out"

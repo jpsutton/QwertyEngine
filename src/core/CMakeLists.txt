@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # The engine itself: everything that does not need a window. The app and the
 # tests link it.
 configure_file(version.h.in "${CMAKE_CURRENT_BINARY_DIR}/qwertyengine/version.h" @ONLY)

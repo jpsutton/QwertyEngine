@@ -30,6 +30,16 @@ AppImages (x86_64, arm64), a Flatpak bundle, an Arch package (also in
 installer and portable zip, and a macOS app for Apple silicon. See
 [docs/verifying-downloads.md](docs/verifying-downloads.md) to check them.
 
+## License
+
+QwertyEngine is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version. See [LICENSE](LICENSE).
+
+The license covers QwertyEngine's own code only. It grants nothing for the
+original courseware, which stays under its owner's terms.
+
 ## Contributing
 
 Read [docs/clean-room.md](docs/clean-room.md) first: it says what may and may

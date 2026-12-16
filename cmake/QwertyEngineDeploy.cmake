@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Qt deployment helpers for the platform installers.
 #
 # Linux installs only the binary and the desktop data (see the top-level
