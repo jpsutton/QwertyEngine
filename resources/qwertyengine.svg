@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="side" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b4252"/>
+      <stop offset="1" stop-color="#1f232b"/>
+    </linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4f6fa"/>
+      <stop offset="1" stop-color="#d5dbe6"/>
+    </linearGradient>
+  </defs>
+  <!-- keycap: dark skirt, light top -->
+  <rect x="16" y="20" width="224" height="224" rx="36" fill="url(#side)"/>
+  <rect x="36" y="28" width="184" height="176" rx="26" fill="url(#top)"/>
+  <!-- the letter Q -->
+  <circle cx="128" cy="112" r="50" fill="none" stroke="#2e3440" stroke-width="20"/>
+  <line x1="142" y1="128" x2="178" y2="166" stroke="#2e3440" stroke-width="20" stroke-linecap="round"/>
+  <!-- home-row bump -->
+  <rect x="108" y="184" width="40" height="8" rx="4" fill="#9aa3b5"/>
+</svg>

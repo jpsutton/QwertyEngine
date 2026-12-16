@@ -1,0 +1,33 @@
+app-id: io.github.jpsutton.QwertyEngine
+runtime: org.kde.Platform
+runtime-version: '6.11'
+sdk: org.kde.Sdk
+command: qwertyengine
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  - --socket=pulseaudio
+modules:
+  - name: qwertyengine
+    buildsystem: cmake-ninja
+    builddir: true
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DBUILD_TESTING=OFF
+    sources:
+      - type: dir
+        path: ..
+        skip:
+          - .git
+          - build
+          - build-*
+          - .flatpak-builder
+          - flatpak/build-dir
+          - flatpak/repo
+          - '*.flatpak'
+          - '*.AppImage'
+          - '*.tar.gz'
+          - '*.zip'
+          - '*.dmg'

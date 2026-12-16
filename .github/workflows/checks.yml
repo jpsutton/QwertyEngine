@@ -1,0 +1,128 @@
+# Checks on pull requests.
+#
+#   into staging: the static checks only (scripts/ci/check.sh and actionlint).
+#     Staging is the integration branch; the full treatment happens once, on the
+#     staging -> main pull request.
+#   into main: the static checks, plus a Linux build with the tests, plus the rules
+#     for a release (comes from staging, carries an unreleased version). build.yml
+#     builds every package for the same pull request.
+#
+# A pull request that only touches docs (Markdown, docs/) runs nothing but the
+# `changes` job; the skipped jobs still report, which satisfies the required
+# checks, so the PR can merge.
+name: checks
+
+on:
+  pull_request:
+    branches: [staging, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read   # list the pull request's files
+
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  QT_VERSION: 6.12.1
+
+jobs:
+  # Whether the pull request changes anything besides docs (scripts/ci/changes.sh).
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      source: ${{ steps.files.outputs.source }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/ci
+      - id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          CHANGED: ${{ github.event.pull_request.changed_files }}
+        run: scripts/ci/changes.sh
+
+  # main only takes what staging has: changes go feature branch -> staging -> main.
+  source-branch:
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pull requests into main must come from staging
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          if [ "$HEAD_REF" != staging ] || [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
+            echo "::error::main takes pull requests from staging only (this one is from $HEAD_REPO:$HEAD_REF)"
+            exit 1
+          fi
+
+  # A release is tagged v<version>, so a pull request into main needs a version
+  # that has not been released yet.
+  # A docs-only pull request into main doesn't release (release.yml), so it needs no
+  # new version.
+  version:
+    needs: changes
+    if: >-
+      ${{ !cancelled() && github.event_name == 'pull_request' && github.base_ref == 'main'
+          && needs.changes.outputs.source != 'false' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: The version is new
+        run: |
+          version=$(scripts/ci/version.sh)
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            echo "::error::v$version is already released; bump the version in CMakeLists.txt"
+            exit 1
+          fi
+          echo "Releases as v$version" >> "$GITHUB_STEP_SUMMARY"
+
+  static:
+    needs: changes
+    # Runs unless changes found docs only; if changes itself failed, this still runs.
+    if: ${{ !cancelled() && needs.changes.outputs.source != 'false' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install tools
+        run: |
+          sudo apt-get update >/dev/null
+          sudo apt-get install -y --no-install-recommends shellcheck desktop-file-utils appstream >/dev/null
+      - run: scripts/ci/check.sh
+      - name: actionlint
+        uses: docker://rhysd/actionlint:latest
+        with:
+          args: -color
+
+  linux:
+    needs: changes
+    # Pull requests into main only (and manual runs); unless changes found docs only.
+    if: >-
+      ${{ !cancelled() && needs.changes.outputs.source != 'false'
+          && (github.event_name != 'pull_request' || github.base_ref == 'main') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build tools
+        run: |
+          sudo apt-get update >/dev/null
+          sudo apt-get install -y --no-install-recommends ninja-build libgl-dev libxkbcommon-dev >/dev/null
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          cache: true
+      - name: Build
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+          cmake --build build
+      - name: Tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: ctest --test-dir build --output-on-failure

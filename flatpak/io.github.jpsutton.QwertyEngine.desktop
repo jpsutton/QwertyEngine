@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=QwertyEngine
+GenericName=Typing Tutor
+Comment=Learn and practise touch typing
+Exec=qwertyengine
+Icon=io.github.jpsutton.QwertyEngine
+Terminal=false
+StartupNotify=true
+Categories=Education;Qt;
+Keywords=typing;tutor;keyboard;touch typing;wpm;
