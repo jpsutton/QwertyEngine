@@ -44,5 +44,14 @@ Everything in the specification has an implementation. Known gaps and simplifica
 - The Penguin ambient water sound is re-triggered by a timer instead of looped.
 - `LaunchBrowser` does nothing.
 - The Undelete dialog selects one lesson at a time (the original's list is multi-select).
-- Open items from the dirty-side reports: transparency classes of shell sprites (G2), scroll
-  bar position and focus look, rollover details (see `docs/round3-report.md`).
+- Open items from the dirty-side reports: see the latest `docs/roundN-report.md` (rounds 3 to 8 are stored);
+  what remains there are look differences that depend on the test environment (Wine, font substitutes), pointer
+  warps (`Other Text...` puts the pointer back on its button in the original), and a few behaviours whose specification
+  was still being checked in the original when this was written (Start Lesson focus per entry path, Ctrl+R clock
+  start in dictation lessons, saved user-state field after a lesson in a new session, Check-Out Time result speed).
+
+## Test rounds
+
+The dirty side tested every round against the original under Wine and reported in words; each round's findings were
+fixed and the specification updates stored in `spec/` (see `PROVENANCE.md` for the list of files and hashes).
+`docs/round3-report.md` to `docs/round8-report.md` keep the reports of the later rounds.
