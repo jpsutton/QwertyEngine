@@ -208,7 +208,7 @@ QImage renderKeyGuide(const KeyGuideTexts &t, QChar key, bool fingerWording, boo
     const bool large = fontSlot == 1;
     const int m = large ? 4 : 8, x0 = large ? 6 : 12;
     auto entry = [&](int i) { return i >= 0 && i < t.list9005.size() ? t.list9005[i] : QString(); };
-    auto lineTop = [&](int n) { return int(H / 2.0 - 1.5 * L + n * L) + (fingerWording ? 1 : 0); }; // K&F block sits 1 px lower (round 5, KF2)
+    auto lineTop = [&](int n) { return int(H / 2.0 - 1.5 * L + n * L) + (fingerWording && n == 0 ? 1 : 0); }; // K&F line 1 sits 1 px lower (KF2)
     auto drawAt = [&](int x, int top, const QString &text, const QColor &color) {
         p.setPen(color);
         p.drawText(QPoint(x, top + (L - fm.height()) / 2 + fm.ascent()), text);

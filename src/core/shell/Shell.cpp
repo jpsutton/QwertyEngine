@@ -1583,11 +1583,11 @@ void Shell::toggleHelpMode()
     emit cursorShapeChanged(m_helpMode ? Qt::WhatsThisCursor : Qt::ArrowCursor);
 }
 
-void Shell::showMessage(const QString &text, const std::vector<int> &buttons, std::function<void(int)> result)
+void Shell::showMessage(const QString &text, const std::vector<int> &buttons, std::function<void(int)> result, int focusButton)
 {
     // Yes/No boxes (DIALOG 209) always use board 13100, whatever the screen's own board is (spec 03 §9.4).
     const bool yesNo = buttons.size() == 2 && buttons[0] == 6 && buttons[1] == 7;
-    dialogs::showMavisSays(*this, text, buttons, std::move(result), yesNo ? 13100 : m_mavisBoard);
+    dialogs::showMavisSays(*this, text, buttons, std::move(result), yesNo ? 13100 : m_mavisBoard, focusButton);
 }
 
 void Shell::openDialog(std::unique_ptr<Dialog> dialog)

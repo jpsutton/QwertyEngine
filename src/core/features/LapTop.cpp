@@ -415,8 +415,12 @@ private:
         sh.setElement(QStringLiteral("IDC_PAUSE"), running ? ButtonOp::Enable : ButtonOp::Disable);
         sh.setElement(QStringLiteral("IDC_GOTO"), running ? ButtonOp::Disable : ButtonOp::Enable);
         sh.setControl(12031, running ? ButtonOp::Hide : ButtonOp::Show);
-        if (!running)
-            sh.setControlFocus(12031); // Start is shown focused while idle
+        if (running)
+            m_played = true;
+        // Start is shown focused while idle once a lesson has been played; on entering the screen it is
+        // drawn unfocused (round-6 LD9).
+        if (!running && m_played)
+            sh.setControlFocus(12031);
         sh.setControl(1164, running ? ButtonOp::Show : ButtonOp::Hide);
         sh.setControl(1161, running ? ButtonOp::Hide : ButtonOp::Show);
         if (!running)
@@ -722,6 +726,7 @@ private:
     bool m_generated = false;
     bool m_completedThis = false;
     bool m_secondPress = false;
+    bool m_played = false;
     bool m_showingResult = false;
     Section m_sections;
     int m_checkpointIndex = 0;

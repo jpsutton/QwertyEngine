@@ -93,7 +93,11 @@ void LessonRunner::begin(LessonItem &item, const Options &options)
         w.showCaret = !item.option(6);
         w.eolOn = item.option(10);
         m_window = std::make_unique<TypingWindow>(m_shell.stage(), w);
-        cfg.text = m_window->setText(item.rec.text);
+        // The lesson ends on its last character: trailing blanks of the generated text are dropped (LS1).
+        QString lessonText = item.rec.text;
+        while (lessonText.endsWith(QLatin1Char(' ')))
+            lessonText.chop(1);
+        cfg.text = m_window->setText(lessonText);
         item.rec.text = cfg.text;
     }
     m_typing.start(cfg);
@@ -120,7 +124,7 @@ void LessonRunner::begin(LessonItem &item, const Options &options)
     if (options.pie && !intro && item.windowType >= 2) {
         const QByteArray data = m_shell.assets().data(QStringLiteral("anim.res"), 2492);
         m_pie = std::make_unique<AnimSprite>(m_shell.stage(), data, QPoint(574, 79), 40);
-        m_pie->setVisible(true);
+        m_pie->setVisible(false); // the slot stays empty until the pie first moves (round-6 LS2)
     }
     m_running = true;
     m_blink.start();
@@ -179,9 +183,19 @@ void LessonRunner::updateCountdown()
     if (m_o.timeLimit <= 0) {
         return;
     }
-    int remaining = m_o.timeLimit;
-    if (m_typing.started())
-        remaining = m_o.timeLimit - int(m_typing.elapsedMs() / 1000);
+    // Nothing is shown before the first key; then the display counts down every second, also while
+    // the player is idle (round-6 LD13).
+    if (!m_typing.started()) {
+        for (const SpritePtr &s : std::as_const(m_countdown))
+            m_shell.stage().remove(s);
+        m_countdown.clear();
+        if (m_colon)
+            m_colon->visible = false;
+        return;
+    }
+    if (m_colon)
+        m_colon->visible = true;
+    int remaining = m_o.timeLimit - int(m_typing.elapsedAt(m_shell.now()) / 1000);
     remaining = qMax(0, remaining);
     const int minutes = remaining / 60, seconds = remaining % 60;
     for (const SpritePtr &s : std::as_const(m_countdown))
@@ -232,6 +246,8 @@ void LessonRunner::updatePie()
     target = qBound(0, target, N - 1);
     const int cur = m_pie->frame();
     m_pie->setFrame(cur < target ? cur + 1 : cur > target ? cur - 1 : cur);
+    if (m_pie->frame() > 0)
+        m_pie->setVisible(true);
 }
 
 void LessonRunner::updateHands()
@@ -436,7 +452,7 @@ void LessonRunner::tick()
         if (m_speedGauge && m_item->windowType >= 2 && !m_o.placement)
             showSpeedCounter(liveAdjustedSpeed());
         updateCountdown();
-        if (m_typing.elapsedMs() / 1000 >= quint32(m_o.timeLimit))
+        if (m_typing.elapsedAt(m_shell.now()) / 1000 >= quint32(m_o.timeLimit))
             finish(LessonResult::End::TimeExpired);
     }
 }

@@ -29,6 +29,8 @@ public:
         sh.setBackground(11000);
         sh.setAppMode(3);
         sh.applyCommonFeatureState();
+        sh.setElement(QStringLiteral("IDC_TO_PROGRESS"), ButtonOp::Disable); // disabled on the designer screen (round-6 LD-M)
+        sh.setControlFocus(12000);                                          // CREATE is drawn focused on entry (LD-F)
         refresh(QString());
         if (sh.prefs().voice) {
             if (!sh.onceKeySet(QStringLiteral("CustLessIntro"))) {
@@ -186,7 +188,7 @@ private:
             if (!deleteCustomLesson(m_session.store(), name, &error))
                 s2.showMessage(s2.str(41250) + name, {1}, {});
             refresh(QString());
-        });
+        }, 7); // the confirmation opens with NO focused (round-6 LD8c)
     }
 
     void importLesson()
