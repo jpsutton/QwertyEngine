@@ -32,6 +32,8 @@ public:
 
     void start(const Config &config);
     const Config &config() const { return m_cfg; }
+    // Replace the text without resetting the counters (Creature Lab builds its target on the fly).
+    void setText(const QString &text) { m_cfg.text = text; }
 
     // A key at time `t` (ms): printable characters, CR (13) and Backspace (8).
     Outcome key(ushort k, qint64 t);
