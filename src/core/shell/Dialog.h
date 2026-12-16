@@ -34,6 +34,8 @@ public:
     virtual void remove() {}
     // The application was deactivated while the dialog is open.
     virtual void applicationActivated(bool) {}
+    // A modal box opened over this dialog took the keyboard focus (spec 03 §9.4).
+    virtual void loseFocus() {}
 
 protected:
     Shell &shell() const { return m_shell; }
@@ -93,6 +95,7 @@ public:
 
     void setButtonEnabled(int id, bool enabled);
     void setFocusButton(int id);
+    void loseFocus() override { clearFocus(); }
     void clearFocus(); // no button has the keyboard focus (all frame 0 until one is hovered or clicked)
     int focusedButton() const;
     void setCancelResult(int id) { m_cancelResult = id; }

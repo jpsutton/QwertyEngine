@@ -627,6 +627,8 @@ QString GameBase::resultText()
 void GameBase::showEndDialog(const QString &text)
 {
     Shell &sh = shell();
+    if (m_line)
+        m_line->setCaretOn(false); // the box takes the focus: no caret behind it (spec 04 §6.2)
     const int appMode = sh.appMode();
     if (appMode == 2 || appMode == 3) {
         // Style 0: Replay / End Game.

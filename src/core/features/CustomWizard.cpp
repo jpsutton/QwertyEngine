@@ -462,11 +462,10 @@ void openCustomWizard(Shell &shell, const CustomFile *editing, std::function<voi
             QString filter = sh.str(7459).section(QLatin1Char('|'), 0, 0);
             if (filter.isEmpty())
                 filter = QStringLiteral("Text Files (*.txt)");
-            QString& remembered = sh.session()->user().settings.lastFolder;
-            const QString path = sh.chooseFile(sh.str(7463), filter, false, remembered.isEmpty() ? sh.session()->store().customDir() : remembered);
+            // The dialog opens in the process's current directory, i.e. the custom-lessons folder (spec 05 §6.6).
+            const QString path = sh.chooseFile(sh.str(7463), filter, false, sh.session()->store().customDir());
             if (path.isEmpty())
                 break;
-            remembered = QFileInfo(path).absolutePath(); // the folder is remembered in the settings
             QFile f(path);
             if (!f.open(QIODevice::ReadOnly))
                 break;
@@ -488,6 +487,10 @@ void openCustomWizard(Shell &shell, const CustomFile *editing, std::function<voi
                 text.remove(0, 1);
             while (text.endsWith(QLatin1Char(' ')))
                 text.chop(1);
+            if (text.isEmpty()) {
+                sh.showMessage(sh.str(7260), {1}, {});
+                break;
+            }
             if (text.size() * 2 < raw.size()) {
                 sh.showMessage(sh.str(7481), {1}, {});
                 break;
@@ -499,7 +502,7 @@ void openCustomWizard(Shell &shell, const CustomFile *editing, std::function<voi
             st.userText = true;
             if (st.list)
                 st.list->setCurrentRow(-1);
-            st.dlg->setText(st.descText, sh.str(7485 + 11)); // the user-text description
+            st.dlg->setText(st.descText, sh.str(41224)); // the user-text description
             st.dlg->setText(st.sourceLabel, sh.str(7155));
             break;
         }

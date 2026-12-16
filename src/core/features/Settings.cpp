@@ -190,6 +190,8 @@ void apply(State &s)
             sh.stopMusic();
     }
     if (s.visited[kUser]) {
+        if (st.typingMode != quint16(s.value[Mode]))
+            se.user().script.gameDrift = 0; // switching the typing mode re-initialises the course
         st.typingMode = quint16(s.value[Mode]);
         st.gameFrequency = quint16(s.value[Games]);
         u.ageGroup = quint16(s.value[Age]);

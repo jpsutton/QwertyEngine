@@ -44,6 +44,7 @@ bool Session::login(const QString &fullName, QString *error)
         return false;
     r.user.state = 3; // loaded from disk
     setRecord(r);
+    m_record.script.gameDrift = 0; // every course initialisation resets it (spec 05 §3.4)
     for (int m = 0; m < 2; ++m)
         m_carryQuizSub[m] = m_record.script.mode[size_t(m)].savedQuizSub;
     // Course initialisation (spec 05 §3.2): placement pending iff chapter and level are 0.
@@ -102,9 +103,16 @@ bool Session::save(QString *error)
     return m_store.save(m_record, error);
 }
 
+bool Session::saveAtLogout(QString *error)
+{
+    if (m_loggedIn && m_course && m_course->current().valid && m_course->current().windowType() < 3)
+        m_record.script.mode[size_t(mode())].sub = 0;
+    return save(error);
+}
+
 void Session::logout()
 {
-    save();
+    saveAtLogout();
     m_loggedIn = false;
 }
 
