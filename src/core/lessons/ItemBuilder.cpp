@@ -182,8 +182,22 @@ LessonItem custom(Session &session, const LessonRecord &record, bool replay)
     combineOptions(session, item, tIntro, 1, item.windowType >= 4 ? 1 : 0);
     if (replay)
         item.rec.optionFlags[15] = record.optionFlags[15];
-    // A stored item keeps its text; a dictation item keeps its cue map.
-    TextGenerator::postProcess(item.rec.text, false, false);
+    // A stored item keeps its text; a dictation item keeps its cue map: `d` and two digits
+    // mark where clip n starts (spec 05 §6.2).
+    item.cues.clear();
+    const QString &map = record.cueMap;
+    for (int i = 0; i + 2 < map.size(); ++i) {
+        if (map[i] == QLatin1Char('d') && map[i + 1].isDigit() && map[i + 2].isDigit()) {
+            const int n = map.mid(i + 1, 2).toInt();
+            if (n >= 1 && n <= record.dictationClips.size()) {
+                DictationCue c;
+                c.position = i;
+                c.name = record.dictationClips[n - 1];
+                item.cues.append(c);
+            }
+            i += 2;
+        }
+    }
     return item;
 }
 

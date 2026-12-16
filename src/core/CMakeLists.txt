@@ -10,11 +10,17 @@ qt_add_library(qwertyengine_core STATIC
     audio/MiniaudioImpl.cpp
     audio/PcmClip.cpp
     features/Areas.cpp
+    features/CustomWizard.cpp
+    features/Designer.cpp
+    features/Ergonomics.cpp
     features/Features.cpp
     features/Hub.cpp
     features/LapTop.cpp
+    features/LessonDialogs.cpp
     features/LessonRunner.cpp
+    features/Progress.cpp
     features/Registration.cpp
+    features/Settings.cpp
     features/TypingWindow.cpp
     games/Game.cpp
     games/Games1.cpp
@@ -46,6 +52,7 @@ qt_add_library(qwertyengine_core STATIC
     lessons/TypingSession.cpp
     res/Crc32.cpp
     users/Archive.cpp
+    users/CustomLessons.cpp
     users/UserRecord.cpp
     users/UserStore.cpp
     res/Dib.cpp

@@ -368,7 +368,14 @@ void GameBase::start()
     sh.applyGameState();
     Session &s = session();
     // The lesson item: a fresh one in the Game Hall, the course's own in course mode.
-    if (sh.appMode() == 2 || sh.appMode() == 1) {
+    if (s.pendingLesson) {
+        // A custom lesson of a game type (spec 05 §6.4): its text is stored in the record.
+        m_item = itembuilder::custom(s, *s.pendingLesson, s.pendingReplay);
+        s.designerGame = s.pendingLesson;
+        s.pendingLesson.reset();
+    } else if (sh.appMode() == 3 && s.designerGame) {
+        m_item = itembuilder::custom(s, *s.designerGame, false);
+    } else if (sh.appMode() == 2 || sh.appMode() == 1) {
         m_item = itembuilder::gameHall(s, m_gameId);
         itembuilder::generateText(s, m_item);
     } else {

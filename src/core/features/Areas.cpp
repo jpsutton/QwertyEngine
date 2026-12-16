@@ -2,7 +2,9 @@
 // The Practice area, the Speed Test area and Keys & Fingers (spec 04 §13, spec 08 §4, §5.9).
 #include "features/Areas.h"
 
+#include "features/LessonDialogs.h"
 #include "features/LessonRunner.h"
+#include "features/Progress.h"
 #include "features/TypingWindow.h"
 #include "gfx/AnimSprite.h"
 #include "lessons/CFormat.h"
@@ -100,6 +102,8 @@ public:
     {
         Shell &sh = shell();
         sh.setBackground(11004);
+        sh.setAppMode(1);
+        sh.applyCommonFeatureState();
         m_keyboard = drawKeyboardPicture(sh, m_session);
         const int age = m_session.user().user.ageGroup;
         m_prefix = age == 2 ? QStringLiteral("A-") : age == 1 ? QStringLiteral("13-") : QStringLiteral("8-");
@@ -389,6 +393,7 @@ public:
     {
         Shell &sh = shell();
         sh.setBackground(11001);
+        sh.applyCommonFeatureState();
         m_keyboard = drawKeyboardPicture(sh, m_session);
         m_runner.onEnd = [this](const LessonResult &r) { testEnded(r); };
         entryPanel();
@@ -434,7 +439,7 @@ private:
         Shell &sh = shell();
         // First visit of a run: STIntro01, later visits STIntro03.
         if (!sh.playVoiceOnce(QStringLiteral("STIntro"), QStringLiteral("STIntro01")))
-            sh.playVoice(QStringLiteral("STIntro03"));
+            sh.playVoiceOnce(QStringLiteral("STReentry"), QStringLiteral("STIntro03"));
         sh.showMessage(sh.str(63706), {12176, 12179, 12178}, [this](int id) {
             if (id == 12176)
                 beginTest(true);
@@ -445,8 +450,15 @@ private:
         });
     }
 
-    // The custom-lesson chooser (dialog 119) is part of the custom lesson work (spec 05 §6).
-    void customTest() { entryPanel(); }
+    // The custom-lesson chooser in speed-test mode (dialog 119, spec 04 §13.3).
+    void customTest()
+    {
+        openCustomDialog(shell(), true, [this](const LessonRecord &r) {
+            m_item = itembuilder::custom(m_session, r, false);
+            m_item.windowType = 11;
+            beginTest(false);
+        });
+    }
 
     void beginTest(bool fresh)
     {
@@ -478,6 +490,8 @@ private:
         const int ms = int(r.elapsedMs);
         const QString text = formatC(sh.str(17), {e.grossSpeed, e.adjustedSpeed, ms / 60000, (ms % 60000) / 1000});
         sh.playVoice(QStringLiteral("STCong0%1").arg(m_session.rng().range(1, 3)));
+        m_lastAccuracy = accuracyPercent(r.keystrokes, r.errors);
+        m_lastAdjusted = e.adjustedSpeed;
         showEnd(text);
     }
 
@@ -485,7 +499,7 @@ private:
     {
         shell().showMessage(text, {7514, 7518}, [this, text](int id) {
             if (id == 7514) {
-                // Printing the certificate belongs to the progress/certificate work (spec 05 §7.7).
+                printCertificate(shell(), false, m_lastAccuracy, m_lastAdjusted);
                 showEnd(text);
                 return;
             }
@@ -498,6 +512,7 @@ private:
     LessonItem m_item;
     SpritePtr m_keyboard;
     bool m_typing = false;
+    int m_lastAccuracy = -1, m_lastAdjusted = -1;
 };
 
 // ================================================================== Keys & Fingers
