@@ -55,6 +55,8 @@ qt_add_library(qwertyengine_core STATIC
     lessons/TextGen.cpp
     lessons/TypingSession.cpp
     res/Crc32.cpp
+    res/GameImport.cpp
+    res/IsoImage.cpp
     users/Archive.cpp
     users/CustomLessons.cpp
     users/UserRecord.cpp

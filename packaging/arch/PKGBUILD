@@ -3,7 +3,7 @@
 # Builds QwertyEngine from the source tree this file is in (release CI). pacman
 # updates it from the jpsutton repository (https://github.com/jpsutton/arch-repo).
 pkgname=qwertyengine
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc="Typing-tutor engine for classic typing courseware, in Qt 6"
 arch=('x86_64')
