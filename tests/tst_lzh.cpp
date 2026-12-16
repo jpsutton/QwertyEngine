@@ -37,6 +37,20 @@ private slots:
         QCOMPARE(qe::crc32(QByteArray()), 0u);
     }
 
+    void zeroRunsOfEveryLengthInTheCodeTable()
+    {
+        // Data whose literal alphabet leaves gaps of every size between used symbols
+        // (runs of 3 to 40 unused code lengths).
+        for (int gap = 1; gap <= 40; ++gap) {
+            QByteArray data;
+            for (int i = 0; i < 6; ++i) {
+                data.append(char(10 + i * (gap + 1)));
+                data.append(char(10 + i * (gap + 1)));
+            }
+            roundTrip(data, 1000, false, false);
+        }
+    }
+
     void emptyData() { roundTrip(QByteArray(), 100, true, false); }
     void singleByte() { roundTrip(QByteArray("x"), 100, true, false); }
     void textWithMatches() { roundTrip(text(), 5000, true, false); }

@@ -5,7 +5,7 @@ namespace qe {
 
 bool Sprite::hits(const QPoint &p) const
 {
-    if (!visible || !rect().contains(p))
+    if (!visible || passThrough || !rect().contains(p))
         return false;
     if (opaque)
         return true;

@@ -7,6 +7,7 @@
 #include "res/Crc32.h"
 
 #include <QByteArray>
+#include <QImage>
 #include <QList>
 #include <QString>
 
@@ -282,6 +283,7 @@ inline QByteArray encodeStream(const std::vector<Token> &tokens, size_t blockSiz
                     z = std::min(z, 20 + 511);
                     runs.push_back({2, z - 20, 9});
                 } else if (z >= 3) {
+                    z = std::min(z, 18); // symbol 1 codes 3..18 zeros (4 extra bits)
                     runs.push_back({1, z - 3, 4});
                 } else {
                     z = 1;
@@ -440,6 +442,92 @@ inline QByteArray buildTrc(const std::vector<TrcObject> &objects)
     file.append(ids);
     file.append(offs);
     return file;
+}
+
+// ------------------------------------------------------------------ DIB writer
+
+// An 8-bit bottom-up DIB (no file header) of an indexed QImage.
+inline QByteArray makeDib(const QImage &indexed)
+{
+    QByteArray b;
+    put32(b, 40);
+    put32(b, quint32(indexed.width()));
+    put32(b, quint32(indexed.height()));
+    put16(b, 1);
+    put16(b, 8);
+    put32(b, 0);
+    put32(b, 0);
+    put32(b, 0);
+    put32(b, 0);
+    put32(b, 256);
+    put32(b, 0);
+    QList<QRgb> table = indexed.colorTable();
+    while (table.size() < 256)
+        table.append(qRgb(0, 0, 0));
+    for (QRgb c : table) {
+        b.append(char(qBlue(c)));
+        b.append(char(qGreen(c)));
+        b.append(char(qRed(c)));
+        b.append(char(0));
+    }
+    const int stride = (indexed.width() + 3) & ~3;
+    for (int y = indexed.height() - 1; y >= 0; --y) {
+        b.append(reinterpret_cast<const char *>(indexed.constScanLine(y)), indexed.width());
+        b.append(QByteArray(stride - indexed.width(), '\0'));
+    }
+    return b;
+}
+
+// A palette-indexed image filled with `fill`, index 0 = magenta, 1 = white, 2 = red,
+// 3 = green, 4 = blue.
+inline QImage indexedPicture(int w, int h, int fill)
+{
+    QImage img(w, h, QImage::Format_Indexed8);
+    QList<QRgb> table(256, qRgb(0, 0, 0));
+    table[0] = qRgb(255, 0, 255);
+    table[1] = qRgb(255, 255, 255);
+    table[2] = qRgb(255, 0, 0);
+    table[3] = qRgb(0, 255, 0);
+    table[4] = qRgb(0, 0, 255);
+    img.setColorTable(table);
+    img.fill(uint(fill));
+    return img;
+}
+
+// A vertical strip of four frames filled with index 1, 2, 3, 4 (normal, hover, pressed, disabled).
+inline QImage stripPicture(int w, int frameH)
+{
+    QImage img = indexedPicture(w, frameH * 4, 1);
+    for (int f = 0; f < 4; ++f)
+        for (int y = 0; y < frameH; ++y)
+            for (int x = 0; x < w; ++x)
+                img.setPixel(x, f * frameH + y, uint(f + 1));
+    // The first stored pixel (bottom-left) is the transparency key, as in the art.
+    img.setPixel(0, frameH * 4 - 1, 0);
+    return img;
+}
+
+// PCM16 mono WAVE of `frames` zero samples.
+inline QByteArray silentWav(int frames, int rate = 22050)
+{
+    QByteArray fmt;
+    put16(fmt, 1);
+    put16(fmt, 1);
+    put32(fmt, quint32(rate));
+    put32(fmt, quint32(rate * 2));
+    put16(fmt, 2);
+    put16(fmt, 16);
+    QByteArray data(frames * 2, '\0');
+    QByteArray body("WAVE", 4);
+    body.append("fmt ", 4);
+    put32(body, quint32(fmt.size()));
+    body.append(fmt);
+    body.append("data", 4);
+    put32(body, quint32(data.size()));
+    body.append(data);
+    QByteArray out("RIFF", 4);
+    put32(out, quint32(body.size()));
+    return out + body;
 }
 
 } // namespace testutil

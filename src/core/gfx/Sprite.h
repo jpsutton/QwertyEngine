@@ -24,6 +24,7 @@ public:
     int z = 0;
     bool visible = true;
     bool opaque = false;   // backgrounds: every pixel hits and covers
+    bool passThrough = false; // never the target of a hit test (labels, overlays)
 
     QRect rect() const { return QRect(pos, source.size()); }
     // True when stage point `p` lies on a visible, non-transparent pixel.

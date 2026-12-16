@@ -12,7 +12,14 @@ qt_add_library(qwertyengine_core STATIC
     gfx/Palette.cpp
     gfx/Sprite.cpp
     gfx/Stage.cpp
+    shell/Assets.cpp
+    shell/Controls.cpp
+    shell/Dialog.cpp
+    shell/Feature.cpp
+    shell/GameInstall.cpp
     shell/ScreenScript.cpp
+    shell/Shell.cpp
+    shell/Text.cpp
     res/Crc32.cpp
     res/Dib.cpp
     res/FileUtil.cpp
