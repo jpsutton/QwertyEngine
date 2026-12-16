@@ -4,6 +4,7 @@
 #include "shell/Controls.h"
 #include "shell/Text.h"
 
+#include <QPainter>
 #include <QRandomGenerator>
 
 #include <algorithm>
@@ -620,6 +621,12 @@ void Shell::buildScreen(const ScreenScript &s)
 
 void Shell::buildExtension(const ScreenScript &s, bool chainedFromScreen)
 {
+    // An extension whose feature is a modal action (the quit dialog) runs it over
+    // the current screen and feature without replacing anything.
+    if (m_actions.contains(s.feature.toLower())) {
+        runAction(s.feature);
+        return;
+    }
     const bool layered = chainedFromScreen || m_featurePartScreen;
     applyHelpDefaults(s, layered);
     destroyFeature();

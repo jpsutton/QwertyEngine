@@ -24,6 +24,7 @@ namespace qe {
 class ListBox;
 class TextBox;
 class EditBox;
+class Session;
 
 // What features ask of a named element (spec 03 §7.2).
 enum class ButtonOp { Show = 0, Hide = 1, Highlight = 2, Disable = 3, Enable = 4 };
@@ -92,6 +93,16 @@ public:
     GameInstall &install() { return m_install; }
     AudioEngine &audio() { return m_audio; }
     AudioPrefs &prefs() { return m_prefs; }
+    Session *session() const { return m_session; }
+    void setSession(Session *s) { m_session = s; }
+    // File choosers are provided by the application (the core has no widgets).
+    // `save` chooses a file to write; the result is empty when cancelled.
+    using FileChooser = std::function<QString(const QString &title, const QString &filter, bool save, const QString &defaultName)>;
+    void setFileChooser(FileChooser f) { m_fileChooser = std::move(f); }
+    QString chooseFile(const QString &title, const QString &filter, bool save, const QString &defaultName = QString()) const
+    {
+        return m_fileChooser ? m_fileChooser(title, filter, save, defaultName) : QString();
+    }
     QString str(int stringId) const { return m_install.str(stringId); }
 
     // Screen features (named by FEATURE lines and by navigation to a bare name) and
@@ -260,6 +271,8 @@ private:
     Assets m_assets;
     Stage m_stage;
     AudioPrefs m_prefs;
+    Session *m_session = nullptr;
+    FileChooser m_fileChooser;
 
     // Current screen.
     QString m_screenName;

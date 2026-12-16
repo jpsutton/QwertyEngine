@@ -41,6 +41,7 @@ GraphicDialog::~GraphicDialog()
 
 void GraphicDialog::remove()
 {
+    m_edits.clear();
     Stage &st = shell().stage();
     if (m_board)
         st.remove(m_board);
@@ -112,6 +113,151 @@ void GraphicDialog::addImage(const QImage &argb, const QPoint &pos)
     m_images.push_back(s);
 }
 
+void GraphicDialog::setBoard(int bitmapId)
+{
+    const Bitmap board = shell().assets().mavis(bitmapId);
+    if (board.isNull())
+        return;
+    Stage &st = shell().stage();
+    st.remove(m_board);
+    m_board = makeBitmapSprite(board, st.palette(), false);
+    m_boardSize = board.image.size();
+    m_board->pos = m_origin;
+    m_board->z = kZBoard;
+    st.add(m_board);
+}
+
+void GraphicDialog::setOrigin(const QPoint &origin)
+{
+    const QPoint delta = origin - m_origin;
+    m_origin = origin;
+    if (m_board)
+        m_board->pos = origin;
+    for (Button &b : m_buttons)
+        b.sprite->pos += delta;
+    for (const SpritePtr &s : m_texts)
+        s->pos += delta;
+    for (const SpritePtr &s : m_images)
+        s->pos += delta;
+    shell().stage().touch();
+}
+
+void GraphicDialog::beginPage()
+{
+    m_pageButtons = m_buttons.size();
+    m_pageTexts = m_texts.size();
+    m_pageImages = m_images.size();
+    m_pageEdits = m_edits.size();
+}
+
+void GraphicDialog::clearPage()
+{
+    Stage &st = shell().stage();
+    while (m_buttons.size() > m_pageButtons) {
+        st.remove(m_buttons.back().sprite);
+        m_buttons.pop_back();
+    }
+    while (m_texts.size() > m_pageTexts) {
+        st.remove(m_texts.back());
+        m_texts.pop_back();
+    }
+    while (m_images.size() > m_pageImages) {
+        st.remove(m_images.back());
+        m_images.pop_back();
+    }
+    while (m_edits.size() > m_pageEdits)
+        m_edits.pop_back();
+    if (m_focus >= int(m_buttons.size()))
+        m_focus = m_buttons.empty() ? -1 : 0;
+    st.touch();
+}
+
+int GraphicDialog::addRadio(int id, const QPoint &pos)
+{
+    Button b;
+    b.id = id;
+    b.radio = true;
+    const Bitmap bm = shell().assets().anyBitmap(id);
+    if (!bm.isNull()) {
+        b.sprite = makeBitmapSprite(bm, shell().stage().palette());
+        b.frameHeight = bm.image.height() / 5;
+        b.sprite->source = QRect(0, 0, bm.image.width(), b.frameHeight);
+    } else {
+        b.sprite = std::make_shared<Sprite>();
+        b.sprite->image = QImage(QSize(15, 10), QImage::Format_ARGB32_Premultiplied);
+        b.sprite->image.fill(Qt::black);
+        b.sprite->source = b.sprite->image.rect();
+        b.frameHeight = 10;
+    }
+    b.hotSize = QSize(qMax(70, b.sprite->source.width()), qMax(17, b.sprite->source.height()));
+    b.sprite->pos = m_origin + pos;
+    b.sprite->z = kZButton;
+    shell().stage().add(b.sprite);
+    m_buttons.push_back(std::move(b));
+    refresh(int(m_buttons.size()) - 1);
+    return int(m_buttons.size()) - 1;
+}
+
+void GraphicDialog::setChecked(int id, bool checked)
+{
+    for (size_t i = 0; i < m_buttons.size(); ++i) {
+        if (m_buttons[i].id == id && m_buttons[i].radio) {
+            m_buttons[i].checked = checked;
+            refresh(int(i));
+        }
+    }
+}
+
+bool GraphicDialog::isChecked(int id) const
+{
+    for (const Button &b : m_buttons) {
+        if (b.id == id && b.radio)
+            return b.checked;
+    }
+    return false;
+}
+
+EditBox *GraphicDialog::addEdit(int id, const QRect &rect)
+{
+    m_edits.push_back(std::make_unique<EditBox>(shell().stage(), id, rect.translated(m_origin), kZButton));
+    return m_edits.back().get();
+}
+
+EditBox *GraphicDialog::edit(int id) const
+{
+    for (const auto &e : m_edits) {
+        if (e->controlId() == id)
+            return e.get();
+    }
+    return nullptr;
+}
+
+void GraphicDialog::setFocusEdit(int id)
+{
+    for (const auto &e : m_edits)
+        e->setFocused(e->controlId() == id);
+}
+
+void GraphicDialog::setButtonVisible(int id, bool visible)
+{
+    for (size_t i = 0; i < m_buttons.size(); ++i) {
+        if (m_buttons[i].id == id) {
+            m_buttons[i].visible = visible;
+            m_buttons[i].sprite->visible = visible;
+        }
+    }
+    shell().stage().touch();
+}
+
+void GraphicDialog::setButtonPosition(int id, const QPoint &pos)
+{
+    for (Button &b : m_buttons) {
+        if (b.id == id)
+            b.sprite->pos = m_origin + pos;
+    }
+    shell().stage().touch();
+}
+
 void GraphicDialog::setButtonEnabled(int id, bool enabled)
 {
     for (size_t i = 0; i < m_buttons.size(); ++i) {
@@ -162,12 +308,16 @@ void GraphicDialog::refresh(int index)
 {
     Button &b = m_buttons[size_t(index)];
     int frame = 0;
-    if (!b.enabled)
+    if (b.radio) {
+        const bool focused = b.hover || index == m_focus;
+        frame = !b.enabled ? 3 : b.checked ? (focused ? 4 : 2) : (focused ? 1 : 0);
+    } else if (!b.enabled) {
         frame = 3;
-    else if (b.pressed)
+    } else if (b.pressed) {
         frame = 2;
-    else if (b.hover || index == m_focus)
+    } else if (b.hover || index == m_focus) {
         frame = 1;
+    }
     b.sprite->setFrame(frame, b.frameHeight);
     shell().stage().touch();
 }
@@ -175,7 +325,10 @@ void GraphicDialog::refresh(int index)
 int GraphicDialog::buttonAt(const QPoint &p) const
 {
     for (size_t i = 0; i < m_buttons.size(); ++i) {
-        if (m_buttons[i].sprite->hits(p))
+        const Button &b = m_buttons[i];
+        if (!b.visible)
+            continue;
+        if (b.radio ? QRect(b.sprite->pos, b.hotSize).contains(p) : b.sprite->hits(p))
             return int(i);
     }
     return -1;
@@ -200,6 +353,12 @@ void GraphicDialog::close(int result)
 void GraphicDialog::mouseMove(const QPoint &p)
 {
     const int over = buttonAt(p);
+    const int overId = over >= 0 ? m_buttons[size_t(over)].id : 0;
+    if (overId != m_lastHover) {
+        m_lastHover = overId;
+        if (m_onHover)
+            m_onHover(overId);
+    }
     for (size_t i = 0; i < m_buttons.size(); ++i) {
         const bool hover = int(i) == over && m_buttons[i].enabled;
         if (m_buttons[i].hover != hover) {
@@ -215,6 +374,12 @@ void GraphicDialog::mousePress(const QPoint &p, Qt::MouseButton b)
 {
     if (b != Qt::LeftButton)
         return;
+    for (const auto &ed : m_edits) {
+        if (ed->mousePress(p)) {
+            setFocusEdit(ed->controlId());
+            return;
+        }
+    }
     const int i = buttonAt(p);
     if (i >= 0 && m_buttons[size_t(i)].enabled) {
         m_buttons[size_t(i)].pressed = true;
@@ -260,6 +425,12 @@ int GraphicDialog::nextEnabled(int from, int step) const
 
 void GraphicDialog::keyPress(QKeyEvent *e)
 {
+    if (m_onKey && m_onKey(e))
+        return;
+    for (const auto &ed : m_edits) {
+        if (ed->keyPress(e))
+            return;
+    }
     switch (e->key()) {
     case Qt::Key_Escape:
         close(m_cancelResult);

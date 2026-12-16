@@ -2,6 +2,7 @@
 #pragma once
 
 #include "gfx/Sprite.h"
+#include "shell/Controls.h"
 
 #include <QFont>
 #include <QKeyEvent>
@@ -10,6 +11,7 @@
 #include <QString>
 
 #include <functional>
+#include <memory>
 #include <vector>
 
 namespace qe {
@@ -64,6 +66,28 @@ public:
     // A picture drawn on the board (board coordinates).
     void addImage(const QImage &argb, const QPoint &pos);
 
+    // --- Wizard windows (spec 05 §5.3): a board that changes with the page, radios,
+    // edit fields, and page-scoped elements.
+    void setBoard(int bitmapId);
+    void setOrigin(const QPoint &origin);
+    // Elements created after beginPage() are removed by clearPage().
+    void beginPage();
+    void clearPage();
+    // A five-frame radio button (unchecked, focused, checked, disabled, focused-checked)
+    // whose hot area covers the radio and its label art.
+    int addRadio(int id, const QPoint &pos);
+    void setChecked(int id, bool checked);
+    bool isChecked(int id) const;
+    EditBox *addEdit(int id, const QRect &rect);
+    EditBox *edit(int id) const;
+    void setButtonVisible(int id, bool visible);
+    void setButtonPosition(int id, const QPoint &pos);
+    // Called with the id of the button the pointer is over, or 0 when over none.
+    void setOnHover(std::function<void(int)> f) { m_onHover = std::move(f); }
+    // Offered every key first; return true when handled.
+    void setOnKey(std::function<bool(QKeyEvent *)> f) { m_onKey = std::move(f); }
+    void setFocusEdit(int id);
+
     void setButtonEnabled(int id, bool enabled);
     void setFocusButton(int id);
     int focusedButton() const;
@@ -93,6 +117,10 @@ private:
         bool enabled = true;
         bool hover = false;
         bool pressed = false;
+        bool radio = false;
+        bool checked = false;
+        bool visible = true;
+        QSize hotSize;         // radios: hot area (radio plus label art)
     };
     int buttonAt(const QPoint &p) const;
     void refresh(int index);
@@ -104,6 +132,11 @@ private:
     std::vector<Button> m_buttons;
     std::vector<SpritePtr> m_texts;
     std::vector<SpritePtr> m_images;
+    std::vector<std::unique_ptr<EditBox>> m_edits;
+    size_t m_pageButtons = 0, m_pageTexts = 0, m_pageImages = 0, m_pageEdits = 0;
+    int m_lastHover = 0;
+    std::function<void(int)> m_onHover;
+    std::function<bool(QKeyEvent *)> m_onKey;
     int m_focus = -1;
     int m_cancelResult = 2;
     bool m_closeOnButton = true;

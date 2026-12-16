@@ -3,6 +3,7 @@
 
 #include "qwertyengine/version.h"
 #include "res/FileUtil.h"
+#include "session/Session.h"
 #include "shell/Features.h"
 
 #include <QApplication>
@@ -75,7 +76,13 @@ int main(int argc, char *argv[])
 
     qe::AudioEngine audio;
     audio.open();
+    qe::Session session(install);
     qe::Shell shell(install, audio);
+    shell.setSession(&session);
+    shell.setFileChooser([](const QString &title, const QString &filter, bool save, const QString &defaultName) {
+        return save ? QFileDialog::getSaveFileName(nullptr, title, defaultName, filter)
+                    : QFileDialog::getOpenFileName(nullptr, title, QString(), filter);
+    });
     qe::registerFeatures(shell);
 
     QMainWindow window;

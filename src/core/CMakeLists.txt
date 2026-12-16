@@ -9,14 +9,17 @@ qt_add_library(qwertyengine_core STATIC
     audio/AudioEngine.cpp
     audio/MiniaudioImpl.cpp
     audio/PcmClip.cpp
+    features/Features.cpp
+    features/Hub.cpp
+    features/Registration.cpp
     gfx/Palette.cpp
     gfx/Sprite.cpp
     gfx/Stage.cpp
+    session/Session.cpp
     shell/Assets.cpp
     shell/Controls.cpp
     shell/Dialog.cpp
     shell/Feature.cpp
-    shell/Features.cpp
     shell/GameInstall.cpp
     shell/ScreenScript.cpp
     shell/Shell.cpp
