@@ -127,11 +127,15 @@ private:
 
     void showDescription()
     {
+        const CustomFile *f = selected();
+        // Label 1174 shows the selected lesson's title; 1176 its description, a blank line and the
+        // beginning of the lesson text (round-5 report LD2/LD3).
+        if (TextBox *label = shell().textBox(1174))
+            label->setText(f ? f->lesson.title : QString());
         TextBox *t = shell().textBox(1176);
         if (!t)
             return;
-        const CustomFile *f = selected();
-        t->setText(f ? f->lesson.description : QString());
+        t->setText(f ? f->lesson.description + QStringLiteral("\n\n") + f->lesson.text : QString());
     }
 
     void create()

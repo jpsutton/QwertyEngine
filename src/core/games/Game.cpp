@@ -291,7 +291,7 @@ void SingleLineWindow::update(const QString &text, const QString &typedRow, bool
         for (int i = 0; i < typedLen; ++i)
             put(cw * (i + 1), rowY, typedRow[i], m_c[i < text.size() && typedRow[i] == text[i] ? 2 : 3]);
         if (showCaret && m_caretOn)
-            p.fillRect(cw * (typedLen + 1), rowY + lh - lh / 10, cw, 4, Qt::white);
+            p.fillRect(cw * (typedLen + 1), rowY + lh - lh / 10 + 1, cw, 4, Qt::white); // 1 px lower than the lines of the big windows (round 5, CO1b)
         p.end();
         m_stage.touch();
         return;

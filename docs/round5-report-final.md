@@ -1,6 +1,6 @@
 # Round 5 test report — QwertyEngine r8 (f52efc6) vs. original
 
-PARTIAL REPORT (round still running). Spec-corrections section intentionally empty so far.
+FINAL REPORT (supersedes round5-report-partial.md). Suspected spec corrections are being verified and will arrive as spec updates.
 
 Method: clean build on Xvfb :78 (`--run-dir` = disc Run folder, fresh `--user-dir`), original under
 Wine on Xvfb :77, same steps driven side by side, 640×480 client screenshots compared pixel by pixel /
@@ -25,6 +25,13 @@ buttons ignore clicks under Wine. Coordinates are 640×480 client coordinates. "
   `GraphicDialog::keyPress`). Consequence: **no new user can be created in r8 or r9.** For the rest of this round the
   clean user folder was seeded with a copy of the original's own user record (`Zed.rec` from the Wine
   copy), so both sides ran with the same user data.
+  **Fixed in r10 2aa7606** (see A.11).
+- No other crash in r8–r11. Console (`round5-console.log`): only gdb thread noise, one
+  `Failed to open VDPAU backend libvdpau_nvidia.so …` line (media back-end probing), and "No stack."
+  after the normal exit through the credits (r11).
+- Build sequence this round: r8 f52efc6 (A.1), r9 d7e7a5c (A.2–A.10, B.1, B.2, A.8), r10 2aa7606
+  (A.11, A.12, B.3, B.4), r11 e23cd1f (A.13–A.15, B.5). Each finding is labelled with the build it was
+  observed on; "Fixed (rN)" means verified on that build.
 
 ## A. Re-test of round-4 findings
 
@@ -124,8 +131,8 @@ too-many-errors run each side (after REPLAY).
   box (ink x 279..312, y 423..432, bold white **W?** font); clean fills a (0,0,0) rectangle
   (278,420)–(317,433) behind thinner digits (ink x 282..312, y 422..430). (8,0,8) is presumably
   palette 0xEB → clean's background colour should be that entry, not black.
-  (c) At game end orig hides the countdown (blank after the fail movie and in the success box? —
-  success: orig still shows it (02:35) behind the box; fail/time-out: blank); clean keeps it on fail too.
+  (c) At game end: success → both keep the countdown visible behind the box; fail/time-out → orig
+  hides it (blank behind the box), clean keeps showing it.
 - **RR4 splat frame — Fixed (r9).** Squashed-bug frames in both.
 - **RR5 scenery at the end — Partly fixed (r9).** Road lines and mirror stop ✓, but the speed-limit
   sign 2459 keeps re-appearing behind/next to the result box in clean (visible at x 534..575,
@@ -207,6 +214,29 @@ too-many-errors run each side (after REPLAY).
   y 179..191 (1 px higher), key at 238..243. Lines 2/3 start at x 148/307 in clean vs 144/303 in orig
   (+4 px). Orig font here is the fixed-pitch Courier substitute (**W?** for glyph shapes only).
 
+### A.10 VCR disclaimer (03 §9.6) — r9 d7e7a5c
+- **VCR1 — Fixed (style), details remain.** Clean now shows a system-style dialog (grey body, OK/Cancel
+  push buttons, whole text visible) ✓. Differences: (a) clean outer window (79,130)–(559,348) with a
+  navy caption bar (y 133..150) → client ≈ 475×196; orig (Wine shows no caption without a window
+  manager, **W?**) client (79,143)–(560,362) = 482×220 → clean's client is ≈24 px shorter, 7 px
+  narrower and placed 13 px higher; (b) font: orig draws the text in the sans-serif dialog font
+  (ink x 107..531, y 156..351, ~7 lines + OK/Cancel at y ≈330..350); clean uses a serif face
+  (Times-like) with a different wrap (ink y 170..364). The dialog template's own font (MS Sans
+  Serif 8 class) should be used. VCR screen after OK identical except the list (**W?**, as round 4).
+
+### A.11 Registration (05 §5.3) — r10 2aa7606
+- **X1 crash — Fixed (r10).** Typing in the name edit works; the first key replaces the placeholder
+  (round-3 W5 ✓); FINISH writes `<name>.rec` and enters the classroom.
+- **W2 goal below minimum — mostly fixed (r10).** Goal 30 (minimum 135 KPM / 35 WPM) → NEXT: a
+  system-style message box (grey, navy caption with the program title, OK) appears and after OK the
+  wizard stays on the goal page with the value kept ✓. **Defect W2b:** the wizard's page picture
+  (x 117..256) and the goal edit (≈361..425 × 223..250) are painted **on top of** the message box,
+  covering its left part and the start of its text (box ≈(170,177)–(469,304)). The message box must
+  be above all wizard content. (Orig cannot reach this page under Wine — radios ignore input — so
+  checked against the spec only.)
+- W2c (minor): changing the typing mode back (page 4) does not reset the goal edit — the old value
+  30 was kept and re-validated against the new minimum (box shown again). Orig behaviour unknown (**W?**).
+
 ## B. Areas not covered before
 
 ### B.1 Far Off Adventures crash path (06p2 §4.5, §4.8) — r9 d7e7a5c
@@ -241,8 +271,185 @@ Typed in rhythm (1.2 s/key, Beginner beat 50 BPM) with an auto-typist, ≈100 ke
   again in run 3 (run 2 in between was the frozen-screen game); expected order 0, 2, 1 (06p2 §4.2),
   as orig did (stones, then pagoda). Possibly the rotation value is not stored with dest + 1 or not
   saved when the game ends.
+  **FO4 re-check (requested by the clean side) — confirmed, not a seeding artefact.** The clean user
+  folder was seeded only once (02:36, before the first r9 start); all r9 runs were in that same
+  folder without re-seeding. Two further FOA games in a row, each started from the Game Hall and
+  ended by a crash (record saved at 03:53 and ≈03:56), read the stored rotation value (u32 at file
+  offset 5401 of `Zed.rec` — the same offset holds orig's value, 3 after its stones→pagoda runs):
+  before = 1 → after game A = **2** → after game B = **1**. Per 06p2 §4.2 it should go 1 → 3 → 2
+  (destinations 2, then 1). So clean persists the value, but the stored number alternates 1 ↔ 2,
+  i.e. only two destinations are ever chosen (stones was seen twice). Check the read/advance/store
+  arithmetic (dest = (r + 1) mod 3, store dest + 1).
 
 
-## Spec corrections (for lead)
+### B.2 Ergonomics (05 §8) — r9 d7e7a5c
+- Opening: the Media Center hotspot 12171 reacts only on the figure's opaque pixels in both (a press
+  at (70,290) did nothing on either side, (100,245) opened it) ✓. Window, board, Bob, page board,
+  title strip ("Welcome" ink x 347..487, y 85..93), panels, BACK/NEXT/CLOSE positions identical;
+  closing returns to an identical Media Center (0 px diff) ✓. Bob recolouring after an answer
+  identical ✓. Checklist → Evaluation switch after item 13 via NEXT ✓; findings text block same
+  place (orig ink x 352..608, y 142..223; clean 353..603, same rows; font **W?**).
+- **ER1 Selected-answer frame drawn as an opaque magenta box (major).** After clicking answer
+  picture 3 on question 1, orig draws the 12588 frame as a thin black rectangle around the picture
+  (x ≈527..611, y ≈195..269) with the picture visible inside; clean fills the whole 85×74 slot with
+  magenta (255,0,255) — the frame's transparent centre is not keyed. Before any click clean already
+  shows a 21-px magenta fragment at (518..526, 263..268) (bottom-right corner of slot 2), orig nothing.
+- **ER2 Help text on page entry.** Orig shows the page's help text in the help panel as soon as the
+  window opens (ink x 354..602, y 342..381) and when the Evaluation page is entered; clean leaves the
+  panel empty until the first NEXT on that page.
+- **ER3 Video button missing on the Evaluation page.** Orig shows the Video button (disabled frame,
+  ink area (532,280)–(605,297)) on Evaluation items 0 and 1; clean draws no button there.
+- Tab art: clean draws the active tab in the selected (green) art; orig under Wine draws both tabs
+  light (**W?**, Wine ignores the custom tab state). AVI not testable on orig (**W?**).
+
+### B.3 Progress window (05 §7) — r10 2aa7606
+Same user record on both sides (orig's `Zed.rec`, goal 40, AWPM 22, 1 history slot). Orig opened
+on each tab through the Progress menu items (tab buttons ignore clicks under Wine **W?**); in clean
+switching by tab gives pixel-identical pages to opening via the menu ✓.
+- Window frame, tabs, panels, status text (orig ink x 319..539, y 117..212; clean 319..536 — same
+  wording and wrap), PRINT / PRINT CERTIFICATE / CLOSE positions identical ✓.
+- **PG-S1 Summary chart scale and plot box.** Orig: Y labels 0, 6, 12, 18, 24, 30, 36 (step 6, top
+  label below the goal value 40, as ChartFX "nice" scaling), labels ink x 119..129, short grey ticks
+  at x 132..135, bars x 144..188 (45 wide), base y 246, AWPM bar top 195, goal bar top 151; no white
+  plot box — the chart sits inside the rounded white panel. Clean: labels 0, 10, 20, 30, 40 (step 10),
+  bars x 160..201 (42 wide), base y 267, AWPM top 205, goal top 153, and a **white plot rectangle
+  that extends outside the panel** (to y ≈270 below the panel's bottom edge and to the right over
+  the legend words, covering the left part of "GOAL" / "WPM" / "AWPM").
+- **PG-O1 Over Time chart.** Orig: same 0..36 step-6 scale, bar x 198..249, base y 223, goal top
+  127, grey baseline with slot ticks to x 504; clean: 0..40 step 10, bar x 196..247, base y 238, goal
+  top 125, baseline to x 513 (plot ≈15 px taller). **ZOOM** button: orig disabled (frame 3) with one
+  record, clean enabled.
+- **PG-K1 Key Proficiency SHIFT buttons missing.** Orig shows SHIFT buttons 1324/1325 at both ends
+  of the bottom key row (left one ink x 77..147, y 197..217, right one ≈492..562); clean draws none.
+- **PG-K2 Keycap labels for non-tracked keys.** Orig draws no label on the `` ` `` key (row 0 left)
+  and the `\` key (row 1 right); clean labels both (row-0 label ink starts at x 91 instead of 123).
+- PG-K3 Legend text: clean starts 15 px further right (x 150 vs 135) and ends 10 px further right
+  (559 vs 549); markers and key colours for this record identical ✓. Bottom buttons identical ✓.
+
+### B.4 Lesson Designer and Custom Lesson wizard (05 §6) — r10 2aa7606
+Same user record and the same custom-lesson files on both sides (orig's `MavUser/Custom`, 13 disc
+samples + 1 earlier test lesson, copied into the clean user folder).
+- **LD1 Custom folder not found when spelled `Custom` (r10).** With the files in
+  `<user-dir>/Custom` (the disc's and the original's spelling) the clean designer list was empty;
+  after adding a lower-case `custom` link the list filled. The folder name must be matched
+  case-insensitively (05 §2 writes `custom`, the disc and orig use `Custom`). Clean then wrote its
+  `ToDelete` inside `Custom` (followed the link) ✓.
+- List, buttons, enable states (BEGIN/MODIFY/EXPORT/DELETE disabled while empty, UNDELETE disabled
+  while ToDelete empty) ✓; list contents/sorting identical ✓.
+- **LD2 Label 1174 empty.** Orig shows the selected lesson's title above the list (ink x 91..156,
+  y 138..146 for a 12-char title) on the designer screen and the selected source name on wizard
+  page 1 (ink to y 157); clean leaves both labels empty.
+- **LD3 Description 1176 content.** Orig shows the stored description, a blank line and then the
+  beginning of the lesson text (ink y 152..303); clean shows only the description (y 152..258). See
+  spec note SC-LD3 (05 §6.4 says only "description"; 08 §5.7 already describes the 3-part content for
+  the Custom Lesson dialog).
+- Wizard (CREATE, 4 pages, defaults, FINISH): page boards, titles, radios positions, list, OTHER
+  TEXT…, values identical (page 3: 0 / 15 / 30; page 4: 35 / 90) ✓; FINISH saves `MMDDhhmm`-style
+  name (both created `12160326.mcq` in the same minute) and selects it ✓.
+  - **LD4 Spin buttons missing** next to the four numeric edits on pages 3 and 4 (orig: up/down
+    spin control right of each edit, e.g. x ≈ 205..222 beside "Time Limit"); clean shows bare edits.
+  - **LD5 10-key picture on page 2:** orig draws the Check-Out (10 key) picture greyed/disabled in
+    typing mode; clean draws it in full colour (diff area (452,224)–(517,273)).
+  - LD6 Page-1 help static: orig shows the title edit's help string (the edit has focus), clean
+    shows the page's default help string (different text, longer line: ink x 105..362 vs 104..269).
+  - Edit look: orig caret at the start of "Untitled", bevelled border (**W?**); clean caret at the end,
+    1-px black border.
+  - **LD7 Generated text uses only known keys.** Saved file comparison (same title/limits/goals):
+    orig's text (Common Words) uses letters a–y freely (22 distinct letters in 18 sampled words);
+    clean's text uses only `a d f k l s` (30 words) — clean applies the user's known-key/forbidden
+    rule to custom-lesson text, orig does not (F19/F23-type "all keys" behaviour, 04 §5.3 rule 4).
+    Other file differences: one flag byte at file offset 0x41 (orig 1, clean 0) and the trailing
+    u16 (orig 0x0018, clean 0x0020).
+- BEGIN: lesson screen in designer mode, countdown 59:59 ✓, typing, Esc → END LESSON → ASK box ✓,
+  YES → designer ✓. **LD8 Yes/No boxes on the wrong board:** the ASK box and the DELETE confirmation
+  use the default board 13100 in orig (no portrait), clean uses the Mavis portrait board — 03 §9.4
+  says Yes/No boxes always use 13100. Also behind the ASK box orig keeps the typing window text and
+  guide hands; clean blanks the typing window and removes the hands.
+  LD9 (minor): on entering the lesson screen from BEGIN orig draws Start Lesson in frame 0 (blue
+  text), clean in the focused frame (red text).
+- DELETE (file moved to `ToDelete`) → UNDELETE dialog (first entry preselected) → UNDELETE → CLOSE →
+  file back, list refreshed — same in both ✓. MODIFY: "EDIT CUSTOM LESSON" strip at the same place ✓.
+
+### A.12 Re-checks on r10 2aa7606 (clean only; orig references from A.1–A.9)
+- **RR3 / SH2 countdown — Fixed (r10).** No countdown before the first key; starts at the first key
+  (Shark 02:58 2.5 s after it); Shark digits now palette green (23,154,33), no black box (Road Race:
+  white digits on (8,0,8), no box). Digit face still thinner than orig's bold (**W?** font).
+- **RR5 — Fixed (r10).** After a completed run nothing moves for 10 s behind the result box (0 changed
+  pixels in 50 samples). **RR7 — Fixed (r10).** After the fail movie the dust-cloud frame stays
+  behind the box and the countdown is hidden, as orig. RR6 (pace car while paused) not re-checked —
+  the car was out of view during the pause.
+- **CO1b caret — Partly fixed (r10).** Now blinks (on 0.66 s / off 0.44 s in 0.22-s samples); still
+  solid rows y 366..369 instead of orig's 367..370 (1 px high).
+- **CL4 — Fixed (r10).** All strands and words hidden when the run ends; the success movie and the
+  creature play on an empty dish. **CL5 — Fixed (r10).** Pure-creature movie (zebra) frames changing
+  21.2 → 23.9 s, box at 32.5 s (≈8.6 s after; orig 7.9–8.3 s). **CL3 — Still wrong (r10):** entry
+  gauge diff unchanged (2263 px in (593,45)–(614,232)).
+- **PR4 caption — Still wrong (r10).** Clicking the first or second row of an opened category shows no
+  caption at (176,90) (orig: item name, ink x 176..222, y 92..100). The list's scroll bar now switches
+  to the grey focused art after the click ✓ (round-3 L3).
+
+### A.13 PR7 Practice list focus look (clean-side request) — r11 e23cd1f
+Practice → OPEN (first category) → click on the second row of the opened category; screenshots 0.6 s after the
+click, both sides.
+- **Scroll bar of list 12143 — Fixed (r11).** All parts (up arrow, thumb, track, down arrow) switch to
+  frame 1 in both: the dominant bar colours are identical pixel counts — (148,132,123) 1272 px and
+  (123,90,74) 954 px in x 455..482, y 108..240 in orig and clean; up-arrow area identical colours.
+  Remaining (minor): 295 px around the bar differ — the pixels outside the bar's rounded corners and
+  a 1–3 px column at its left edge are white (255,255,255) in clean, while orig shows the panel/list
+  frame colours there ((198,206,206), (206,214,214), (237,231,224), (123,115,132)); i.e. clean's list
+  white area runs under the bar's transparent corners.
+- **OPEN button — Still wrong (r11).** Orig drops OPEN to frame 0 after the click (flat (255,206,140)
+  face with a thin outline, 891 px of the face colour in (160..220, 262..280)); clean keeps frame 1
+  (rounded/shaded face: (247,181,115) and (198,148,115) gradient, only 354 px of the flat colour).
+- **PR4 caption — Still wrong (r11):** orig shows the clicked item's name as caption above the
+  list after the click; clean none.
+
+### A.14 Re-checks on r11 e23cd1f (clean only; orig references from A.1–A.9, B.1)
+- **CH5 win wait — Fixed (r11).** Last flower frame change 4.40 s → box 6.45 s (2.05 s; orig 1.9 s).
+  **CH6 — Fixed (r11):** the last placard stays visible while the tongue reaches it.
+- **CL3 — Fixed (r11):** entry gauge identical to orig (no diff in (593,45)–(614,232)).
+  **CL6 — Fixed (r11):** after the success movie the swirl column shows the uncoloured look as in orig.
+  CL5 still fine: creature frames end 8.2 s, box 16.2 s (8.0 s).
+- **KF2 — Fixed (r11).** Line 1 ink x 120..493 with the key letter at 254..259, lines 2/3 at x
+  144/303 — identical to orig; remaining: whole block 1 px higher (y 179..191 vs 180..192).
+- **SH5 — Fixed (r11).** Box rim after `subfail.smk` (108,106,116) as orig.
+- Held movie frame on REPLAY (FO3 class): after the Shark eaten box (box over the held `subfail.smk`
+  frame) REPLAY draws the fresh game screen ✓ (FOA arrival REPLAY itself not re-run).
+- **FO1 — rate fixed, crash still later (r11).** Same test as B.1: descent now ≈4.0 px/s (balloon top
+  102 → 210 in 26.8 s, ≈4 px per second) ✓ as orig. But the crash box came 41 s after the last key
+  (orig ≈26 s): at 26.8 s clean's balloon top was at y 210 and it kept flying for ≈10 s more, whereas
+  orig crashed right after its balloon top reached y ≈211 (23.7 s). Clean's crash altitude threshold
+  appears ≈40 px lower than orig's (06p2 §4.5 altitude formula / crash test `alt < 1`).
+- **FO2 — Fixed (r10/r11):** typing strip stays visible behind the crash box.
+
+### B.5 Credits (07 §5) — r11 e23cd1f
+Quit box YES clicked on both sides in the same instant; 0.35-s bursts of both screens.
+- **CR1 frame overlay — Fixed.** Background, logo, frame window and captions visible; frames at 4 s
+  and 12 s after the click differ by 3 px only.
+- Timeline identical within one sample: caption 2637 appears at 3.3 s in both; the roll starts moving
+  at 6.5–7.0 s in both and its change areas match sample for sample up to ≥30 s; at ≈41 s clean's
+  roll was ≈10 px behind orig (≈0.4 s), at ≈61 s aligned again. Both windows disappeared in the same
+  sample, 78.9–79.2 s after the click (07 §5: 79.0 s) ✓; clean exited normally (exit status 0 under
+  gdb). The 69–78 s part (caption 2638 and the name spelling) fell into a capture gap — not compared.
+
+### A.15 Far Off Adventures landing re-check — r11 e23cd1f (clean only)
+- **FOA3 — Fixed (r11).** Typing strip hidden at the arrival step (all tiles gone at 51.5 s in the
+  burst while the machine is still visible); machine hidden and the full-screen arrival movie
+  (`Nshd.smk`, title/menu bars covered) starts 3.5 s later (2-s landing flight + 1.5-s block ✓); box
+  over the movie's last frame ✓.
+- **FO3 — Fixed (r11).** REPLAY from the arrival box shows the new game scene normally.
+- **FO4 — Fixed in r11.** Stored rotation (offset 5401) over four consecutive games in one session:
+  2 → (landed at the stones, dest 0) 1 → (REPLAY game) 3 → (new game from the Hall) 2, i.e.
+  destinations 0, 2, 1 as 06p2 §4.2. (The r9 sequence 1 → 2 → 1 of A.8 is not reproduced on r11.)
 
 ## Not done / not observable
+- Penguin win path (auto-typist failed on words with `l`); Penguin PG3 on orig; Penguin pause.
+- Progress window after completing new lessons (compared with an existing shared record instead);
+  Progress tab switching on orig (Wine).
+- Credits 69–78 s (caption 2638, name spelling) — capture gap.
+- FOA text repetition (FOA1) — not reached; Road Race pause with the car visible on r10/r11.
+- Registration pages 3–6 on orig (Wine radios); ergonomics AVI (Wine).
+- Speed Test ST3 nuance (orig shows a small non-zero WPM while every key is wrong, clean 0) not
+  re-checked on r11.
+- Orig-side Wine copy: user `Zed` received normal game/lesson results and one custom lesson
+  (`12160326.mcq`, deleted then undeleted) was added to `Run/MavUser/Custom`.

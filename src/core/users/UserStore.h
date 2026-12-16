@@ -22,8 +22,10 @@ public:
 
     const QString &dir() const { return m_dir; }
     QString pathFor(const QString &fullName) const;
-    QString customDir() const { return m_dir + QStringLiteral("/custom"); }
-    QString toDeleteDir() const { return customDir() + QStringLiteral("/ToDelete"); }
+    // The custom-lesson folder keeps the spelling it has on disk (`Custom` on the disc, `custom` in the
+    // spec): both are accepted, new folders are written as `custom`.
+    QString customDir() const;
+    QString toDeleteDir() const;
 
     // All valid users, sorted case-insensitively by full name.
     QList<Entry> list() const;

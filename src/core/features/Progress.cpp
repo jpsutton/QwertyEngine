@@ -38,11 +38,14 @@ struct SlotBars {
 
 int niceStep(double max)
 {
-    static const int steps[] = {10, 20, 30, 50, 100, 200, 300, 500, 1000, 2000, 5000};
-    for (int s : steps)
-        if (int(max / s) + 1 <= 7)
-            return s;
-    return 10000;
+    // Observed on the original: data 40 -> step 6, 87 -> 20, 150 -> 30, 191 -> 30, i.e. the smallest
+    // step of 1/2/3/6 x 10^n that gives at most 7 intervals up to the data maximum.
+    static const int mant[] = {1, 2, 3, 6};
+    for (int scale = 1; scale <= 100000; scale *= 10)
+        for (int m : mant)
+            if (max / (m * scale) <= 7.0)
+                return m * scale;
+    return 100000;
 }
 
 // A vertical bar chart on a white plot area: grey Y axis with ticks and labels, grey baseline,
@@ -50,16 +53,15 @@ int niceStep(double max)
 QImage drawChart(const QSize &size, int axisX, int top, int base, const QVector<SlotBars> &barGroups, double pitch, double barWidth, double firstCentre)
 {
     QImage img(size, QImage::Format_ARGB32_Premultiplied);
-    img.fill(Qt::white);
+    img.fill(Qt::transparent); // the chart sits on the board's white panel, there is no plot box of its own
     QPainter p(&img);
     double max = 1;
     for (const SlotBars &s : barGroups)
         for (double v : s.value)
             max = qMax(max, v);
     const int step = niceStep(max);
-    const int tickMax = int(max / step) * step;
-    const int axisMax = qMax(step, int(std::ceil(max / step)) * step);
-    const double scale = double(base - top) / axisMax;
+    const int tickMax = int(max / step) * step; // the top label may lie below the data maximum
+    const double scale = double(base - top) / max; // the largest value reaches the top of the plot
     const QColor grey(166, 166, 166);
     p.setPen(grey);
     p.drawLine(axisX, top, axisX, base);
@@ -72,7 +74,7 @@ QImage drawChart(const QSize &size, int axisX, int top, int base, const QVector<
         p.setPen(grey);
         p.drawLine(axisX - 3, y, axisX, y);
         p.setPen(Qt::black);
-        p.drawText(QRect(0, y - 6, axisX - 5, 12), Qt::AlignRight | Qt::AlignVCenter, QString::number(v));
+        p.drawText(QRect(0, y - 6, axisX - 6, 12), Qt::AlignRight | Qt::AlignVCenter, QString::number(v));
     }
     for (int i = 0; i < barGroups.size(); ++i) {
         const double cx = firstCentre + i * pitch;
@@ -172,7 +174,8 @@ void buildSummary(State &s)
     bars.colour[1] = QColor(160, 200, 176);
     bars.colour[2] = QColor(144, 199, 207);
     const QSize size(120, 140);
-    const QImage chart = drawChart(size, 28, 12, 127, {bars}, 60, 42, 28 + (size.width() - 28) / 2.0);
+    // Measured on the original: base at chart y 105, the top of the plot at 10, one 45 px bar.
+    const QImage chart = drawChart(size, 28, 10, 105, {bars}, 60, 45, 59.5);
     const QPoint at(40, 84);
     d->addImage(chart, at + kPage - QPoint(0, 0));
     const QString unitAdj = mode == 1 ? QStringLiteral("AKPM") : QStringLiteral("AWPM");
@@ -204,9 +207,9 @@ void buildOverTime(State &s)
     const QString unit = mode == 1 ? QStringLiteral("KPM") : QStringLiteral("WPM");
     const QSize size(357, 136);
     const int axisX = 30;
-    const double pitch = qMin(62.0, double(size.width() - axisX - 6) / n);
+    const double pitch = qMin(62.0, 312.0 / n);
     const double barW = qMin(52.0, pitch - 6);
-    const double firstCentre = axisX + 4 + pitch / 2;
+    const double firstCentre = 35.5 + pitch / 2;
     const QPoint at(90, 60);
     for (int i = 0; i < recs.size(); ++i) {
         const HistoryRecord &r = recs[i];
@@ -236,10 +239,11 @@ void buildOverTime(State &s)
         const QPointF c(firstCentre + i * pitch, 0);
         addHot(s, QRect(at + QPoint(int(c.x() - pitch / 2), 0), QSize(int(pitch), size.height())), text);
     }
-    const QImage chart = drawChart(size, axisX, 8, size.height() - 14, barGroups, pitch, barW, firstCentre);
+    const QImage chart = drawChart(size, axisX, 10, 106, barGroups, pitch, barW, firstCentre);
     d->addImage(chart, at + kPage);
 
     d->addButton(2206, QPoint(359, 214) + kPage);
+    d->setButtonEnabled(2206, all.size() > 10); // zooming only makes sense with more than 10 records
     s.defaultText = sh.str(7551);
     s.helpText = d->addText(QRect(QPoint(40, 285) + kPage, QSize(450, 46)), s.defaultText, Fonts::font(Fonts::Dialog), Qt::black,
                             Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap);
@@ -267,7 +271,15 @@ void buildKeyProf(State &s)
         return sp->image.size();
     };
     draw(ten ? 3178 : 3179, true, QPoint(1, 44) + kPage);
-    draw(1323, false, QPoint(25, 195) + kPage);
+    {
+        // The legend strip is copied with its columns 15 .. width - 16 only (spec 05 §7.5).
+        const Bitmap bm = sh.assets().anyBitmap(1323);
+        if (!bm.isNull()) {
+            const SpritePtr sp = makeBitmapSprite(bm, sh.stage().palette());
+            const int w = sp->image.width();
+            p.drawImage(QPoint(25, 195) + kPage, sp->image, QRect(15, 0, qMax(0, w - 31), sp->image.height()));
+        }
+    }
 
     QFont keycap = Fonts::font(Fonts::ArialBold);
     keycap.setPixelSize(18);
@@ -284,7 +296,8 @@ void buildKeyProf(State &s)
             tip = acc == 0 ? sh.str(ten ? 63560 : 63545) : QStringLiteral("%1: %2%").arg(c).arg(acc);
         }
         p.setPen(Qt::black);
-        p.drawText(QRect(at, QSize(wide ? 64 : 31, 25)), Qt::AlignCenter, QString(c));
+        if (c != QLatin1Char('`') && c != QLatin1Char('\\')) // these two keycaps stay blank on the original
+            p.drawText(QRect(at, QSize(wide ? 64 : 31, 25)), Qt::AlignCenter, QString(c));
         if (isKnown)
             addHot(s, QRect(pos, QSize(33, 33)), tip);
     };
@@ -307,11 +320,14 @@ void buildKeyProf(State &s)
                 marker(row[i], QPoint(33 * i + x0[r], y0[r]), false);
             }
         }
-        d->addButton(1324, QPoint(10, 139) + kPage);
-        d->addButton(1325, QPoint(425, 139) + kPage);
     }
     p.end();
     d->addImage(img, QPoint(0, 0));
+    if (!ten) {
+        // The SHIFT buttons lie over the keyboard picture, so they are added after it.
+        d->addButton(1324, QPoint(10, 139) + kPage);
+        d->addButton(1325, QPoint(425, 139) + kPage);
+    }
 
     s.defaultText = sh.str(ten ? 7560 : 7550);
     s.helpText = d->addText(QRect(QPoint(40, 285) + kPage, QSize(450, 40)), s.defaultText, Fonts::font(Fonts::Dialog), Qt::black,

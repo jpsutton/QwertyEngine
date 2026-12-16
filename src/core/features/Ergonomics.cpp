@@ -65,16 +65,17 @@ struct State {
     std::unique_ptr<AviPlayer> video;
 };
 
+// Pieces of art are keyed on palette index 0 (magenta); only the opaque page board is not.
 QImage ctrlImage(Shell &sh, int id)
 {
     const Bitmap bm = sh.assets().anyBitmap(id);
-    return bm.isNull() ? QImage() : makeBitmapSprite(bm, sh.stage().palette())->image;
+    return bm.isNull() ? QImage() : makeBitmapSprite(bm, sh.stage().palette(), true, 0)->image;
 }
 
-QImage mavisImage(Shell &sh, int id)
+QImage mavisImage(Shell &sh, int id, bool opaque = false)
 {
     const Bitmap bm = sh.assets().mavis(id);
-    return bm.isNull() ? QImage() : makeBitmapSprite(bm, sh.stage().palette())->image;
+    return bm.isNull() ? QImage() : makeBitmapSprite(bm, sh.stage().palette(), !opaque, opaque ? -1 : 0)->image;
 }
 
 void showPage(const std::shared_ptr<State> &sp)
@@ -103,7 +104,7 @@ void showPage(const std::shared_ptr<State> &sp)
         p.end();
         d->addImage(bob, QPoint(0, 0));
     }
-    d->addImage(mavisImage(sh, 12587).copy(0, 0, 368, 357), kPageOrigin); // clipped to the page
+    d->addImage(mavisImage(sh, 12587, true).copy(0, 0, 368, 357), kPageOrigin); // clipped to the page
 
     const QFont font = Fonts::font(Fonts::Dialog);
     const int i = s.i;
@@ -131,10 +132,13 @@ void showPage(const std::shared_ptr<State> &sp)
         else
             text = sh.str(63614 + 3 * (i - 1) + (s.rating[i] == 0 ? 0 : s.flip[i]));
         d->addText(QRect(kPageOrigin + QPoint(30, 85), QSize(260, 120)), text, font, Qt::black, Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap);
-        if (videoFor(i))
-            d->addButton(12553, kPageOrigin + QPoint(210, 224));
     }
-    if (i >= 1 && i <= 12)
+    if (!checklist && i <= 12) {
+        // The Video button is on every Evaluation page and enabled only for questions with a video.
+        d->addButton(12553, kPageOrigin + QPoint(210, 224));
+        d->setButtonEnabled(12553, videoFor(i) != 0);
+    }
+    if (i <= 12)
         d->addText(QRect(kPageOrigin + QPoint(32, 285), QSize(255, 45)), sh.str(checklist ? 63612 : 63613), font, Qt::black,
                    Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap);
 

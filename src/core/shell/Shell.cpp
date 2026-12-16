@@ -195,12 +195,14 @@ void Shell::runAction(const QString &name)
             navigate(QStringLiteral("mvVCR.fsc"));
             return;
         }
-        dialogs::showSystemMessage(*this, QStringLiteral("Please Read This Important Information"), str(65), true, [this](int result) {
-            if (result == 1) {
-                m_disclaimerAccepted = true;
-                navigate(QStringLiteral("mvVCR.fsc"));
-            }
-        });
+        dialogs::showSystemMessage(*this, QStringLiteral("Please Read This Important Information"), str(65), true,
+                                     [this](int result) {
+                                         if (result == 1) {
+                                             m_disclaimerAccepted = true;
+                                             navigate(QStringLiteral("mvVCR.fsc"));
+                                         }
+                                     },
+                                     QSize(482, 244));
         return;
     }
     const auto action = m_actions.constFind(key);
@@ -537,6 +539,19 @@ void Shell::addControlHot(const ControlDef &def)
     case ControlDef::Kind::ListBox:
         m_controls->lists.push_back(std::make_unique<ListBox>(m_assets, m_stage, def.id, def.rect, def.sorted,
                                                               m_screenName == QLatin1String("VCR") ? 12145 : 20, kZControls));
+        {
+            // The feature on the screen hears about selections and double clicks of its lists.
+            const int listId = def.id;
+            ListBox *lb = m_controls->lists.back().get();
+            lb->onSelectionChanged = [this, listId]() {
+                if (m_feature)
+                    m_feature->listSelectionChanged(listId);
+            };
+            lb->onActivated = [this, listId]() {
+                if (m_feature)
+                    m_feature->listActivated(listId);
+            };
+        }
         break;
     case ControlDef::Kind::Text:
         m_controls->texts.push_back(std::make_unique<TextBox>(m_stage, def.id, def.rect, kZControls));
@@ -1193,8 +1208,15 @@ void Shell::mousePress(const QPoint &p, Qt::MouseButton b)
         for (const auto &l : m_controls->lists) {
             const bool inside = l->visible() && l->rect().contains(p);
             l->setFocused(inside);
-            if (inside)
+            if (inside) {
                 focusHot(nullptr);
+                // A hovered push button holds the keyboard focus in the original: the list taking it
+                // makes the button repaint in frame 0 (spec 03 §8.6).
+                if (m_hovered && m_hovered->kind == Hot::Kind::Control) {
+                    leaveHot(m_hovered);
+                    m_hovered = nullptr;
+                }
+            }
         }
     }
     if (m_movieActive) {
@@ -1563,7 +1585,9 @@ void Shell::toggleHelpMode()
 
 void Shell::showMessage(const QString &text, const std::vector<int> &buttons, std::function<void(int)> result)
 {
-    dialogs::showMavisSays(*this, text, buttons, std::move(result), m_mavisBoard);
+    // Yes/No boxes (DIALOG 209) always use board 13100, whatever the screen's own board is (spec 03 §9.4).
+    const bool yesNo = buttons.size() == 2 && buttons[0] == 6 && buttons[1] == 7;
+    dialogs::showMavisSays(*this, text, buttons, std::move(result), yesNo ? 13100 : m_mavisBoard);
 }
 
 void Shell::openDialog(std::unique_ptr<Dialog> dialog)
