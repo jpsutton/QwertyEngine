@@ -58,6 +58,7 @@ struct State {
     Shell *shell = nullptr;
     GraphicDialog *dlg = nullptr;
     int page = Checklist;
+    int forceFocus = 12530; // the Checklist tab has the focus at open; a tab switch moves it to the new tab
     int i = 0;
     int rating[14];
     int flip[14];
@@ -153,10 +154,14 @@ void showPage(const std::shared_ptr<State> &sp)
     d->addButton(2202, QPoint(547, 403));
     d->setButtonEnabled(12554, !(checklist && i == 0));
     d->setButtonEnabled(12555, !(!checklist && i == 13));
-    if (previouslyFocused > 0)
-        d->setFocusButton(previouslyFocused);
-    else
-        d->clearFocus(); // nothing is focused when the window opens (round-7 ER7)
+    if (s.forceFocus) {
+        d->setFocusButton(s.forceFocus);
+        s.forceFocus = 0;
+    } else if (previouslyFocused > 0) {
+        d->setFocusButton(previouslyFocused); // a clicked BACK / NEXT keeps the focus (ER8)
+    } else {
+        d->clearFocus();
+    }
 
     // Narration: each item at most once per opening and page.
     if (sh.prefs().voice && !s.spoken[s.page].contains(i)) {
@@ -222,12 +227,14 @@ void openErgonomics(Shell &shell)
         case 12530:
             if (st.page != Checklist) {
                 st.page = Checklist;
+                st.forceFocus = 12530;
                 showPage(s);
             }
             break;
         case 12531:
             if (st.page != Evaluation) {
                 st.page = Evaluation;
+                st.forceFocus = 12531;
                 showPage(s);
             }
             break;

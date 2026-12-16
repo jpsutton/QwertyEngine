@@ -309,6 +309,19 @@ void GraphicDialog::setButtonEnabled(int id, bool enabled)
     }
 }
 
+void GraphicDialog::loseFocus()
+{
+    clearFocus();
+    for (size_t i = 0; i < m_buttons.size(); ++i) {
+        if (m_buttons[i].hover) {
+            m_buttons[i].hover = false;
+            m_buttons[i].pressed = false;
+            refresh(int(i));
+        }
+    }
+    m_lastHover = 0;
+}
+
 void GraphicDialog::clearFocus()
 {
     const int old = m_focus;

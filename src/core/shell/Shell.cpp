@@ -1178,10 +1178,16 @@ void Shell::mouseMove(const QPoint &p)
         anyObject = true; // a sprite that is not a button
         break;
     }
-    // A script's BACKGROUND picture is a stage object (spec 03 §8.4): an open sub-menu stays open over it.
-    const bool overScriptBackground = m_scriptBackground && m_background && m_background->visible && m_background->rect().contains(p);
+    // A click-opened sub-menu does not close when the pointer moves to no object, to the background, to a
+    // screen button or to another title (spec 03 §8.4); it closes on a choice, on the next press elsewhere or
+    // from the keyboard. Only on the full-screen feature screens (lesson, practice, speed test, games, VCR,
+    // designer) does moving off the menu close it at once.
+    const bool fullFeatureScreen = m_feature && !m_featurePartScreen;
+    auto onOpenMenu = [&](Hot *h) {
+        return m_openMenu && h && (h == m_openMenu || std::find(m_openMenu->items.begin(), m_openMenu->items.end(), h) != m_openMenu->items.end());
+    };
     if (!anyObject) {
-        if (m_openMenu && !overScriptBackground)
+        if (m_openMenu && fullFeatureScreen)
             closeMenu();
         if (m_hovered) {
             leaveHot(m_hovered);
@@ -1194,7 +1200,7 @@ void Shell::mouseMove(const QPoint &p)
     const bool accepts = !under->disabled && under->sprite && under->sprite->hits(p);
     if (!accepts || under == m_hovered)
         return;
-    if (m_openMenu && under != m_openMenu && std::find(m_openMenu->items.begin(), m_openMenu->items.end(), under) == m_openMenu->items.end())
+    if (m_openMenu && fullFeatureScreen && !onOpenMenu(under))
         closeMenu();
     leaveHot(m_hovered);
     enterHot(under);

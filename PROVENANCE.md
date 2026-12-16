@@ -61,6 +61,10 @@ that depends on one. See [docs/clean-room.md](docs/clean-room.md).
 | 52 | `spec/05-users-settings-progress-8.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `7cf84335309316e2…`; replaces spec 05-7: user state after registration, Check-Out course, Other Text pointer, Over Time 0 label |
 | 53 | `spec/06-games-part1-5.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `a953b760a71863e0…`; replaces spec 06p1-4: forced 10-key switch keeps the course, next item spawns at once |
 | 54 | `spec/08-hub-screens-5.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `f640c2a12274dac0…`; replaces spec 08-4: Start focus rule, tour rows take focus, user state |
+| 55 | `spec/03-ui-framework-and-scripts-8.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `b291d7db4378a63f…`; replaces spec 03-7: sub-menu closing and hover hand-over rewritten |
+| 56 | `spec/04-lessons-and-typing-engine-10.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `3a7a8eefee14e990…`; replaces spec 04-9: W at the separator keystroke, hands at rest on every Start |
+| 57 | `spec/05-users-settings-progress-9.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `df1c4729517dbb23…`; replaces spec 05-8: ergonomics partial repaint and focus, settings help/focus at open, USE DEFAULTS frame |
+| 58 | `spec/06-games-part1-6.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `16aa7aaa87b5d026…`; replaces spec 06p1-5: Check-Out step 5 W at the separator |
 
 ## Design decisions
 

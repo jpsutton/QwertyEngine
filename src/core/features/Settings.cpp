@@ -299,7 +299,7 @@ void showTab(const std::shared_ptr<State> &sp)
         e->setValidator([](QChar c) { return c.isDigit(); });
         e->setText(QString::number(s.goal));
         e->onChanged = [sp]() { sp->goal = qMin(32767, sp->dlg->edit(1344)->text().toInt()); };
-        d->setFocusEdit(1344);
+        // The User page focuses the current age-group radio, never the goal edit: no caret at open.
         d->addImage(dialogs::spinImage(QSize(29, 25)), QPoint(454, 165) + kPage); // the up/down arrows (round-6 ST-S1)
     }
     if (!s.voiceVoiced && sh.prefs().voice) {
@@ -399,6 +399,12 @@ void openSettings(Shell &shell, int firstTab)
                 help = r.help;
         if (id == 2051)
             help = 7429;
+        if (id == 1265)
+            help = 63687; // CANCEL
+        else if (id == 12584)
+            help = 63691; // USE DEFAULTS
+        else if (id == 12585)
+            help = 63689; // OK
         setHelp(st, help);
     });
     d->pressHook = [s](const QPoint &p, Qt::MouseButton b) {
