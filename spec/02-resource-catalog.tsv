@@ -1,0 +1,3062 @@
+container	index	name	id	type	compression	size	detail
+Chaml.res	0	BUGZAP		6	3	8112	wav fmt=0x0011 ch=1 rate=22050 datalen=8052
+Chaml.res	1	BUGJMP		6	3	1716	wav fmt=0x0011 ch=1 rate=22050 datalen=1656
+CreatLab.res	0		1050	6	3	5024	wav fmt=0x0011 ch=1 rate=22050 datalen=4964
+CreatLab.res	1		1051	6	3	3312	wav fmt=0x0001 ch=1 rate=22050 datalen=3268
+CreatLab.res	2		1052	6	3	1988	wav fmt=0x0011 ch=1 rate=22050 datalen=1928
+CreatLab.res	3		1100	1	3	62052	flc 22x188 frames=20
+CreatLab.res	4		1200	1	3	6410	flc 35x38 frames=6
+CreatLab.res	5		1201	1	3	6350	flc 35x36 frames=6
+CreatLab.res	6		1202	1	3	6391	flc 35x35 frames=6
+CreatLab.res	7		1203	1	3	6581	flc 35x37 frames=6
+CreatLab.res	8		1204	1	3	6565	flc 35x41 frames=6
+CreatLab.res	9		1700	1	3	8160	flc 128x53 frames=4
+CreatLab.res	10		1701	1	3	10428	flc 128x53 frames=4
+CreatLab.res	11		1702	1	3	11424	flc 128x53 frames=4
+CreatLab.res	12		1703	1	3	13288	flc 128x53 frames=4
+CreatLab.res	13		1704	1	3	9936	flc 128x53 frames=4
+CreatLab.res	14		1300	1	3	6468	flc 34x38 frames=8
+CreatLab.res	15		1301	1	3	7508	flc 34x36 frames=8
+CreatLab.res	16		1302	1	3	7746	flc 34x35 frames=8
+CreatLab.res	17		1303	1	3	8104	flc 34x37 frames=8
+CreatLab.res	18		1304	1	3	7554	flc 34x41 frames=8
+CreatLab.res	19		2004	1	3	12730	flc 247x138 frames=1
+CreatLab.res	20		2005	1	3	4474	flc 257x184 frames=1
+CreatLab.res	21		2001	1	3	5110	flc 257x184 frames=1
+CreatLab.res	22		2000	1	3	378262	flc 379x387 frames=49
+CreatLab.res	23		2007	1	3	4914	flc 171x188 frames=1
+CreatLab.res	24		2003	1	3	4892	flc 171x188 frames=1
+CreatLab.res	25		2008	1	3	2572	flc 149x155 frames=1
+CreatLab.res	26		2104	1	3	17484	flc 247x138 frames=1
+CreatLab.res	27		2105	1	3	4690	flc 257x184 frames=1
+CreatLab.res	28		2101	1	3	5718	flc 257x184 frames=1
+CreatLab.res	29		2100	1	3	752030	flc 379x387 frames=58
+CreatLab.res	30		2107	1	3	5894	flc 171x188 frames=1
+CreatLab.res	31		2103	1	3	6416	flc 171x188 frames=1
+CreatLab.res	32		2108	1	3	4632	flc 149x155 frames=1
+CreatLab.res	33		2204	1	3	5088	flc 247x138 frames=1
+CreatLab.res	34		2206	1	3	10776	flc 414x262 frames=1
+CreatLab.res	35		2202	1	3	11782	flc 414x262 frames=1
+CreatLab.res	36		2200	1	3	238710	flc 379x387 frames=60
+CreatLab.res	37		2207	1	3	2628	flc 171x188 frames=1
+CreatLab.res	38		2203	1	3	2888	flc 171x188 frames=1
+CreatLab.res	39		2208	1	3	2722	flc 149x155 frames=1
+CreatLab.res	40		2304	1	3	13060	flc 247x138 frames=1
+CreatLab.res	41		2305	1	3	4078	flc 257x184 frames=1
+CreatLab.res	42		2301	1	3	4504	flc 257x184 frames=1
+CreatLab.res	43		2300	1	3	694750	flc 379x387 frames=58
+CreatLab.res	44		2307	1	3	4354	flc 171x188 frames=1
+CreatLab.res	45		2303	1	3	4842	flc 171x188 frames=1
+CreatLab.res	46		2308	1	3	1966	flc 149x155 frames=1
+CreatLab.res	47		2404	1	3	4818	flc 247x138 frames=1
+CreatLab.res	48		2405	1	3	4144	flc 257x184 frames=1
+CreatLab.res	49		2401	1	3	4310	flc 257x184 frames=1
+CreatLab.res	50		2400	1	3	210214	flc 379x387 frames=61
+CreatLab.res	51		2407	1	3	4736	flc 171x188 frames=1
+CreatLab.res	52		2403	1	3	5230	flc 171x188 frames=1
+CreatLab.res	53		2408	1	3	5656	flc 149x155 frames=1
+CreatLab.res	54		2504	1	3	13742	flc 247x138 frames=1
+CreatLab.res	55		2505	1	3	5670	flc 257x184 frames=1
+CreatLab.res	56		2501	1	3	6266	flc 257x184 frames=1
+CreatLab.res	57		2500	1	3	365136	flc 379x387 frames=47
+CreatLab.res	58		2507	1	3	5430	flc 171x188 frames=1
+CreatLab.res	59		2503	1	3	5674	flc 171x188 frames=1
+CreatLab.res	60		2508	1	3	2652	flc 149x155 frames=1
+CreatLab.res	61		2604	1	3	6872	flc 247x138 frames=1
+CreatLab.res	62		2606	1	3	7446	flc 414x262 frames=1
+CreatLab.res	63		2602	1	3	13716	flc 414x262 frames=1
+CreatLab.res	64		2600	1	3	238444	flc 379x387 frames=64
+CreatLab.res	65		2607	1	3	3106	flc 171x188 frames=1
+CreatLab.res	66		2603	1	3	3410	flc 171x188 frames=1
+CreatLab.res	67		2608	1	3	2136	flc 149x155 frames=1
+CreatLab.res	68		2704	1	3	15146	flc 247x138 frames=1
+CreatLab.res	69		2705	1	3	3668	flc 257x184 frames=1
+CreatLab.res	70		2701	1	3	4236	flc 257x184 frames=1
+CreatLab.res	71		2700	1	3	111442	flc 379x387 frames=61
+CreatLab.res	72		2707	1	3	2560	flc 171x188 frames=1
+CreatLab.res	73		2703	1	3	2726	flc 171x188 frames=1
+CreatLab.res	74		2708	1	3	6394	flc 149x155 frames=1
+CreatLab.res	75		2804	1	3	8222	flc 247x138 frames=1
+CreatLab.res	76		2805	1	3	3548	flc 257x184 frames=1
+CreatLab.res	77		2801	1	3	3898	flc 257x184 frames=1
+CreatLab.res	78		2800	1	3	145190	flc 379x387 frames=70
+CreatLab.res	79		2807	1	3	3256	flc 171x188 frames=1
+CreatLab.res	80		2803	1	3	3470	flc 171x188 frames=1
+CreatLab.res	81		2808	1	3	4162	flc 149x155 frames=1
+CreatLab.res	82		2904	1	3	2728	flc 247x138 frames=1
+CreatLab.res	83		2906	1	3	11748	flc 414x262 frames=1
+CreatLab.res	84		2902	1	3	22816	flc 414x262 frames=1
+CreatLab.res	85		2900	1	3	66194	flc 379x387 frames=66
+CreatLab.res	86		2907	1	3	2858	flc 171x188 frames=1
+CreatLab.res	87		2903	1	3	2910	flc 171x188 frames=1
+CreatLab.res	88		2908	1	3	2216	flc 149x155 frames=1
+CreatLab.res	89		3000	6	3	23185	wav fmt=0x0055 ch=1 rate=22050 datalen=23115
+CreatLab.res	90		3001	6	3	7721	wav fmt=0x0055 ch=1 rate=22050 datalen=7651
+CreatLab.res	91		3100	6	3	21513	wav fmt=0x0055 ch=1 rate=22050 datalen=21443
+CreatLab.res	92		3101	6	3	21513	wav fmt=0x0055 ch=1 rate=22050 datalen=21443
+CreatLab.res	93		3200	6	3	29037	wav fmt=0x0055 ch=1 rate=22050 datalen=28967
+CreatLab.res	94		3201	6	3	15244	wav fmt=0x0055 ch=1 rate=22050 datalen=15174
+CreatLab.res	95		3300	6	3	24021	wav fmt=0x0055 ch=1 rate=22050 datalen=23951
+CreatLab.res	96		3301	6	3	16080	wav fmt=0x0055 ch=1 rate=22050 datalen=16010
+CreatLab.res	97		3400	6	3	16916	wav fmt=0x0055 ch=1 rate=22050 datalen=16846
+CreatLab.res	98		3401	6	3	23185	wav fmt=0x0055 ch=1 rate=22050 datalen=23115
+CreatLab.res	99		3500	6	3	25275	wav fmt=0x0055 ch=1 rate=22050 datalen=25205
+CreatLab.res	100		3501	6	3	29455	wav fmt=0x0055 ch=1 rate=22050 datalen=29385
+CreatLab.res	101		3600	6	3	21513	wav fmt=0x0055 ch=1 rate=22050 datalen=21443
+CreatLab.res	102		3601	6	3	8766	wav fmt=0x0055 ch=1 rate=22050 datalen=8696
+CreatLab.res	103		3700	6	3	22349	wav fmt=0x0055 ch=1 rate=22050 datalen=22279
+CreatLab.res	104		3701	6	3	22349	wav fmt=0x0055 ch=1 rate=22050 datalen=22279
+CreatLab.res	105		3800	6	3	16916	wav fmt=0x0055 ch=1 rate=22050 datalen=16846
+CreatLab.res	106		3801	6	3	24439	wav fmt=0x0055 ch=1 rate=22050 datalen=24369
+CreatLab.res	107		3900	6	3	22767	wav fmt=0x0055 ch=1 rate=22050 datalen=22697
+CreatLab.res	108		3901	6	3	25693	wav fmt=0x0055 ch=1 rate=22050 datalen=25623
+CreatLab.res	109		4032	1	3	986	flc 6x14 frames=1
+CreatLab.res	110		4033	1	3	972	flc 2x14 frames=1
+CreatLab.res	111		4034	1	3	996	flc 4x14 frames=1
+CreatLab.res	112		4035	1	3	1018	flc 6x14 frames=1
+CreatLab.res	113		4036	1	3	1014	flc 5x14 frames=1
+CreatLab.res	114		4037	1	3	1040	flc 9x14 frames=1
+CreatLab.res	115		4038	1	3	1042	flc 7x14 frames=1
+CreatLab.res	116		4039	1	3	972	flc 2x14 frames=1
+CreatLab.res	117		4040	1	3	972	flc 2x14 frames=1
+CreatLab.res	118		4041	1	3	972	flc 2x14 frames=1
+CreatLab.res	119		4042	1	3	1000	flc 4x14 frames=1
+CreatLab.res	120		4043	1	3	1004	flc 6x14 frames=1
+CreatLab.res	121		4044	1	3	972	flc 2x14 frames=1
+CreatLab.res	122		4045	1	3	986	flc 4x14 frames=1
+CreatLab.res	123		4046	1	3	972	flc 2x14 frames=1
+CreatLab.res	124		4047	1	3	986	flc 3x14 frames=1
+CreatLab.res	125		4048	1	3	1014	flc 5x14 frames=1
+CreatLab.res	126		4049	1	3	1014	flc 5x14 frames=1
+CreatLab.res	127		4050	1	3	1014	flc 5x14 frames=1
+CreatLab.res	128		4051	1	3	1014	flc 5x14 frames=1
+CreatLab.res	129		4052	1	3	1014	flc 5x14 frames=1
+CreatLab.res	130		4053	1	3	1004	flc 5x14 frames=1
+CreatLab.res	131		4054	1	3	1014	flc 5x14 frames=1
+CreatLab.res	132		4055	1	3	1014	flc 5x14 frames=1
+CreatLab.res	133		4056	1	3	1014	flc 5x14 frames=1
+CreatLab.res	134		4057	1	3	1014	flc 5x14 frames=1
+CreatLab.res	135		4058	1	3	972	flc 2x14 frames=1
+CreatLab.res	136		4059	1	3	972	flc 2x14 frames=1
+CreatLab.res	137		4060	1	3	1006	flc 6x14 frames=1
+CreatLab.res	138		4061	1	3	986	flc 6x14 frames=1
+CreatLab.res	139		4062	1	3	1006	flc 6x14 frames=1
+CreatLab.res	140		4063	1	3	1014	flc 5x14 frames=1
+CreatLab.res	141		4064	1	3	1072	flc 11x14 frames=1
+CreatLab.res	142		4065	1	3	1032	flc 7x14 frames=1
+CreatLab.res	143		4066	1	3	1028	flc 6x14 frames=1
+CreatLab.res	144		4067	1	3	1028	flc 6x14 frames=1
+CreatLab.res	145		4068	1	3	1032	flc 7x14 frames=1
+CreatLab.res	146		4069	1	3	1016	flc 6x14 frames=1
+CreatLab.res	147		4070	1	3	1014	flc 5x14 frames=1
+CreatLab.res	148		4071	1	3	1038	flc 8x14 frames=1
+CreatLab.res	149		4072	1	3	1034	flc 7x14 frames=1
+CreatLab.res	150		4073	1	3	986	flc 3x14 frames=1
+CreatLab.res	151		4074	1	3	1000	flc 4x14 frames=1
+CreatLab.res	152		4075	1	3	1030	flc 7x14 frames=1
+CreatLab.res	153		4076	1	3	1014	flc 5x14 frames=1
+CreatLab.res	154		4077	1	3	1058	flc 10x14 frames=1
+CreatLab.res	155		4078	1	3	1046	flc 8x14 frames=1
+CreatLab.res	156		4079	1	3	1034	flc 7x14 frames=1
+CreatLab.res	157		4080	1	3	1018	flc 6x14 frames=1
+CreatLab.res	158		4081	1	3	1042	flc 7x14 frames=1
+CreatLab.res	159		4082	1	3	1036	flc 7x14 frames=1
+CreatLab.res	160		4083	1	3	1014	flc 5x14 frames=1
+CreatLab.res	161		4084	1	3	1014	flc 5x14 frames=1
+CreatLab.res	162		4085	1	3	1042	flc 7x14 frames=1
+CreatLab.res	163		4086	1	3	1034	flc 7x14 frames=1
+CreatLab.res	164		4087	1	3	1070	flc 11x14 frames=1
+CreatLab.res	165		4088	1	3	1042	flc 7x14 frames=1
+CreatLab.res	166		4089	1	3	1032	flc 7x14 frames=1
+CreatLab.res	167		4090	1	3	1018	flc 6x14 frames=1
+CreatLab.res	168		4091	1	3	986	flc 3x14 frames=1
+CreatLab.res	169		4092	1	3	986	flc 3x14 frames=1
+CreatLab.res	170		4093	1	3	972	flc 2x14 frames=1
+CreatLab.res	171		4094	1	3	994	flc 4x14 frames=1
+CreatLab.res	172		4095	1	3	986	flc 6x14 frames=1
+CreatLab.res	173		4096	1	3	986	flc 3x14 frames=1
+CreatLab.res	174		4097	1	3	1008	flc 5x14 frames=1
+CreatLab.res	175		4098	1	3	1014	flc 5x14 frames=1
+CreatLab.res	176		4099	1	3	1000	flc 4x14 frames=1
+CreatLab.res	177		4100	1	3	1028	flc 6x14 frames=1
+CreatLab.res	178		4101	1	3	1000	flc 4x14 frames=1
+CreatLab.res	179		4102	1	3	1000	flc 4x14 frames=1
+CreatLab.res	180		4103	1	3	1028	flc 6x14 frames=1
+CreatLab.res	181		4104	1	3	1022	flc 6x14 frames=1
+CreatLab.res	182		4105	1	3	986	flc 3x14 frames=1
+CreatLab.res	183		4106	1	3	972	flc 2x14 frames=1
+CreatLab.res	184		4107	1	3	1028	flc 6x14 frames=1
+CreatLab.res	185		4108	1	3	986	flc 3x14 frames=1
+CreatLab.res	186		4109	1	3	1034	flc 9x14 frames=1
+CreatLab.res	187		4110	1	3	1016	flc 6x14 frames=1
+CreatLab.res	188		4111	1	3	1014	flc 5x14 frames=1
+CreatLab.res	189		4112	1	3	1014	flc 5x14 frames=1
+CreatLab.res	190		4113	1	3	1028	flc 6x14 frames=1
+CreatLab.res	191		4114	1	3	1000	flc 4x14 frames=1
+CreatLab.res	192		4115	1	3	1000	flc 4x14 frames=1
+CreatLab.res	193		4116	1	3	986	flc 3x14 frames=1
+CreatLab.res	194		4117	1	3	1016	flc 6x14 frames=1
+CreatLab.res	195		4118	1	3	1014	flc 6x14 frames=1
+CreatLab.res	196		4119	1	3	1032	flc 9x14 frames=1
+CreatLab.res	197		4120	1	3	1016	flc 6x14 frames=1
+CreatLab.res	198		4121	1	3	1028	flc 6x14 frames=1
+CreatLab.res	199		4122	1	3	1000	flc 4x14 frames=1
+CreatLab.res	200		4123	1	3	996	flc 6x14 frames=1
+CreatLab.res	201		4124	1	3	1000	flc 4x14 frames=1
+CreatLab.res	202		4125	1	3	972	flc 2x14 frames=1
+CreatLab.res	203		4126	1	3	1014	flc 5x14 frames=1
+CreatLab.res	204		4232	1	3	986	flc 6x14 frames=1
+CreatLab.res	205		4233	1	3	972	flc 2x14 frames=1
+CreatLab.res	206		4234	1	3	996	flc 4x14 frames=1
+CreatLab.res	207		4235	1	3	1018	flc 6x14 frames=1
+CreatLab.res	208		4236	1	3	1014	flc 5x14 frames=1
+CreatLab.res	209		4237	1	3	1040	flc 9x14 frames=1
+CreatLab.res	210		4238	1	3	1042	flc 7x14 frames=1
+CreatLab.res	211		4239	1	3	972	flc 2x14 frames=1
+CreatLab.res	212		4240	1	3	972	flc 2x14 frames=1
+CreatLab.res	213		4241	1	3	972	flc 2x14 frames=1
+CreatLab.res	214		4242	1	3	1000	flc 4x14 frames=1
+CreatLab.res	215		4243	1	3	1004	flc 6x14 frames=1
+CreatLab.res	216		4244	1	3	972	flc 2x14 frames=1
+CreatLab.res	217		4245	1	3	986	flc 4x14 frames=1
+CreatLab.res	218		4246	1	3	972	flc 2x14 frames=1
+CreatLab.res	219		4247	1	3	986	flc 3x14 frames=1
+CreatLab.res	220		4248	1	3	1014	flc 5x14 frames=1
+CreatLab.res	221		4249	1	3	1014	flc 5x14 frames=1
+CreatLab.res	222		4250	1	3	1014	flc 5x14 frames=1
+CreatLab.res	223		4251	1	3	1014	flc 5x14 frames=1
+CreatLab.res	224		4252	1	3	1014	flc 5x14 frames=1
+CreatLab.res	225		4253	1	3	1004	flc 5x14 frames=1
+CreatLab.res	226		4254	1	3	1014	flc 5x14 frames=1
+CreatLab.res	227		4255	1	3	1014	flc 5x14 frames=1
+CreatLab.res	228		4256	1	3	1014	flc 5x14 frames=1
+CreatLab.res	229		4257	1	3	1014	flc 5x14 frames=1
+CreatLab.res	230		4258	1	3	972	flc 2x14 frames=1
+CreatLab.res	231		4259	1	3	972	flc 2x14 frames=1
+CreatLab.res	232		4260	1	3	1006	flc 6x14 frames=1
+CreatLab.res	233		4261	1	3	986	flc 6x14 frames=1
+CreatLab.res	234		4262	1	3	1006	flc 6x14 frames=1
+CreatLab.res	235		4263	1	3	1014	flc 5x14 frames=1
+CreatLab.res	236		4264	1	3	1072	flc 11x14 frames=1
+CreatLab.res	237		4265	1	3	1032	flc 7x14 frames=1
+CreatLab.res	238		4266	1	3	1028	flc 6x14 frames=1
+CreatLab.res	239		4267	1	3	1028	flc 6x14 frames=1
+CreatLab.res	240		4268	1	3	1032	flc 7x14 frames=1
+CreatLab.res	241		4269	1	3	1016	flc 6x14 frames=1
+CreatLab.res	242		4270	1	3	1014	flc 5x14 frames=1
+CreatLab.res	243		4271	1	3	1038	flc 8x14 frames=1
+CreatLab.res	244		4272	1	3	1034	flc 7x14 frames=1
+CreatLab.res	245		4273	1	3	986	flc 3x14 frames=1
+CreatLab.res	246		4274	1	3	1000	flc 4x14 frames=1
+CreatLab.res	247		4275	1	3	1030	flc 7x14 frames=1
+CreatLab.res	248		4276	1	3	1014	flc 5x14 frames=1
+CreatLab.res	249		4277	1	3	1058	flc 10x14 frames=1
+CreatLab.res	250		4278	1	3	1046	flc 8x14 frames=1
+CreatLab.res	251		4279	1	3	1034	flc 7x14 frames=1
+CreatLab.res	252		4280	1	3	1018	flc 6x14 frames=1
+CreatLab.res	253		4281	1	3	1042	flc 7x14 frames=1
+CreatLab.res	254		4282	1	3	1036	flc 7x14 frames=1
+CreatLab.res	255		4283	1	3	1014	flc 5x14 frames=1
+CreatLab.res	256		4284	1	3	1014	flc 5x14 frames=1
+CreatLab.res	257		4285	1	3	1042	flc 7x14 frames=1
+CreatLab.res	258		4286	1	3	1034	flc 7x14 frames=1
+CreatLab.res	259		4287	1	3	1070	flc 11x14 frames=1
+CreatLab.res	260		4288	1	3	1042	flc 7x14 frames=1
+CreatLab.res	261		4289	1	3	1032	flc 7x14 frames=1
+CreatLab.res	262		4290	1	3	1018	flc 6x14 frames=1
+CreatLab.res	263		4291	1	3	986	flc 3x14 frames=1
+CreatLab.res	264		4292	1	3	986	flc 3x14 frames=1
+CreatLab.res	265		4293	1	3	972	flc 2x14 frames=1
+CreatLab.res	266		4294	1	3	994	flc 4x14 frames=1
+CreatLab.res	267		4295	1	3	986	flc 6x14 frames=1
+CreatLab.res	268		4296	1	3	986	flc 3x14 frames=1
+CreatLab.res	269		4297	1	3	1008	flc 5x14 frames=1
+CreatLab.res	270		4298	1	3	1014	flc 5x14 frames=1
+CreatLab.res	271		4299	1	3	1000	flc 4x14 frames=1
+CreatLab.res	272		4300	1	3	1028	flc 6x14 frames=1
+CreatLab.res	273		4301	1	3	1000	flc 4x14 frames=1
+CreatLab.res	274		4302	1	3	1000	flc 4x14 frames=1
+CreatLab.res	275		4303	1	3	1028	flc 6x14 frames=1
+CreatLab.res	276		4304	1	3	1022	flc 6x14 frames=1
+CreatLab.res	277		4305	1	3	986	flc 3x14 frames=1
+CreatLab.res	278		4306	1	3	972	flc 2x14 frames=1
+CreatLab.res	279		4307	1	3	1028	flc 6x14 frames=1
+CreatLab.res	280		4308	1	3	986	flc 3x14 frames=1
+CreatLab.res	281		4309	1	3	1034	flc 9x14 frames=1
+CreatLab.res	282		4310	1	3	1016	flc 6x14 frames=1
+CreatLab.res	283		4311	1	3	1014	flc 5x14 frames=1
+CreatLab.res	284		4312	1	3	1014	flc 5x14 frames=1
+CreatLab.res	285		4313	1	3	1028	flc 6x14 frames=1
+CreatLab.res	286		4314	1	3	1000	flc 4x14 frames=1
+CreatLab.res	287		4315	1	3	1000	flc 4x14 frames=1
+CreatLab.res	288		4316	1	3	986	flc 3x14 frames=1
+CreatLab.res	289		4317	1	3	1016	flc 6x14 frames=1
+CreatLab.res	290		4318	1	3	1014	flc 6x14 frames=1
+CreatLab.res	291		4319	1	3	1032	flc 9x14 frames=1
+CreatLab.res	292		4320	1	3	1016	flc 6x14 frames=1
+CreatLab.res	293		4321	1	3	1028	flc 6x14 frames=1
+CreatLab.res	294		4322	1	3	1000	flc 4x14 frames=1
+CreatLab.res	295		4323	1	3	996	flc 6x14 frames=1
+CreatLab.res	296		4324	1	3	1000	flc 4x14 frames=1
+CreatLab.res	297		4325	1	3	972	flc 2x14 frames=1
+CreatLab.res	298		4326	1	3	1014	flc 5x14 frames=1
+CreatLab.res	299		1705	1	3	1618	flc 45x31 frames=1
+CreatLab.res	300		1706	1	3	1292	flc 45x31 frames=1
+CreatLab.res	301		1707	1	3	1732	flc 45x31 frames=1
+CreatLab.res	302		1708	1	3	1670	flc 45x31 frames=1
+CreatLab.res	303		1709	1	3	1678	flc 45x31 frames=1
+CreatLab.res	304		1710	1	3	1656	flc 45x31 frames=1
+CreatLab.res	305		1711	1	3	1448	flc 45x31 frames=1
+CreatLab.res	306		1712	1	3	1598	flc 45x31 frames=1
+CreatLab.res	307		1713	1	3	1560	flc 45x31 frames=1
+CreatLab.res	308		1714	1	3	1574	flc 45x31 frames=1
+Ctrl.res	0		20	0	3	2888	24x76x8
+Ctrl.res	1		21	0	3	2888	24x76x8
+Ctrl.res	2		22	0	3	4232	24x132x8
+Ctrl.res	3		23	0	3	2312	24x52x8
+Ctrl.res	4		12145	0	3	2888	24x76x8
+Ctrl.res	5		12146	0	3	2888	24x76x8
+Ctrl.res	6		12148	0	3	2312	24x52x8
+Ctrl.res	7		400	0	3	1864	31x25x8
+Ctrl.res	8		401	0	3	1864	31x25x8
+Ctrl.res	9		402	0	3	1864	31x25x8
+Ctrl.res	10		403	0	3	2664	64x25x8
+Ctrl.res	11		404	0	3	2664	64x25x8
+Ctrl.res	12		405	0	3	2664	64x25x8
+Ctrl.res	13		1323	0	3	18704	502x35x8
+Ctrl.res	14		1293	0	3	7208	24x256x8
+Ctrl.res	15		1095	0	3	4232	24x132x8
+Ctrl.res	16		1192	0	3	4232	24x132x8
+Ctrl.res	17		2076	0	3	4232	24x132x8
+Ctrl.res	18		2217	0	3	4232	24x132x8
+Ctrl.res	19		1175	0	3	15080	24x584x8
+Ctrl.res	20		63755	0	3	15080	24x584x8
+Ctrl.res	21		2051	0	3	9896	24x368x8
+Ctrl.res	22		12143	0	3	9896	24x368x8
+Ctrl.res	23		12147	0	3	14600	24x564x8
+Ctrl.res	24		1318	0	3	4232	24x132x8
+Ctrl.res	25		1326	0	3	1864	15x50x8
+Ctrl.res	26		1327	0	3	1864	15x50x8
+Ctrl.res	27		1328	0	3	1864	15x50x8
+Ctrl.res	28		1329	0	3	1864	15x50x8
+Ctrl.res	29		1	0	3	7048	66x88x8
+Ctrl.res	30		2	0	3	9160	90x88x8
+Ctrl.res	31		6	0	3	7752	74x88x8
+Ctrl.res	32		7	0	3	7752	74x88x8
+Ctrl.res	33		2070	0	3	20072	213x88x8
+Ctrl.res	34		1226	0	3	17960	174x96x8
+Ctrl.res	35		1224	0	3	16552	174x88x8
+Ctrl.res	36		12015	0	3	44680	114x376x8
+Ctrl.res	37		1151	0	3	86168	105x788x8
+Ctrl.res	38		12016	0	3	76712	94x788x8
+Ctrl.res	39		1152	0	3	89640	128x692x8
+Ctrl.res	40		12152	0	3	47208	111x412x8
+Ctrl.res	41		12163	0	3	99624	176x560x8
+Ctrl.res	42		1290	0	3	10984	124x80x8
+Ctrl.res	43		1291	0	3	9704	105x80x8
+Ctrl.res	44		12153	0	3	10984	124x80x8
+Ctrl.res	45		1218	0	3	7014	45x124x8
+Ctrl.res	46		1219	0	3	3526	28x88x8
+Ctrl.res	47		1220	0	3	5382	37x108x8
+Ctrl.res	48		1221	0	3	17190	70x224x8
+Ctrl.res	49		1222	0	3	4006	30x92x8
+Ctrl.res	50		1223	0	3	4662	33x100x8
+Ctrl.res	51		12011	0	3	9702	57x144x8
+Ctrl.res	52		1225	0	3	27270	103x252x8
+Ctrl.res	53		1294	0	3	11304	128x80x8
+Ctrl.res	54		1295	0	3	11304	128x80x8
+Ctrl.res	55		1296	0	3	11304	128x80x8
+Ctrl.res	56		1297	0	3	11304	128x80x8
+Ctrl.res	57		1298	0	3	11304	128x80x8
+Ctrl.res	58		1299	0	3	11304	128x80x8
+Ctrl.res	59		1300	0	3	11304	128x80x8
+Ctrl.res	60		1301	0	3	11304	128x80x8
+Ctrl.res	61		12007	0	3	63066	122x500x8
+Ctrl.res	62		12008	0	3	25354	88x276x8
+Ctrl.res	63		12009	0	3	132538	173x747x8
+Ctrl.res	64		12010	0	3	23642	68x332x8
+Ctrl.res	65		12171	0	3	45416	86x504x8
+Ctrl.res	66		12154	0	3	10024	111x80x8
+Ctrl.res	67		12155	0	3	10984	124x80x8
+Ctrl.res	68		12156	0	3	14504	165x80x8
+Ctrl.res	69		12157	0	3	13864	160x80x8
+Ctrl.res	70		12175	0	3	11624	132x80x8
+Ctrl.res	71		1271	0	3	7752	74x88x8
+Ctrl.res	72		1274	0	3	11624	120x88x8
+Ctrl.res	73		1275	0	3	11624	120x88x8
+Ctrl.res	74		1145	0	3	11624	120x88x8
+Ctrl.res	75		1146	0	3	11624	119x88x8
+Ctrl.res	76		1147	0	3	11624	119x88x8
+Ctrl.res	77		1148	0	3	11624	119x88x8
+Ctrl.res	78		12031	0	3	10904	58x164x8
+Ctrl.res	79		1164	0	3	10904	58x164x8
+Ctrl.res	80		1165	0	3	2088	14x64x8
+Ctrl.res	81		1161	0	3	10904	58x164x8
+Ctrl.res	82		1020	0	3	10664	58x160x8
+Ctrl.res	83		1178	0	3	8264	58x120x8
+Ctrl.res	84		1019	0	3	2088	14x64x8
+Ctrl.res	85		12149	0	3	8424	90x80x8
+Ctrl.res	86		12150	0	3	8424	90x80x8
+Ctrl.res	87		1281	0	3	9160	90x88x8
+Ctrl.res	88		1280	0	3	12680	130x88x8
+Ctrl.res	89		12172	0	3	10904	58x164x8
+Ctrl.res	90		12173	0	3	10904	58x164x8
+Ctrl.res	91		12174	0	3	10904	58x164x8
+Ctrl.res	92		1169	0	3	11624	119x88x8
+Ctrl.res	93		1139	0	3	11624	119x88x8
+Ctrl.res	94		1259	0	3	7752	74x88x8
+Ctrl.res	95		1260	0	3	7752	73x88x8
+Ctrl.res	96		1265	0	3	9160	90x88x8
+Ctrl.res	97		1184	0	3	11624	119x88x8
+Ctrl.res	98		1179	0	3	1864	15x50x8
+Ctrl.res	99		1180	0	3	1864	15x50x8
+Ctrl.res	100		1181	0	3	1864	15x50x8
+Ctrl.res	101		1198	0	3	1864	15x50x8
+Ctrl.res	102		1261	0	3	1864	15x50x8
+Ctrl.res	103		7517	0	3	14664	68x200x8
+Ctrl.res	104		1191	0	3	1864	15x50x8
+Ctrl.res	105		1190	0	3	14664	68x200x8
+Ctrl.res	106		1187	0	3	1864	15x50x8
+Ctrl.res	107		1193	0	3	14664	68x200x8
+Ctrl.res	108		1189	0	3	1864	15x50x8
+Ctrl.res	109		1194	0	3	14664	68x200x8
+Ctrl.res	110		1197	0	3	1864	15x50x8
+Ctrl.res	111		1195	0	3	14664	68x200x8
+Ctrl.res	112		1266	0	3	1864	15x50x8
+Ctrl.res	113		1196	0	3	14664	68x200x8
+Ctrl.res	114		1199	0	3	1864	15x50x8
+Ctrl.res	115		1200	0	3	14664	68x200x8
+Ctrl.res	116		7515	0	3	1864	15x50x8
+Ctrl.res	117		7516	0	3	14664	68x200x8
+Ctrl.res	118		1215	0	3	7752	74x88x8
+Ctrl.res	119		2201	0	3	8456	82x88x8
+Ctrl.res	120		2203	0	3	16904	178x88x8
+Ctrl.res	121		7514	0	3	16904	178x88x8
+Ctrl.res	122		2204	0	3	11624	120x88x8
+Ctrl.res	123		2202	0	3	7752	74x88x8
+Ctrl.res	124		1324	0	3	7400	71x88x8
+Ctrl.res	125		2206	0	3	8456	82x88x8
+Ctrl.res	126		1325	0	3	7400	71x88x8
+Ctrl.res	127		9	0	3	9064	100x80x8
+Ctrl.res	128		1153	0	3	9064	100x80x8
+Ctrl.res	129		12024	0	3	9064	100x80x8
+Ctrl.res	130		1278	0	3	8424	90x80x8
+Ctrl.res	131		1277	0	3	9064	100x80x8
+Ctrl.res	132		1033	0	3	9064	100x80x8
+Ctrl.res	133		1001	0	3	9064	100x80x8
+Ctrl.res	134		12017	0	3	9064	100x80x8
+Ctrl.res	135		12018	0	3	9064	100x80x8
+Ctrl.res	136		12019	0	3	9064	100x80x8
+Ctrl.res	137		12161	0	3	9064	100x80x8
+Ctrl.res	138		12020	0	3	9064	100x80x8
+Ctrl.res	139		12021	0	3	9064	100x80x8
+Ctrl.res	140		12022	0	3	11944	134x80x8
+Ctrl.res	141		12023	0	3	8424	90x80x8
+Ctrl.res	142		12025	0	3	9064	100x80x8
+Ctrl.res	143		12027	0	3	9064	100x80x8
+Ctrl.res	144		12028	0	3	11944	134x80x8
+Ctrl.res	145		12029	0	3	8424	90x80x8
+Ctrl.res	146		12030	0	3	9064	100x80x8
+Ctrl.res	147		12158	0	3	9064	100x80x8
+Ctrl.res	148		1346	0	3	11944	134x80x8
+Ctrl.res	149		1347	0	3	11944	134x80x8
+Ctrl.res	150		1348	0	3	11944	134x80x8
+Ctrl.res	151		1349	0	3	8424	90x80x8
+Ctrl.res	152		1350	0	3	11944	134x80x8
+Ctrl.res	153		1351	0	3	11944	134x80x8
+Ctrl.res	154		1352	0	3	11944	134x80x8
+Ctrl.res	155		1353	0	3	11944	134x80x8
+Ctrl.res	156		1354	0	3	14504	167x80x8
+Ctrl.res	157		1355	0	3	11944	134x80x8
+Ctrl.res	158		1356	0	3	10664	120x80x8
+Ctrl.res	159		1357	0	3	11944	134x80x8
+Ctrl.res	160		1358	0	3	8424	90x80x8
+Ctrl.res	161		1359	0	3	9064	100x80x8
+Ctrl.res	162		1360	0	3	9064	100x80x8
+Ctrl.res	163		1361	0	3	9064	100x80x8
+Ctrl.res	164		1362	0	3	9064	100x80x8
+Ctrl.res	165		1363	0	3	8424	90x80x8
+Ctrl.res	166		1057	0	3	1896	13x52x8
+Ctrl.res	167		1154	0	3	1896	13x52x8
+Ctrl.res	168		12000	0	3	10216	101x88x8
+Ctrl.res	169		12001	0	3	10216	101x88x8
+Ctrl.res	170		12002	0	3	10216	101x88x8
+Ctrl.res	171		12003	0	3	10216	101x88x8
+Ctrl.res	172		12004	0	3	10216	101x88x8
+Ctrl.res	173		12005	0	3	10216	101x88x8
+Ctrl.res	174		12006	0	3	10216	101x88x8
+Ctrl.res	175		12012	0	3	5064	39x100x8
+Ctrl.res	176		12013	0	3	5064	39x100x8
+Ctrl.res	177		12014	0	3	5064	39x100x8
+Ctrl.res	178		2089	0	3	1864	15x50x8
+Ctrl.res	179		2090	0	3	1864	15x50x8
+Ctrl.res	180		2091	0	3	1864	15x50x8
+Ctrl.res	181		2092	0	3	1864	15x50x8
+Ctrl.res	182	IDC_AUDIO_GAMESM_ONÿ		0	3	1864	15x50x8
+Ctrl.res	183	IDC_AUDIO_GAMESM_OFÿ		0	3	1864	15x50x8
+Ctrl.res	184		2017	0	3	1864	15x50x8
+Ctrl.res	185		2016	0	3	1864	15x50x8
+Ctrl.res	186		2108	0	3	1864	15x50x8
+Ctrl.res	187		2109	0	3	1864	15x50x8
+Ctrl.res	188		2110	0	3	1864	15x50x8
+Ctrl.res	189		2111	0	3	1864	15x50x8
+Ctrl.res	190		2113	0	3	9160	90x88x8
+Ctrl.res	191		2114	0	3	7752	74x88x8
+Ctrl.res	192		2115	0	3	4232	24x132x8
+Ctrl.res	193		1239	0	3	1864	15x50x8
+Ctrl.res	194		1245	0	3	1864	15x50x8
+Ctrl.res	195		1241	0	3	1864	15x50x8
+Ctrl.res	196		1242	0	3	1864	15x50x8
+Ctrl.res	197		1243	0	3	1864	15x50x8
+Ctrl.res	198		1244	0	3	1864	15x50x8
+Ctrl.res	199		101	0	3	1864	15x50x8
+Ctrl.res	200		102	0	3	1864	15x50x8
+Ctrl.res	201		1253	0	3	1864	15x50x8
+Ctrl.res	202		1254	0	3	1864	15x50x8
+Ctrl.res	203		1246	0	3	1864	15x50x8
+Ctrl.res	204		1247	0	3	1864	15x50x8
+Ctrl.res	205		1341	0	3	1864	15x50x8
+Ctrl.res	206		103	0	3	1864	15x50x8
+Ctrl.res	207		1342	0	3	1864	15x50x8
+Ctrl.res	208		1255	0	3	1864	15x50x8
+Ctrl.res	209		1256	0	3	1864	15x50x8
+Ctrl.res	210		1339	0	3	1864	15x50x8
+Ctrl.res	211		1340	0	3	1864	15x50x8
+Ctrl.res	212		2087	0	3	4184	78x39x8
+Ctrl.res	213		1366	0	3	1864	15x50x8
+Ctrl.res	214		1367	0	3	1864	15x50x8
+Ctrl.res	215		2098	0	3	1864	15x50x8
+Ctrl.res	216		2099	0	3	1864	15x50x8
+Ctrl.res	217		2100	0	3	1864	15x50x8
+Ctrl.res	218		2101	0	3	1864	15x50x8
+Ctrl.res	219		2102	0	3	1864	15x50x8
+Ctrl.res	220		2103	0	3	1864	15x50x8
+Ctrl.res	221		2104	0	3	1864	15x50x8
+Ctrl.res	222		2105	0	3	1864	15x50x8
+Ctrl.res	223		2096	0	3	1864	15x50x8
+Ctrl.res	224		2095	0	3	1864	15x50x8
+Ctrl.res	225		2019	0	3	1864	15x50x8
+Ctrl.res	226		2018	0	3	1864	15x50x8
+Ctrl.res	227		2639	0	3	1864	15x50x8
+Ctrl.res	228		2640	0	3	1864	15x50x8
+Ctrl.res	229		2641	0	3	1864	15x50x8
+Ctrl.res	230		2107	0	3	16904	178x88x8
+Ctrl.res	231		12585	0	3	7048	66x88x8
+Ctrl.res	232		12581	0	3	16564	100x155x8
+Ctrl.res	233		12580	0	3	17184	103x155x8
+Ctrl.res	234		12583	0	3	15784	92x160x8
+Ctrl.res	235		12582	0	3	17804	105x155x8
+Ctrl.res	236		12584	0	3	11624	120x88x8
+Ctrl.res	237		12530	0	3	17804	106x155x8
+Ctrl.res	238		12531	0	3	17804	106x155x8
+Ctrl.res	239		12532	0	3	11624	132x80x8
+Ctrl.res	240		12533	0	3	11304	128x80x8
+Ctrl.res	241		12534	0	3	39142	270x140x8
+Ctrl.res	242		12535	0	3	39142	270x140x8
+Ctrl.res	243		12536	0	3	39142	270x140x8
+Ctrl.res	244		12537	0	3	39142	270x140x8
+Ctrl.res	245		12538	0	3	3440	131x18x8
+Ctrl.res	246		12539	0	3	3440	131x18x8
+Ctrl.res	247		12540	0	3	3440	131x18x8
+Ctrl.res	248		12541	0	3	3440	131x18x8
+Ctrl.res	249		12542	0	3	3440	131x18x8
+Ctrl.res	250		12543	0	3	3440	131x18x8
+Ctrl.res	251		12544	0	3	3440	131x18x8
+Ctrl.res	252		12545	0	3	3440	131x18x8
+Ctrl.res	253		12546	0	3	3440	131x18x8
+Ctrl.res	254		12547	0	3	3440	131x18x8
+Ctrl.res	255		12548	0	3	3440	131x18x8
+Ctrl.res	256		12549	0	3	3440	131x18x8
+Ctrl.res	257		12550	0	3	3440	131x18x8
+Ctrl.res	258		12551	0	3	3440	131x18x8
+Ctrl.res	259		12552	0	3	3440	131x18x8
+Ctrl.res	260		12553	0	3	7752	74x88x8
+Ctrl.res	261		12554	0	3	7752	74x88x8
+Ctrl.res	262		12555	0	3	7752	73x88x8
+Ctrl.res	263		12127	0	3	12680	132x88x8
+Ctrl.res	264		12510	0	3	12680	132x88x8
+Ctrl.res	265		12129	0	3	16904	178x88x8
+Ctrl.res	266		12513	0	3	16904	178x88x8
+Ctrl.res	267		1114	0	3	9160	90x88x8
+Ctrl.res	268		12511	0	3	7752	76x88x8
+Ctrl.res	269		12162	0	3	16904	178x88x8
+Ctrl.res	270		12164	0	3	11624	120x88x8
+Ctrl.res	271		12165	0	3	7752	74x88x8
+Ctrl.res	272		12166	0	3	7752	74x88x8
+Ctrl.res	273		12167	0	3	3704	119x22x8
+Ctrl.res	274		12168	0	3	3704	119x22x8
+Ctrl.res	275		12169	0	3	6696	254x22x8
+Ctrl.res	276		12170	0	3	6696	254x22x8
+Ctrl.res	277		12140	0	3	7752	74x88x8
+Ctrl.res	278		12141	0	3	16200	172x88x8
+Ctrl.res	279		12142	0	3	7752	74x88x8
+Ctrl.res	280		1320	0	3	27104	165x155x8
+Ctrl.res	281		1321	0	3	27104	165x155x8
+Ctrl.res	282		1322	0	3	27104	165x155x8
+Ctrl.res	283		2211	0	3	1864	15x50x8
+Ctrl.res	284		2187	0	3	1864	15x50x8
+Ctrl.res	285		2210	0	3	1864	15x50x8
+Ctrl.res	286		2212	0	3	1864	15x50x8
+Ctrl.res	287		2213	0	3	1864	15x50x8
+Ctrl.res	288		2214	0	3	1864	15x50x8
+Ctrl.res	289		2081	0	3	10216	101x88x8
+Ctrl.res	290		2082	0	3	7752	74x88x8
+Ctrl.res	291		2080	0	3	4232	24x132x8
+Ctrl.res	292		2083	0	3	16904	178x88x8
+Ctrl.res	293		2084	0	3	16904	178x88x8
+Ctrl.res	294		1029	0	3	9160	90x88x8
+Ctrl.res	295		1316	0	3	11624	120x88x8
+Ctrl.res	296		1317	0	3	7752	74x88x8
+Ctrl.res	297		1315	0	3	7048	66x88x8
+Ctrl.res	298		1202	0	3	4184	78x39x8
+Ctrl.res	299		1203	0	3	4184	78x39x8
+Ctrl.res	300		1003	0	3	4184	78x39x8
+Ctrl.res	301		1216	0	3	4184	78x39x8
+Ctrl.res	302		1212	0	3	4184	78x39x8
+Ctrl.res	303		1344	0	3	4184	78x39x8
+Ctrl.res	304		1345	0	3	4184	78x39x8
+Ctrl.res	305		9302	0	3	7752	74x88x8
+Ctrl.res	306		12176	0	3	12680	132x88x8
+Ctrl.res	307		12179	0	3	9160	90x88x8
+Ctrl.res	308		12178	0	3	9160	90x88x8
+Ctrl.res	309		7518	0	3	7752	74x88x8
+Ctrl.res	310	IDC_ST_ENDTEST		0	3	11624	119x88x8
+Grocery.res	0	FOODSCAN		6	3	52150	wav fmt=0x0001 ch=1 rate=22050 datalen=51996
+Grocery.res	1	FOODSPLT		6	3	12552	wav fmt=0x0011 ch=1 rate=22050 datalen=12492
+Grocery.res	2	PAPERBAG		6	3	7732	wav fmt=0x0011 ch=1 rate=11025 datalen=7672
+Lesson.res	0		9000	1	3	647	data
+Lesson.res	1		9001	1	0	9	data
+Lesson.res	2		9002	1	0	576	data
+Lesson.res	3		9003	1	0	214	data
+Lesson.res	4		9004	1	0	282	data
+Lesson.res	5		9005	1	0	185	data
+Lesson.res	6		9006	1	0	80	data
+Lesson.res	7		9007	1	0	148	data
+Lesson.res	8		9008	1	0	1061	data
+Lesson.res	9		9009	1	0	335	data
+Lesson.res	10		9010	1	0	689	data
+Lesson.res	11		9011	1	0	1390	data
+Lesson.res	12		9012	1	0	412	data
+Lesson.res	13		9013	1	0	507	data
+Lesson.res	14		9014	1	0	547	data
+Lesson.res	15		9015	1	0	849	data
+Lesson.res	16		9042	1	0	638	data
+Lesson.res	17		9016	1	0	829	data
+Lesson.res	18		9074	1	0	155782	data
+Lesson.res	19		9075	1	0	155782	data
+Lesson.res	20		9076	1	0	277204	data
+Lesson.res	21		9077	1	0	277204	data
+Lesson.res	22		9078	1	0	328765	data
+Lesson.res	23		9079	1	0	328765	data
+Lesson.res	24		9126	1	0	439	data
+Lesson.res	25		9127	1	0	561	data
+Lesson.res	26		9128	1	0	722	data
+Lesson.res	27		9129	1	0	1890	data
+Lesson.res	28		9130	1	0	1676	data
+Lesson.res	29		9131	1	0	1994	data
+Lesson.res	30		9132	1	0	1576	data
+Lesson.res	31		9133	1	0	1650	data
+Lesson.res	32		9101	1	0	441	data
+Lesson.res	33		9102	1	0	1282	data
+Lesson.res	34		9103	1	0	988	data
+Lesson.res	35		9104	1	0	821	data
+Lesson.res	36		9105	1	0	1056	data
+Lesson.res	37		9106	1	0	1000	data
+Lesson.res	38		9107	1	0	1215	data
+Lesson.res	39		9108	1	0	1500	data
+Lesson.res	40		9109	1	0	1272	data
+Lesson.res	41		9110	1	0	2021	data
+Lesson.res	42		9111	1	0	2058	data
+Lesson.res	43		9112	1	0	4717	data
+Lesson.res	44		9113	1	0	891	data
+Lesson.res	45		9114	1	0	666	data
+Lesson.res	46		9115	1	0	735	data
+Lesson.res	47		9116	1	0	843	data
+Lesson.res	48		9117	1	0	661	data
+Lesson.res	49		9118	1	0	1402	data
+Lesson.res	50		9119	1	0	1159	data
+Lesson.res	51		9120	1	0	771	data
+Lesson.res	52		9121	1	0	872	data
+Lesson.res	53		9122	1	0	351	data
+Lesson.res	54		9123	1	0	694	data
+Lesson.res	55		9124	1	0	802	data
+Lesson.res	56		9300	1	0	1365	data
+Lesson.res	57		9301	1	0	710	data
+Lesson.res	58		9080	1	0	8911	data
+Lesson.res	59		9081	1	0	7456	data
+Lesson.res	60		9082	1	0	9565	data
+Lesson.res	61		9135	1	0	2573	data
+Lesson.res	62		9136	1	0	3078	data
+Lesson.res	63		9137	1	0	1413	data
+Lesson.res	64		9138	1	0	1289	data
+Lesson.res	65		9139	1	0	2420	data
+Lesson.res	66		9140	1	0	2052	data
+Lesson.res	67		9141	1	0	3263	data
+Lesson.res	68		9142	1	0	1350	data
+Lesson.res	69		9143	1	0	1080	data
+Lesson.res	70		9144	1	0	890	data
+Lesson.res	71		9145	1	0	2485	data
+Lesson.res	72		9146	1	0	680	data
+Lesson.res	73		9147	1	0	552	data
+Lesson.res	74		9148	1	0	1157	data
+Lesson.res	75		9151	1	0	2874	data
+Lesson.res	76		9152	1	0	6023	data
+Lesson.res	77		9153	1	0	2217	data
+Lesson.res	78		9154	1	0	1717	data
+Lesson.res	79		9155	1	0	3013	data
+Lesson.res	80		9156	1	0	2594	data
+Lesson.res	81		9157	1	0	4879	data
+Lesson.res	82		9158	1	0	2720	data
+Lesson.res	83		9159	1	0	1641	data
+Lesson.res	84		9160	1	0	3943	data
+Lesson.res	85		9161	1	0	7588	data
+Lesson.res	86		9162	1	0	1497	data
+Lesson.res	87		9163	1	0	503	data
+Lesson.res	88		9164	1	0	1559	data
+Lesson.res	89		9166	1	0	2057	data
+Lesson.res	90		9167	1	0	3902	data
+Lesson.res	91		9168	1	0	2054	data
+Lesson.res	92		9169	1	0	1735	data
+Lesson.res	93		9170	1	0	2736	data
+Lesson.res	94		9171	1	0	2669	data
+Lesson.res	95		9172	1	0	5194	data
+Lesson.res	96		9173	1	0	2742	data
+Lesson.res	97		9174	1	0	1552	data
+Lesson.res	98		9175	1	0	3990	data
+Lesson.res	99		9176	1	0	7028	data
+Lesson.res	100		9177	1	0	1456	data
+Lesson.res	101		9178	1	0	430	data
+Lesson.res	102		9179	1	0	1604	data
+Lesson.res	103		9030	1	0	2565	data
+Lesson.res	104		9031	1	0	2599	data
+Lesson.res	105		9032	1	0	2666	data
+Lesson.res	106		9033	1	0	2732	data
+Lesson.res	107		9034	1	0	2572	data
+Lesson.res	108		9035	1	0	2691	data
+Lesson.res	109		9036	1	0	2848	data
+Lesson.res	110		9037	1	0	2903	data
+Lesson.res	111		9038	1	0	2767	data
+Lesson.res	112		9039	1	0	2774	data
+Lesson.res	113		9040	1	0	2723	data
+Lesson.res	114		9041	1	0	2995	data
+Lesson.res	115		9050	1	0	974	data
+Lesson.res	116		9051	1	0	858	data
+Lesson.res	117		9052	1	0	1318	data
+Lesson.res	118		9053	1	0	1151	data
+Lesson.res	119		9054	1	0	892	data
+Lesson.res	120		9055	1	0	1283	data
+Lesson.res	121		9056	1	0	1891	data
+Lesson.res	122		9057	1	0	728	data
+Lesson.res	123		9058	1	0	1964	data
+Lesson.res	124		9059	1	0	1533	data
+Lesson.res	125		9060	1	0	1330	data
+Lesson.res	126		9061	1	0	714	data
+Lesson.res	127		9019	1	0	2827	data
+Lesson.res	128		9020	1	0	15471	data
+Lesson.res	129		9021	1	0	32546	data
+Lesson.res	130		9022	1	0	3216	data
+Lesson.res	131		9023	1	0	17103	data
+Lesson.res	132		9024	1	0	14358	data
+Lesson.res	133		9025	1	0	1431	data
+Lesson.res	134		9026	1	0	26737	data
+Lesson.res	135		9027	1	0	8161	data
+Lesson.res	136		9028	1	0	14473	data
+Lesson.res	137		9063	1	0	279	data
+Lesson.res	138		9064	1	0	465	data
+Lesson.res	139		9065	1	0	759	data
+Lesson.res	140		9066	1	0	614	data
+Lesson.res	141		9067	1	0	810	data
+Lesson.res	142		9068	1	0	720	data
+Lesson.res	143		9069	1	0	664	data
+Lesson.res	144		9070	1	0	1112	data
+Lesson.res	145		9071	1	0	881	data
+Lesson.res	146		9072	1	0	1092	data
+Lesson.res	147		9073	1	0	1203	data
+Lesson.res	148		9180	1	0	600	data
+Lesson.res	149		9181	1	0	402	data
+Lesson.res	150		9182	1	0	565	data
+Lesson.res	151		9183	1	0	625	data
+Lesson.res	152		9184	1	0	397	data
+Lesson.res	153		9185	1	0	534	data
+Lesson.res	154		9186	1	0	628	data
+Lesson.res	155		9187	1	0	476	data
+Lesson.res	156		9188	1	0	516	data
+Lesson.res	157		9189	1	0	629	data
+Lesson.res	158		9190	1	0	483	data
+Lesson.res	159		9191	1	0	463	data
+Lesson.res	160		9214	1	0	385	data
+Lesson.res	161		9215	1	0	366	data
+Lesson.res	162		9216	1	0	313	data
+Lesson.res	163		9192	1	0	244	data
+Lesson.res	164		9193	1	0	248	data
+Lesson.res	165		9194	1	0	248	data
+Lesson.res	166		9195	1	0	308	data
+Lesson.res	167		9198	1	0	242	data
+Lesson.res	168		9201	1	0	292	data
+Lesson.res	169		9196	1	0	310	data
+Lesson.res	170		9199	1	0	244	data
+Lesson.res	171		9202	1	0	292	data
+Lesson.res	172		9197	1	0	310	data
+Lesson.res	173		9200	1	0	244	data
+Lesson.res	174		9203	1	0	294	data
+Lesson.res	175		9220	1	0	645	data
+Lesson.res	176		9221	1	0	736	data
+Lesson.res	177		9222	1	0	753	data
+Lesson.res	178		9223	1	0	401	data
+Lesson.res	179		9224	1	0	380	data
+Lesson.res	180		9225	1	0	455	data
+Lesson.res	181		9226	1	0	192	data
+Lesson.res	182		9227	1	0	143	data
+Lesson.res	183		9228	1	0	224	data
+Lesson.res	184		9229	1	0	285	data
+Lesson.res	185		9230	1	0	391	data
+Lesson.res	186		9231	1	0	233	data
+Lesson.res	187		9232	1	0	332	data
+Lesson.res	188		9233	1	0	249	data
+Lesson.res	189		9234	1	0	331	data
+Lesson.res	190		9235	1	0	128	data
+Lesson.res	191		9236	1	0	116	data
+Lesson.res	192		9237	1	0	222	data
+Lesson.res	193		9238	1	0	318	data
+Lesson.res	194		9239	1	0	254	data
+Lesson.res	195		9240	1	0	419	data
+Lesson.res	196		9241	1	0	313	data
+Lesson.res	197		9242	1	0	320	data
+Lesson.res	198		9243	1	0	317	data
+Lesson.res	199		9244	1	0	280	data
+Lesson.res	200		9245	1	0	269	data
+Lesson.res	201		9246	1	0	306	data
+Lesson.res	202		9247	1	0	307	data
+Lesson.res	203		9248	1	0	336	data
+Lesson.res	204		9249	1	0	324	data
+Lesson.res	205		9250	1	0	379	data
+Lesson.res	206		9251	1	0	277	data
+Lesson.res	207		9252	1	0	317	data
+Lesson.res	208		9253	1	0	453	data
+Lesson.res	209		9254	1	0	373	data
+Lesson.res	210		9255	1	0	362	data
+Lesson.res	211		9256	1	0	390	data
+Lesson.res	212		9257	1	0	406	data
+Lesson.res	213		9258	1	0	271	data
+Lesson.res	214		9259	1	0	499	data
+Lesson.res	215		9260	1	0	310	data
+Lesson.res	216		9261	1	0	523	data
+Lesson.res	217		9262	1	0	551	data
+Lesson.res	218		9263	1	0	397	data
+Lesson.res	219		9264	1	0	501	data
+Lesson.res	220		9265	1	0	557	data
+Lesson.res	221		9266	1	0	325	data
+Lesson.res	222		9267	1	0	427	data
+Lesson.res	223		9268	1	0	400	data
+Lesson.res	224		9269	1	0	483	data
+Lesson.res	225		9270	1	0	1856	data
+Lesson.res	226		6000	1	0	711	data
+Lesson.res	227		6001	1	0	298	data
+Lesson.res	228		6002	1	0	262	data
+Lesson.res	229		6003	1	0	209	data
+Lesson.res	230		6004	1	0	223	data
+Lesson.res	231		6005	1	0	257	data
+Lesson.res	232		6006	1	0	221	data
+Lesson.res	233		6007	1	0	299	data
+Lesson.res	234		6008	1	0	262	data
+Lesson.res	235		6009	1	0	214	data
+Lesson.res	236		6010	1	0	207	data
+Lesson.res	237		6011	1	0	356	data
+Lesson.res	238		6012	1	0	229	data
+Lesson.res	239		6013	1	0	257	data
+Lesson.res	240		6014	1	0	221	data
+Lesson.res	241		6015	1	0	299	data
+Lesson.res	242		6016	1	0	278	data
+Lesson.res	243		6017	1	0	214	data
+Lesson.res	244		6018	1	0	174	data
+Lesson.res	245		6019	1	0	307	data
+Lesson.res	246		6020	1	0	253	data
+Lesson.res	247		6021	1	0	217	data
+Lesson.res	248		6022	1	0	237	data
+Lesson.res	249		6023	1	0	289	data
+Lesson.res	250		6024	1	0	253	data
+Lesson.res	251		6025	1	0	217	data
+Lesson.res	252		6026	1	0	266	data
+Lesson.res	253		6027	1	0	261	data
+Lesson.res	254		6028	1	0	225	data
+Lesson.res	255		6029	1	0	290	data
+Lesson.res	256		6030	1	0	245	data
+Lesson.res	257		6031	1	0	206	data
+Lesson.res	258		6032	1	0	180	data
+Lesson.res	259		6033	1	0	286	data
+Lesson.res	260		6034	1	0	259	data
+Lesson.res	261		6035	1	0	218	data
+Lesson.res	262		6036	1	0	297	data
+Lesson.res	263		6037	1	0	290	data
+Lesson.res	264		6038	1	0	206	data
+Lesson.res	265		6039	1	0	300	data
+Lesson.res	266		6040	1	0	363	data
+Lesson.res	267		6041	1	0	259	data
+Lesson.res	268		6042	1	0	220	data
+Lesson.res	269		6043	1	0	244	data
+Lesson.res	270		6044	1	0	293	data
+Lesson.res	271		6045	1	0	326	data
+Lesson.res	272		6046	1	0	212	data
+Lesson.res	273		6047	1	0	173	data
+Lesson.res	274		6048	1	0	287	data
+Lesson.res	275		6049	1	0	264	data
+Lesson.res	276		6050	1	0	221	data
+Lesson.res	277		6051	1	0	295	data
+Lesson.res	278		6052	1	0	316	data
+Lesson.res	279		6053	1	0	210	data
+Lesson.res	280		6054	1	0	349	data
+Lesson.res	281		6055	1	0	183	data
+Lesson.res	282		6056	1	0	292	data
+Lesson.res	283		6057	1	0	263	data
+Lesson.res	284		6058	1	0	222	data
+Lesson.res	285		6059	1	0	296	data
+Lesson.res	286		6060	1	0	274	data
+Lesson.res	287		6061	1	0	215	data
+Lesson.res	288		6062	1	0	284	data
+Lesson.res	289		6063	1	0	262	data
+Lesson.res	290		6064	1	0	219	data
+Lesson.res	291		6065	1	0	253	data
+Lesson.res	292		6066	1	0	306	data
+Lesson.res	293		6067	1	0	303	data
+Lesson.res	294		6068	1	0	214	data
+Lesson.res	295		6069	1	0	307	data
+Lesson.res	296		6070	1	0	160	data
+Lesson.res	297		6071	1	0	459	data
+Lesson.res	298		6072	1	0	290	data
+Lesson.res	299		6073	1	0	260	data
+Lesson.res	300		6074	1	0	217	data
+Lesson.res	301		6075	1	0	369	data
+Lesson.res	302		6076	1	0	306	data
+Lesson.res	303		6077	1	0	241	data
+Lesson.res	304		6078	1	0	240	data
+Lesson.res	305		6079	1	0	268	data
+Lesson.res	306		6080	1	0	255	data
+Lesson.res	307		6081	1	0	320	data
+Lesson.res	308		6082	1	0	323	data
+Lesson.res	309		6083	1	0	228	data
+Lesson.res	310		6084	1	0	191	data
+Lesson.res	311		6085	1	0	249	data
+Lesson.res	312		6086	1	0	303	data
+Lesson.res	313		6087	1	0	264	data
+Lesson.res	314		6088	1	0	248	data
+Lesson.res	315		6089	1	0	259	data
+Lesson.res	316		6090	1	0	304	data
+Lesson.res	317		6091	1	0	306	data
+Lesson.res	318		6092	1	0	213	data
+Lesson.res	319		6093	1	0	251	data
+Lesson.res	320		6094	1	0	203	data
+Lesson.res	321		6095	1	0	285	data
+Lesson.res	322		6096	1	0	303	data
+Lesson.res	323		6097	1	0	230	data
+Lesson.res	324		6098	1	0	240	data
+Lesson.res	325		6099	1	0	251	data
+Lesson.res	326		6100	1	0	258	data
+Lesson.res	327		6101	1	0	210	data
+Lesson.res	328		6102	1	0	295	data
+Lesson.res	329		6103	1	0	248	data
+Lesson.res	330		6104	1	0	226	data
+Lesson.res	331		6105	1	0	252	data
+Lesson.res	332		6106	1	0	396	data
+Lesson.res	333		6107	1	0	208	data
+Lesson.res	334		6108	1	0	177	data
+Lesson.res	335		6109	1	0	285	data
+Lesson.res	336		6110	1	0	329	data
+Lesson.res	337		6111	1	0	239	data
+Lesson.res	338		6112	1	0	220	data
+Lesson.res	339		6113	1	0	263	data
+Lesson.res	340		6114	1	0	271	data
+Lesson.res	341		6115	1	0	292	data
+Lesson.res	342		6116	1	0	214	data
+Lesson.res	343		6117	1	0	240	data
+Lesson.res	344		6118	1	0	236	data
+Lesson.res	345		6119	1	0	219	data
+Lesson.res	346		6120	1	0	257	data
+Lesson.res	347		6121	1	0	308	data
+Lesson.res	348		6122	1	0	206	data
+Lesson.res	349		6123	1	0	276	data
+Lesson.res	350		6124	1	0	313	data
+Lesson.res	351		6125	1	0	357	data
+Lesson.res	352		6126	1	0	239	data
+Lesson.res	353		6127	1	0	257	data
+Lesson.res	354		6128	1	0	240	data
+Lesson.res	355		6129	1	0	294	data
+Lesson.res	356		6130	1	0	206	data
+Lesson.res	357		6131	1	0	239	data
+Lesson.res	358		6132	1	0	249	data
+Lesson.res	359		6133	1	0	202	data
+Lesson.res	360		6134	1	0	267	data
+Lesson.res	361		6135	1	0	262	data
+Lesson.res	362		6136	1	0	291	data
+Lesson.res	363		6137	1	0	213	data
+Lesson.res	364		6138	1	0	265	data
+Lesson.res	365		6139	1	0	200	data
+Lesson.res	366		6140	1	0	266	data
+Lesson.res	367		6141	1	0	237	data
+Lesson.res	368		6142	1	0	220	data
+Lesson.res	369		6143	1	0	263	data
+Lesson.res	370		6144	1	0	277	data
+Lesson.res	371		6145	1	0	206	data
+Lesson.res	372		6146	1	0	233	data
+Lesson.res	373		6147	1	0	233	data
+Lesson.res	374		6148	1	0	220	data
+Lesson.res	375		6149	1	0	269	data
+Lesson.res	376		6150	1	0	269	data
+Lesson.res	377		6151	1	0	217	data
+Lesson.res	378		6152	1	0	270	data
+Lesson.res	379		6153	1	0	257	data
+Lesson.res	380		6154	1	0	250	data
+Lesson.res	381		6155	1	0	240	data
+Lesson.res	382		6156	1	0	244	data
+Lesson.res	383		6157	1	0	220	data
+Lesson.res	384		6158	1	0	263	data
+Lesson.res	385		6159	1	0	256	data
+Lesson.res	386		6160	1	0	293	data
+Lesson.res	387		6161	1	0	216	data
+Lesson.res	388		6162	1	0	186	data
+Lesson.res	389		6163	1	0	314	data
+Lesson.res	390		6164	1	0	237	data
+Lesson.res	391		6165	1	0	218	data
+Lesson.res	392		6166	1	0	263	data
+Lesson.res	393		6167	1	0	297	data
+Lesson.res	394		6168	1	0	217	data
+Lesson.res	395		6169	1	0	263	data
+Lesson.res	396		6170	1	0	245	data
+Lesson.res	397		6171	1	0	228	data
+Lesson.res	398		6172	1	0	316	data
+Lesson.res	399		6173	1	0	291	data
+Lesson.res	400		6174	1	0	214	data
+Lesson.res	401		6175	1	0	178	data
+Lesson.res	402		6176	1	0	221	data
+Lesson.res	403		6177	1	0	257	data
+Lesson.res	404		6178	1	0	266	data
+Lesson.res	405		6179	1	0	242	data
+Lesson.res	406		6180	1	0	232	data
+Lesson.res	407		6181	1	0	214	data
+Lesson.res	408		6182	1	0	289	data
+Lesson.res	409		6183	1	0	870	data
+Lesson.res	410		6184	1	0	421	data
+Lesson.res	411		6185	1	0	374	data
+Lesson.res	412		6186	1	0	371	data
+Lesson.res	413		6187	1	0	249	data
+Lesson.res	414		6188	1	0	283	data
+Lesson.res	415		6189	1	0	350	data
+Lesson.res	416		6190	1	0	333	data
+Lesson.res	417		6191	1	0	290	data
+Lesson.res	418		6192	1	0	377	data
+Lesson.res	419		6193	1	0	345	data
+Lesson.res	420		6194	1	0	313	data
+Lesson.res	421		6195	1	0	310	data
+Lesson.res	422		6196	1	0	294	data
+Lesson.res	423		6197	1	0	313	data
+Lesson.res	424		6198	1	0	212	data
+Lesson.res	425		6199	1	0	222	data
+Lesson.res	426		6200	1	0	308	data
+Lesson.res	427		6201	1	0	404	data
+Lesson.res	428		6202	1	0	267	data
+Lesson.res	429		6203	1	0	316	data
+Lesson.res	430		6204	1	0	375	data
+Lesson.res	431		6205	1	0	261	data
+Lesson.res	432		6206	1	0	250	data
+Lesson.res	433		6207	1	0	283	data
+Lesson.res	434		6208	1	0	229	data
+Lesson.res	435		6209	1	0	283	data
+Lesson.res	436		6210	1	0	287	data
+Lesson.res	437		6211	1	0	333	data
+Lesson.res	438		6212	1	0	324	data
+Lesson.res	439		6213	1	0	374	data
+Lesson.res	440		6214	1	0	301	data
+Lesson.res	441		6215	1	0	345	data
+Lesson.res	442		6216	1	0	283	data
+Lesson.res	443		6217	1	0	277	data
+Lesson.res	444		6218	1	0	358	data
+Lesson.res	445		6219	1	0	308	data
+Lesson.res	446		6220	1	0	329	data
+Lesson.res	447		6221	1	0	341	data
+Lesson.res	448		6222	1	0	288	data
+Lesson.res	449		6223	1	0	284	data
+Lesson.res	450		6224	1	0	300	data
+Lesson.res	451		8000	1	0	543	data
+Lesson.res	452		8001	1	0	409	data
+Lesson.res	453		8002	1	0	289	data
+Lesson.res	454		8003	1	0	357	data
+Lesson.res	455		8004	1	0	297	data
+Lesson.res	456		8005	1	0	263	data
+Lesson.res	457		8006	1	0	268	data
+Lesson.res	458		8007	1	0	460	data
+Lesson.res	459		8008	1	0	263	data
+Lesson.res	460		8009	1	0	290	data
+Lesson.res	461		8010	1	0	277	data
+Lesson.res	462		8011	1	0	280	data
+Lesson.res	463		8012	1	0	232	data
+Lesson.res	464		8013	1	0	275	data
+Lesson.res	465		8014	1	0	259	data
+Lesson.res	466		8015	1	0	387	data
+Lesson.res	467		8016	1	0	318	data
+Lesson.res	468		8017	1	0	284	data
+Lesson.res	469		8018	1	0	249	data
+Lesson.res	470		8019	1	0	223	data
+Lesson.res	471		8020	1	0	317	data
+Lesson.res	472		8021	1	0	271	data
+Lesson.res	473		8022	1	0	267	data
+Lesson.res	474		8024	1	0	371	data
+Lesson.res	475		8025	1	0	263	data
+Lesson.res	476		8026	1	0	358	data
+Lesson.res	477		8027	1	0	258	data
+Lesson.res	478		8028	1	0	183	data
+Lesson.res	479		8029	1	0	300	data
+Lesson.res	480		8030	1	0	246	data
+Lesson.res	481		8031	1	0	274	data
+Lesson.res	482		8032	1	0	321	data
+Lesson.res	483		8033	1	0	445	data
+Lesson.res	484		8034	1	0	222	data
+Lesson.res	485		8035	1	0	398	data
+Lesson.res	486		8036	1	0	346	data
+Lesson.res	487		8037	1	0	378	data
+Lesson.res	488		8038	1	0	297	data
+Lesson.res	489		8039	1	0	512	data
+Lesson.res	490		8040	1	0	223	data
+Lesson.res	491		8041	1	0	381	data
+Lesson.res	492		8042	1	0	201	data
+Lesson.res	493		8043	1	0	399	data
+Lesson.res	494		8044	1	0	169	data
+Lesson.res	495		8045	1	0	464	data
+Lesson.res	496		8046	1	0	285	data
+Lesson.res	497		8047	1	0	300	data
+Lesson.res	498		8048	1	0	315	data
+Lesson.res	499		8049	1	0	327	data
+Lesson.res	500		8050	1	0	253	data
+Lesson.res	501		8051	1	0	336	data
+Lesson.res	502		8052	1	0	306	data
+Lesson.res	503		8053	1	0	330	data
+Lesson.res	504		8054	1	0	260	data
+Lesson.res	505		8055	1	0	239	data
+Lesson.res	506		8056	1	0	296	data
+Lesson.res	507		8057	1	0	231	data
+Lesson.res	508		8058	1	0	286	data
+Lesson.res	509		8059	1	0	307	data
+Lesson.res	510		8060	1	0	252	data
+Lesson.res	511		8061	1	0	306	data
+Lesson.res	512		8062	1	0	301	data
+Lesson.res	513		8063	1	0	234	data
+Lesson.res	514		8064	1	0	333	data
+Lesson.res	515		8065	1	0	311	data
+Lesson.res	516		8066	1	0	296	data
+Lesson.res	517		8067	1	0	261	data
+Lesson.res	518		9271	1	0	387	data
+Lesson.res	519		9272	1	0	389	data
+Lesson.res	520		8500	1	0	192	data
+Lesson.res	521		8501	1	0	194	data
+Lesson.res	522		8600	1	0	242	data
+Lesson.res	523		8601	1	0	205	data
+Lesson.res	524		8602	1	0	233	data
+Lesson.res	525		8700	1	0	217	data
+Lesson.res	526		8701	1	0	197	data
+Lesson.res	527		8702	1	0	215	data
+Practice.res	0	A-MAIN		1	3	322	data
+Practice.res	1	A-ASTRO		1	3	426	data
+Practice.res	2	A-ASTEROID		1	3	2137	data
+Practice.res	3	A-BIGBANG		1	3	2807	data
+Practice.res	4	A-BLKHOLE		1	3	1825	data
+Practice.res	5	A-COMETS		1	3	2814	data
+Practice.res	6	A-EARTH		1	3	2567	data
+Practice.res	7	A-HOWLONG		1	3	1325	data
+Practice.res	8	A-JUPITER		1	3	2078	data
+Practice.res	9	A-MARS		1	3	1989	data
+Practice.res	10	A-MERCURY		1	3	1592	data
+Practice.res	11	A-MILKWAY		1	3	2598	data
+Practice.res	12	A-MOON		1	3	2032	data
+Practice.res	13	A-NEPTUNE		1	3	1456	data
+Practice.res	14	A-PLUTO		1	3	1628	data
+Practice.res	15	A-SATURN		1	3	1886	data
+Practice.res	16	A-SUN		1	3	2284	data
+Practice.res	17	A-TIMETRAV		1	3	1633	data
+Practice.res	18	A-URANUS		1	3	1007	data
+Practice.res	19	A-VENUS		1	3	1336	data
+Practice.res	20	A-ENGLISH		1	3	1242	data
+Practice.res	21	A-WORD-A-B		1	3	5506	data
+Practice.res	22	A-WORD-C		1	3	5584	data
+Practice.res	23	A-WORD-D-E		1	3	5422	data
+Practice.res	24	A-WORD-F-G		1	3	4280	data
+Practice.res	25	A-WORD-H-I		1	3	6109	data
+Practice.res	26	A-WORD-J-L		1	3	5202	data
+Practice.res	27	A-WORD-M-N		1	3	4980	data
+Practice.res	28	A-WORD-O-P		1	3	4883	data
+Practice.res	29	A-WORD-Q-R		1	3	4667	data
+Practice.res	30	A-WORD-S-T		1	3	6259	data
+Practice.res	31	A-WORD-U-V		1	3	5435	data
+Practice.res	32	A-WORD-W-Z		1	3	4909	data
+Practice.res	33	A-WORD-REP1		1	3	503	data
+Practice.res	34	A-WORD-REP2		1	3	451	data
+Practice.res	35	A-WORD-REP3		1	3	376	data
+Practice.res	36	A-WORD-LFT1		1	3	266	data
+Practice.res	37	A-WORD-LFT2		1	3	216	data
+Practice.res	38	A-WORD-LFT3		1	3	253	data
+Practice.res	39	A-WORD-LFT4		1	3	233	data
+Practice.res	40	A-WORD-LFT5		1	3	239	data
+Practice.res	41	A-WORD-LFT6		1	3	238	data
+Practice.res	42	A-WORD-RT1		1	3	154	data
+Practice.res	43	A-WORD-RT2		1	3	145	data
+Practice.res	44	A-WORD-RT3		1	3	151	data
+Practice.res	45	A-WORD-RT4		1	3	185	data
+Practice.res	46	A-WORD-RT5		1	3	133	data
+Practice.res	47	A-WORD-ALT1		1	3	364	data
+Practice.res	48	A-WORD-ALT2		1	3	324	data
+Practice.res	49	A-WORD-ALT3		1	3	250	data
+Practice.res	50	A-WORD-ALT4		1	3	324	data
+Practice.res	51	A-WORD-HOM1		1	3	595	data
+Practice.res	52	A-WORD-HOM2		1	3	491	data
+Practice.res	53	A-WORD-HOM3		1	3	1407	data
+Practice.res	54	A-WORD-HOM4		1	3	1257	data
+Practice.res	55	A-WORD-HOM5		1	3	1981	data
+Practice.res	56	A-WORD-HOM6		1	3	1461	data
+Practice.res	57	A-WORD-PAL		1	3	216	data
+Practice.res	58	A-FICTION		1	3	371	data
+Practice.res	59	A-ALADDIN		1	3	2562	data
+Practice.res	60	A-BLKBTY		1	3	2606	data
+Practice.res	61	A-CALLOTW		1	3	2655	data
+Practice.res	62	A-GARDEN		1	3	2751	data
+Practice.res	63	A-HUCK		1	3	2598	data
+Practice.res	64	A-KIDNAP		1	3	2707	data
+Practice.res	65	A-MADO		1	3	2977	data
+Practice.res	66	A-MOGLI		1	3	2840	data
+Practice.res	67	A-REDBADGE		1	3	2897	data
+Practice.res	68	A-ROBCAR		1	3	2771	data
+Practice.res	69	A-TI		1	3	2793	data
+Practice.res	70	A-TOMSAW		1	3	2730	data
+Practice.res	71	A-FOLKLORE		1	3	615	data
+Practice.res	72	A-COYOTE		1	3	3438	data
+Practice.res	73	A-GLOOSCAP		1	3	4578	data
+Practice.res	74	A-GODLEFT		1	3	1854	data
+Practice.res	75	A-GODMOON		1	3	2259	data
+Practice.res	76	A-HOWLAND		1	3	1664	data
+Practice.res	77	A-KELPIE		1	3	1841	data
+Practice.res	78	A-LAIDLEY		1	3	2972	data
+Practice.res	79	A-MAYANWR1		1	3	2819	data
+Practice.res	80	A-MAYANWR2		1	3	3668	data
+Practice.res	81	A-MISSTREA		1	3	3458	data
+Practice.res	82	A-TAAROA		1	3	3141	data
+Practice.res	83	A-TALEEGGS		1	3	2538	data
+Practice.res	84	A-WHYDEATH		1	3	1131	data
+Practice.res	85	A-HISTDOCS		1	3	1128	data
+Practice.res	86	A-BILRGHTS		1	3	3076	data
+Practice.res	87	A-C-I1-2		1	3	2371	data
+Practice.res	88	A-C-I3-5		1	3	3535	data
+Practice.res	89	A-C-I6-7		1	3	2663	data
+Practice.res	90	A-C-I8		1	3	2698	data
+Practice.res	91	A-C-I9-10		1	3	2555	data
+Practice.res	92	A-C-II-1		1	3	3842	data
+Practice.res	93	A-CII2III3		1	3	4450	data
+Practice.res	94	A-CIV-VII		1	3	4679	data
+Practice.res	95	A-DECINDP1		1	3	4141	data
+Practice.res	96	A-DECINDP2		1	3	4269	data
+Practice.res	97	A-EMANCIP		1	3	3799	data
+Practice.res	98	A-MTWAIN1		1	3	2500	data
+Practice.res	99	A-MTWAIN2		1	3	3646	data
+Practice.res	100	A-NIXON1		1	3	2889	data
+Practice.res	101	A-NIXON2		1	3	2231	data
+Practice.res	102	A-NIXON3		1	3	3800	data
+Practice.res	103	A-NIXON4		1	3	3085	data
+Practice.res	104	A-PATHENRY		1	3	1971	data
+Practice.res	105	A-REBEL		1	3	2819	data
+Practice.res	106	A-JOBSRCH		1	3	310	data
+Practice.res	107	A-ACTWORDS		1	3	1047	data
+Practice.res	108	A-HOWTOHAV		1	3	4194	data
+Practice.res	109	A-INTTECHS		1	3	3321	data
+Practice.res	110	A-RECOMMS		1	3	3498	data
+Practice.res	111	A-REJECT		1	3	2120	data
+Practice.res	112	A-RULES		1	3	4212	data
+Practice.res	113	A-POETRY		1	3	300	data
+Practice.res	114	A-AFTHILL		1	3	368	data
+Practice.res	115	A-BEDSUMM		1	3	452	data
+Practice.res	116	A-BLACKSM		1	3	1674	data
+Practice.res	117	A-FOGLOST		1	3	405	data
+Practice.res	118	A-LISTEN		1	3	1435	data
+Practice.res	119	A-OWLPUSS		1	3	1174	data
+Practice.res	120	A-REQUIEM		1	3	322	data
+Practice.res	121	A-SEAFEVER		1	3	814	data
+Practice.res	122	A-SONNET		1	3	687	data
+Practice.res	123	A-TIGER		1	3	839	data
+Practice.res	124	A-RAINFRST		1	3	397	data
+Practice.res	125	A-AMAZONIA		1	3	1455	data
+Practice.res	126	A-ANTEATER		1	3	965	data
+Practice.res	127	A-BALANCE		1	3	1831	data
+Practice.res	128	A-BATS		1	3	1222	data
+Practice.res	129	A-BOA		1	3	710	data
+Practice.res	130	A-DISTREAS		1	3	2297	data
+Practice.res	131	A-FROGS		1	3	1642	data
+Practice.res	132	A-LAYERS		1	3	1831	data
+Practice.res	133	A-MONKEYS		1	3	3377	data
+Practice.res	134	A-OCELOT		1	3	1224	data
+Practice.res	135	A-RFBIRDS		1	3	1522	data
+Practice.res	136	A-SLOTH		1	3	916	data
+Practice.res	137	A-TAPIR		1	3	833	data
+Practice.res	138	A-TENKEY		1	3	99	data
+Practice.res	139	A-NUMBER1		1	3	197	data
+Practice.res	140	A-NUMBER2		1	3	503	data
+Practice.res	141	A-NUMBER3		1	3	422	data
+Practice.res	142	A-TESTS		1	3	109	data
+Practice.res	143	A-TESTADV		1	3	2203	data
+Practice.res	144	A-TESTBEG		1	3	1715	data
+Practice.res	145	A-TESTINT		1	3	2583	data
+Practice.res	146	8-MAIN		1	3	322	data
+Practice.res	147	8-ASTRO		1	3	426	data
+Practice.res	148	8-ASTEROID		1	3	2137	data
+Practice.res	149	8-BIGBANG		1	3	2807	data
+Practice.res	150	8-BLKHOLE		1	3	1825	data
+Practice.res	151	8-COMETS		1	3	2814	data
+Practice.res	152	8-EARTH		1	3	2567	data
+Practice.res	153	8-HOWLONG		1	3	1325	data
+Practice.res	154	8-JUPITER		1	3	2078	data
+Practice.res	155	8-MARS		1	3	1989	data
+Practice.res	156	8-MERCURY		1	3	1592	data
+Practice.res	157	8-MILKWAY		1	3	2598	data
+Practice.res	158	8-MOON		1	3	2032	data
+Practice.res	159	8-NEPTUNE		1	3	1456	data
+Practice.res	160	8-PLUTO		1	3	1628	data
+Practice.res	161	8-SATURN		1	3	1886	data
+Practice.res	162	8-SUN		1	3	2284	data
+Practice.res	163	8-TIMETRAV		1	3	1633	data
+Practice.res	164	8-URANUS		1	3	1007	data
+Practice.res	165	8-VENUS		1	3	1336	data
+Practice.res	166	8-ENGLISH		1	3	1242	data
+Practice.res	167	8-WORD-A-B		1	3	5506	data
+Practice.res	168	8-WORD-C		1	3	5584	data
+Practice.res	169	8-WORD-D-E		1	3	5422	data
+Practice.res	170	8-WORD-F-G		1	3	4280	data
+Practice.res	171	8-WORD-H-I		1	3	6109	data
+Practice.res	172	8-WORD-J-L		1	3	5202	data
+Practice.res	173	8-WORD-M-N		1	3	4980	data
+Practice.res	174	8-WORD-O-P		1	3	4883	data
+Practice.res	175	8-WORD-Q-R		1	3	4667	data
+Practice.res	176	8-WORD-S-T		1	3	6259	data
+Practice.res	177	8-WORD-U-V		1	3	5435	data
+Practice.res	178	8-WORD-W-Z		1	3	4909	data
+Practice.res	179	8-WORD-REP1		1	3	503	data
+Practice.res	180	8-WORD-REP2		1	3	451	data
+Practice.res	181	8-WORD-REP3		1	3	376	data
+Practice.res	182	8-WORD-LFT1		1	3	266	data
+Practice.res	183	8-WORD-LFT2		1	3	216	data
+Practice.res	184	8-WORD-LFT3		1	3	253	data
+Practice.res	185	8-WORD-LFT4		1	3	233	data
+Practice.res	186	8-WORD-LFT5		1	3	239	data
+Practice.res	187	8-WORD-LFT6		1	3	238	data
+Practice.res	188	8-WORD-RT1		1	3	154	data
+Practice.res	189	8-WORD-RT2		1	3	145	data
+Practice.res	190	8-WORD-RT3		1	3	151	data
+Practice.res	191	8-WORD-RT4		1	3	185	data
+Practice.res	192	8-WORD-RT5		1	3	133	data
+Practice.res	193	8-WORD-ALT1		1	3	364	data
+Practice.res	194	8-WORD-ALT2		1	3	324	data
+Practice.res	195	8-WORD-ALT3		1	3	250	data
+Practice.res	196	8-WORD-ALT4		1	3	324	data
+Practice.res	197	8-WORD-HOM1		1	3	595	data
+Practice.res	198	8-WORD-HOM2		1	3	491	data
+Practice.res	199	8-WORD-HOM3		1	3	1407	data
+Practice.res	200	8-WORD-HOM4		1	3	1257	data
+Practice.res	201	8-WORD-HOM5		1	3	1981	data
+Practice.res	202	8-WORD-HOM6		1	3	1461	data
+Practice.res	203	8-WORD-PAL		1	3	216	data
+Practice.res	204	8-FICTION		1	3	371	data
+Practice.res	205	8-ALADDIN		1	3	2562	data
+Practice.res	206	8-BLKBTY		1	3	2606	data
+Practice.res	207	8-CALLOTW		1	3	2655	data
+Practice.res	208	8-GARDEN		1	3	2751	data
+Practice.res	209	8-HUCK		1	3	2598	data
+Practice.res	210	8-KIDNAP		1	3	2707	data
+Practice.res	211	8-MADO		1	3	2977	data
+Practice.res	212	8-MOGLI		1	3	2840	data
+Practice.res	213	8-REDBADGE		1	3	2897	data
+Practice.res	214	8-ROBCAR		1	3	2771	data
+Practice.res	215	8-TI		1	3	2793	data
+Practice.res	216	8-TOMSAW		1	3	2730	data
+Practice.res	217	8-FOLKLORE		1	3	615	data
+Practice.res	218	8-COYOTE		1	3	3438	data
+Practice.res	219	8-GLOOSCAP		1	3	4578	data
+Practice.res	220	8-GODLEFT		1	3	1854	data
+Practice.res	221	8-GODMOON		1	3	2259	data
+Practice.res	222	8-HOWLAND		1	3	1664	data
+Practice.res	223	8-KELPIE		1	3	1841	data
+Practice.res	224	8-LAIDLEY		1	3	2972	data
+Practice.res	225	8-MAYANWR1		1	3	2819	data
+Practice.res	226	8-MAYANWR2		1	3	3668	data
+Practice.res	227	8-MISSTREA		1	3	3458	data
+Practice.res	228	8-TAAROA		1	3	3141	data
+Practice.res	229	8-TALEEGGS		1	3	2538	data
+Practice.res	230	8-WHYDEATH		1	3	1131	data
+Practice.res	231	8-HISTDOCS		1	3	1128	data
+Practice.res	232	8-BILRGHTS		1	3	3076	data
+Practice.res	233	8-C-I1-2		1	3	2371	data
+Practice.res	234	8-C-I3-5		1	3	3535	data
+Practice.res	235	8-C-I6-7		1	3	2663	data
+Practice.res	236	8-C-I8		1	3	2698	data
+Practice.res	237	8-C-I9-10		1	3	2555	data
+Practice.res	238	8-C-II-1		1	3	3842	data
+Practice.res	239	8-CII2III3		1	3	4450	data
+Practice.res	240	8-CIV-VII		1	3	4679	data
+Practice.res	241	8-DECINDP1		1	3	4141	data
+Practice.res	242	8-DECINDP2		1	3	4269	data
+Practice.res	243	8-EMANCIP		1	3	3799	data
+Practice.res	244	8-MTWAIN1		1	3	2500	data
+Practice.res	245	8-MTWAIN2		1	3	3646	data
+Practice.res	246	8-NIXON1		1	3	2889	data
+Practice.res	247	8-NIXON2		1	3	2231	data
+Practice.res	248	8-NIXON3		1	3	3800	data
+Practice.res	249	8-NIXON4		1	3	3085	data
+Practice.res	250	8-PATHENRY		1	3	1971	data
+Practice.res	251	8-REBEL		1	3	2819	data
+Practice.res	252	8-JOBSRCH		1	3	310	data
+Practice.res	253	8-ACTWORDS		1	3	1047	data
+Practice.res	254	8-HOWTOHAV		1	3	4194	data
+Practice.res	255	8-INTTECHS		1	3	3321	data
+Practice.res	256	8-RECOMMS		1	3	3498	data
+Practice.res	257	8-REJECT		1	3	2120	data
+Practice.res	258	8-RULES		1	3	4212	data
+Practice.res	259	8-POETRY		1	3	300	data
+Practice.res	260	8-AFTHILL		1	3	368	data
+Practice.res	261	8-BEDSUMM		1	3	452	data
+Practice.res	262	8-BLACKSM		1	3	1674	data
+Practice.res	263	8-FOGLOST		1	3	405	data
+Practice.res	264	8-LISTEN		1	3	1435	data
+Practice.res	265	8-OWLPUSS		1	3	1174	data
+Practice.res	266	8-REQUIEM		1	3	322	data
+Practice.res	267	8-SEAFEVER		1	3	814	data
+Practice.res	268	8-SONNET		1	3	687	data
+Practice.res	269	8-TIGER		1	3	839	data
+Practice.res	270	8-RAINFRST		1	3	397	data
+Practice.res	271	8-AMAZONIA		1	3	1455	data
+Practice.res	272	8-ANTEATER		1	3	965	data
+Practice.res	273	8-BALANCE		1	3	1831	data
+Practice.res	274	8-BATS		1	3	1222	data
+Practice.res	275	8-BOA		1	3	710	data
+Practice.res	276	8-DISTREAS		1	3	2297	data
+Practice.res	277	8-FROGS		1	3	1642	data
+Practice.res	278	8-LAYERS		1	3	1831	data
+Practice.res	279	8-MONKEYS		1	3	3377	data
+Practice.res	280	8-OCELOT		1	3	1224	data
+Practice.res	281	8-RFBIRDS		1	3	1522	data
+Practice.res	282	8-SLOTH		1	3	916	data
+Practice.res	283	8-TAPIR		1	3	833	data
+Practice.res	284	8-TENKEY		1	3	99	data
+Practice.res	285	8-NUMBER1		1	3	197	data
+Practice.res	286	8-NUMBER2		1	3	503	data
+Practice.res	287	8-NUMBER3		1	3	422	data
+Practice.res	288	8-TESTS		1	3	109	data
+Practice.res	289	8-TESTADV		1	3	2203	data
+Practice.res	290	8-TESTBEG		1	3	1715	data
+Practice.res	291	8-TESTINT		1	3	2583	data
+Practice.res	292	13-MAIN		1	3	322	data
+Practice.res	293	13-ASTRO		1	3	426	data
+Practice.res	294	13-ASTEROID		1	3	2137	data
+Practice.res	295	13-BIGBANG		1	3	2807	data
+Practice.res	296	13-BLKHOLE		1	3	1825	data
+Practice.res	297	13-COMETS		1	3	2814	data
+Practice.res	298	13-EARTH		1	3	2567	data
+Practice.res	299	13-HOWLONG		1	3	1325	data
+Practice.res	300	13-JUPITER		1	3	2078	data
+Practice.res	301	13-MARS		1	3	1989	data
+Practice.res	302	13-MERCURY		1	3	1592	data
+Practice.res	303	13-MILKWAY		1	3	2598	data
+Practice.res	304	13-MOON		1	3	2032	data
+Practice.res	305	13-NEPTUNE		1	3	1456	data
+Practice.res	306	13-PLUTO		1	3	1628	data
+Practice.res	307	13-SATURN		1	3	1886	data
+Practice.res	308	13-SUN		1	3	2284	data
+Practice.res	309	13-TIMETRAV		1	3	1633	data
+Practice.res	310	13-URANUS		1	3	1007	data
+Practice.res	311	13-VENUS		1	3	1336	data
+Practice.res	312	13-ENGLISH		1	3	1242	data
+Practice.res	313	13-WORD-A-B		1	3	5506	data
+Practice.res	314	13-WORD-C		1	3	5584	data
+Practice.res	315	13-WORD-D-E		1	3	5422	data
+Practice.res	316	13-WORD-F-G		1	3	4280	data
+Practice.res	317	13-WORD-H-I		1	3	6109	data
+Practice.res	318	13-WORD-J-L		1	3	5202	data
+Practice.res	319	13-WORD-M-N		1	3	4980	data
+Practice.res	320	13-WORD-O-P		1	3	4883	data
+Practice.res	321	13-WORD-Q-R		1	3	4667	data
+Practice.res	322	13-WORD-S-T		1	3	6259	data
+Practice.res	323	13-WORD-U-V		1	3	5435	data
+Practice.res	324	13-WORD-W-Z		1	3	4909	data
+Practice.res	325	13-WORD-REP1		1	3	503	data
+Practice.res	326	13-WORD-REP2		1	3	451	data
+Practice.res	327	13-WORD-REP3		1	3	376	data
+Practice.res	328	13-WORD-LFT1		1	3	266	data
+Practice.res	329	13-WORD-LFT2		1	3	216	data
+Practice.res	330	13-WORD-LFT3		1	3	253	data
+Practice.res	331	13-WORD-LFT4		1	3	233	data
+Practice.res	332	13-WORD-LFT5		1	3	239	data
+Practice.res	333	13-WORD-LFT6		1	3	238	data
+Practice.res	334	13-WORD-RT1		1	3	154	data
+Practice.res	335	13-WORD-RT2		1	3	145	data
+Practice.res	336	13-WORD-RT3		1	3	151	data
+Practice.res	337	13-WORD-RT4		1	3	185	data
+Practice.res	338	13-WORD-RT5		1	3	133	data
+Practice.res	339	13-WORD-ALT1		1	3	364	data
+Practice.res	340	13-WORD-ALT2		1	3	324	data
+Practice.res	341	13-WORD-ALT3		1	3	250	data
+Practice.res	342	13-WORD-ALT4		1	3	324	data
+Practice.res	343	13-WORD-HOM1		1	3	595	data
+Practice.res	344	13-WORD-HOM2		1	3	491	data
+Practice.res	345	13-WORD-HOM3		1	3	1407	data
+Practice.res	346	13-WORD-HOM4		1	3	1257	data
+Practice.res	347	13-WORD-HOM5		1	3	1981	data
+Practice.res	348	13-WORD-HOM6		1	3	1461	data
+Practice.res	349	13-WORD-PAL		1	3	216	data
+Practice.res	350	13-FICTION		1	3	371	data
+Practice.res	351	13-ALADDIN		1	3	2562	data
+Practice.res	352	13-BLKBTY		1	3	2606	data
+Practice.res	353	13-CALLOTW		1	3	2655	data
+Practice.res	354	13-GARDEN		1	3	2751	data
+Practice.res	355	13-HUCK		1	3	2598	data
+Practice.res	356	13-KIDNAP		1	3	2707	data
+Practice.res	357	13-MADO		1	3	2977	data
+Practice.res	358	13-MOGLI		1	3	2840	data
+Practice.res	359	13-REDBADGE		1	3	2897	data
+Practice.res	360	13-ROBCAR		1	3	2771	data
+Practice.res	361	13-TI		1	3	2793	data
+Practice.res	362	13-TOMSAW		1	3	2730	data
+Practice.res	363	13-FOLKLORE		1	3	615	data
+Practice.res	364	13-COYOTE		1	3	3438	data
+Practice.res	365	13-GLOOSCAP		1	3	4578	data
+Practice.res	366	13-GODLEFT		1	3	1854	data
+Practice.res	367	13-GODMOON		1	3	2259	data
+Practice.res	368	13-HOWLAND		1	3	1664	data
+Practice.res	369	13-KELPIE		1	3	1841	data
+Practice.res	370	13-LAIDLEY		1	3	2972	data
+Practice.res	371	13-MAYANWR1		1	3	2819	data
+Practice.res	372	13-MAYANWR2		1	3	3668	data
+Practice.res	373	13-MISSTREA		1	3	3458	data
+Practice.res	374	13-TAAROA		1	3	3141	data
+Practice.res	375	13-TALEEGGS		1	3	2538	data
+Practice.res	376	13-WHYDEATH		1	3	1131	data
+Practice.res	377	13-HISTDOCS		1	3	1128	data
+Practice.res	378	13-BILRGHTS		1	3	3076	data
+Practice.res	379	13-C-I1-2		1	3	2371	data
+Practice.res	380	13-C-I3-5		1	3	3535	data
+Practice.res	381	13-C-I6-7		1	3	2663	data
+Practice.res	382	13-C-I8		1	3	2698	data
+Practice.res	383	13-C-I9-10		1	3	2555	data
+Practice.res	384	13-C-II-1		1	3	3842	data
+Practice.res	385	13-CII2III3		1	3	4450	data
+Practice.res	386	13-CIV-VII		1	3	4679	data
+Practice.res	387	13-DECINDP1		1	3	4141	data
+Practice.res	388	13-DECINDP2		1	3	4269	data
+Practice.res	389	13-EMANCIP		1	3	3799	data
+Practice.res	390	13-MTWAIN1		1	3	2500	data
+Practice.res	391	13-MTWAIN2		1	3	3646	data
+Practice.res	392	13-NIXON1		1	3	2889	data
+Practice.res	393	13-NIXON2		1	3	2231	data
+Practice.res	394	13-NIXON3		1	3	3800	data
+Practice.res	395	13-NIXON4		1	3	3085	data
+Practice.res	396	13-PATHENRY		1	3	1971	data
+Practice.res	397	13-REBEL		1	3	2819	data
+Practice.res	398	13-JOBSRCH		1	3	310	data
+Practice.res	399	13-ACTWORDS		1	3	1047	data
+Practice.res	400	13-HOWTOHAV		1	3	4194	data
+Practice.res	401	13-INTTECHS		1	3	3321	data
+Practice.res	402	13-RECOMMS		1	3	3498	data
+Practice.res	403	13-REJECT		1	3	2120	data
+Practice.res	404	13-RULES		1	3	4212	data
+Practice.res	405	13-POETRY		1	3	300	data
+Practice.res	406	13-AFTHILL		1	3	368	data
+Practice.res	407	13-BEDSUMM		1	3	452	data
+Practice.res	408	13-BLACKSM		1	3	1674	data
+Practice.res	409	13-FOGLOST		1	3	405	data
+Practice.res	410	13-LISTEN		1	3	1435	data
+Practice.res	411	13-OWLPUSS		1	3	1174	data
+Practice.res	412	13-REQUIEM		1	3	322	data
+Practice.res	413	13-SEAFEVER		1	3	814	data
+Practice.res	414	13-SONNET		1	3	687	data
+Practice.res	415	13-TIGER		1	3	839	data
+Practice.res	416	13-RAINFRST		1	3	397	data
+Practice.res	417	13-AMAZONIA		1	3	1455	data
+Practice.res	418	13-ANTEATER		1	3	965	data
+Practice.res	419	13-BALANCE		1	3	1831	data
+Practice.res	420	13-BATS		1	3	1222	data
+Practice.res	421	13-BOA		1	3	710	data
+Practice.res	422	13-DISTREAS		1	3	2297	data
+Practice.res	423	13-FROGS		1	3	1642	data
+Practice.res	424	13-LAYERS		1	3	1831	data
+Practice.res	425	13-MONKEYS		1	3	3377	data
+Practice.res	426	13-OCELOT		1	3	1224	data
+Practice.res	427	13-RFBIRDS		1	3	1522	data
+Practice.res	428	13-SLOTH		1	3	916	data
+Practice.res	429	13-TAPIR		1	3	833	data
+Practice.res	430	13-TENKEY		1	3	99	data
+Practice.res	431	13-NUMBER1		1	3	197	data
+Practice.res	432	13-NUMBER2		1	3	503	data
+Practice.res	433	13-NUMBER3		1	3	422	data
+Practice.res	434	13-TESTS		1	3	109	data
+Practice.res	435	13-TESTADV		1	3	2203	data
+Practice.res	436	13-TESTBEG		1	3	1715	data
+Practice.res	437	13-TESTINT		1	3	2583	data
+Scripts.res	0	MVCHAM		1	0	132	data
+Scripts.res	1	MVCLSRM		1	3	643	data
+Scripts.res	2	MVCREDIT		1	0	55	data
+Scripts.res	3	MVDESCTL		1	0	756	data
+Scripts.res	4	MVDESIGN		1	0	157	data
+Scripts.res	5	MVEXIT		1	0	54	data
+Scripts.res	6	MVFINPOS		1	0	101	data
+Scripts.res	7	MVGMHL		1	0	1047	data
+Scripts.res	8	MVGMMEN		1	0	1096	data
+Scripts.res	9	MVGROC		1	0	92	data
+Scripts.res	10	MVINTRO		1	0	52	data
+Scripts.res	11	MVLESCTL		1	0	936	data
+Scripts.res	12	MVLESSON		1	0	111	data
+Scripts.res	13	MVLOGCTL		1	0	400	data
+Scripts.res	14	MVLOGIN		1	0	95	data
+Scripts.res	15	MVLOGO		1	0	71	data
+Scripts.res	16	MVMEDCTR		1	0	706	data
+Scripts.res	17	MVMNMEN		1	0	1119	data
+Scripts.res	18	MVPENG		1	0	95	data
+Scripts.res	19	MVCRELAB		1	0	139	data
+Scripts.res	20	MVFLY		1	0	87	data
+Scripts.res	21	MVPRACTI		1	0	111	data
+Scripts.res	22	MVPRACTL		1	0	408	data
+Scripts.res	23	MVRACE		1	0	89	data
+Scripts.res	24	MVSPACE		1	0	91	data
+Scripts.res	25	MVSUB		1	0	87	data
+Scripts.res	26	MVTITLE		1	0	70	data
+Scripts.res	27	MVTOCLS		1	0	72	data
+Scripts.res	28	MVVCR		1	0	82	data
+Scripts.res	29	MVVCRCTL		1	0	332	data
+Scripts.res	30	MVUSRMAN		1	0	75	data
+Scripts.res	31	MVUSRCTL		1	0	437	data
+Scripts.res	32	MVSPEEDTST		1	0	117	data
+Scripts.res	33	MVSPEEDTSTCTL		1	0	114	data
+Sound.res	0		3272	6	0	146901	wav fmt=0x0055 ch=1 rate=22050 datalen=146831
+Sound.res	1		3266	6	0	38650	wav fmt=0x0055 ch=1 rate=22050 datalen=38580
+Sound.res	2		3745	6	0	85879	wav fmt=0x0055 ch=1 rate=22050 datalen=85809
+Sound.res	3		3271	6	0	12736	wav fmt=0x0055 ch=1 rate=22050 datalen=12666
+Sound.res	4	Roghw01		6	0	94764	wav fmt=0x0001 ch=1 rate=22050 datalen=94720
+Sound.res	5	Rolsw01		6	0	100652	wav fmt=0x0001 ch=1 rate=22050 datalen=100608
+Sound.res	6	Romcw01		6	0	95788	wav fmt=0x0001 ch=1 rate=22050 datalen=95744
+Sound.res	7		3329	6	0	37396	wav fmt=0x0055 ch=1 rate=22050 datalen=37326
+Sound.res	8		3281	6	0	96328	wav fmt=0x0055 ch=1 rate=22050 datalen=96258
+Sound.res	9		3282	6	0	62473	wav fmt=0x0055 ch=1 rate=22050 datalen=62403
+Sound.res	10		3746	6	0	69997	wav fmt=0x0055 ch=1 rate=22050 datalen=69927
+Sound.res	11	GameHall01		6	0	111375	wav fmt=0x0055 ch=1 rate=22050 datalen=111305
+Sound.res	12	GameHall02		6	0	87133	wav fmt=0x0055 ch=1 rate=22050 datalen=87063
+Sound.res	13	Ingaw01		6	0	72086	wav fmt=0x0055 ch=1 rate=22050 datalen=72016
+Sound.res	14	foa01		6	0	43665	wav fmt=0x0055 ch=1 rate=22050 datalen=43595
+Sound.res	15		3265	6	0	42411	wav fmt=0x0055 ch=1 rate=22050 datalen=42341
+Sound.res	16	ropgw01		6	0	32380	wav fmt=0x0055 ch=1 rate=22050 datalen=32310
+Sound.res	17		3263	6	0	54532	wav fmt=0x0055 ch=1 rate=22050 datalen=54462
+Sound.res	18	rodw01		6	0	21513	wav fmt=0x0055 ch=1 rate=22050 datalen=21443
+Sound.res	19		3264	6	0	56204	wav fmt=0x0055 ch=1 rate=22050 datalen=56134
+Sound.res	20	rospw01		6	0	21513	wav fmt=0x0055 ch=1 rate=22050 datalen=21443
+Sound.res	21		3258	6	0	50353	wav fmt=0x0055 ch=1 rate=22050 datalen=50283
+Sound.res	22	rosuw01		6	0	26529	wav fmt=0x0055 ch=1 rate=22050 datalen=26459
+Sound.res	23		3261	6	0	43247	wav fmt=0x0055 ch=1 rate=22050 datalen=43177
+Sound.res	24	rogsw01		6	0	27365	wav fmt=0x0055 ch=1 rate=22050 datalen=27295
+Sound.res	25		3259	6	0	94656	wav fmt=0x0055 ch=1 rate=22050 datalen=94586
+Sound.res	26	roclw01		6	0	31126	wav fmt=0x0055 ch=1 rate=22050 datalen=31056
+Sound.res	27		3260	6	0	47845	wav fmt=0x0055 ch=1 rate=22050 datalen=47775
+Sound.res	28	rocw01		6	0	27365	wav fmt=0x0055 ch=1 rate=22050 datalen=27295
+Sound.res	29		3287	6	0	16498	wav fmt=0x0055 ch=1 rate=22050 datalen=16428
+Sound.res	30		3288	6	0	34052	wav fmt=0x0055 ch=1 rate=22050 datalen=33982
+Sound.res	31		3289	6	0	48681	wav fmt=0x0055 ch=1 rate=22050 datalen=48611
+Sound.res	32		3290	6	0	51189	wav fmt=0x0055 ch=1 rate=22050 datalen=51119
+Sound.res	33		3291	6	0	31544	wav fmt=0x0055 ch=1 rate=22050 datalen=31474
+Sound.res	34		3292	6	0	18588	wav fmt=0x0055 ch=1 rate=22050 datalen=18518
+Sound.res	35		3293	6	0	31544	wav fmt=0x0055 ch=1 rate=22050 datalen=31474
+Sound.res	36		3294	6	0	30709	wav fmt=0x0055 ch=1 rate=22050 datalen=30639
+Sound.res	37		3295	6	0	36142	wav fmt=0x0055 ch=1 rate=22050 datalen=36072
+Sound.res	38		3296	6	0	33634	wav fmt=0x0055 ch=1 rate=22050 datalen=33564
+Sound.res	39		3297	6	0	29873	wav fmt=0x0055 ch=1 rate=22050 datalen=29803
+Sound.res	40		3298	6	0	29873	wav fmt=0x0055 ch=1 rate=22050 datalen=29803
+Sound.res	41		3299	6	0	35306	wav fmt=0x0055 ch=1 rate=22050 datalen=35236
+Sound.res	42		3300	6	0	31544	wav fmt=0x0055 ch=1 rate=22050 datalen=31474
+Sound.res	43		3301	6	0	20678	wav fmt=0x0055 ch=1 rate=22050 datalen=20608
+Sound.res	44		3763	6	0	24439	wav fmt=0x0055 ch=1 rate=22050 datalen=24369
+Sound.res	45		3764	6	0	17334	wav fmt=0x0055 ch=1 rate=22050 datalen=17264
+Sound.res	46		3765	6	0	17334	wav fmt=0x0055 ch=1 rate=22050 datalen=17264
+Sound.res	47		3302	6	0	24021	wav fmt=0x0055 ch=1 rate=22050 datalen=23951
+Sound.res	48		3303	6	0	23603	wav fmt=0x0055 ch=1 rate=22050 datalen=23533
+Sound.res	49		3304	6	0	28201	wav fmt=0x0055 ch=1 rate=22050 datalen=28131
+Sound.res	50		3305	6	0	30291	wav fmt=0x0055 ch=1 rate=22050 datalen=30221
+Sound.res	51		3306	6	0	22349	wav fmt=0x0055 ch=1 rate=22050 datalen=22279
+Sound.res	52		3307	6	0	31126	wav fmt=0x0055 ch=1 rate=22050 datalen=31056
+Sound.res	53		3308	6	0	31126	wav fmt=0x0055 ch=1 rate=22050 datalen=31056
+Sound.res	54		3309	6	0	25275	wav fmt=0x0055 ch=1 rate=22050 datalen=25205
+Sound.res	55		3310	6	0	20678	wav fmt=0x0055 ch=1 rate=22050 datalen=20608
+Sound.res	56		3311	6	0	64981	wav fmt=0x0055 ch=1 rate=22050 datalen=64911
+Sound.res	57		3312	6	0	16916	wav fmt=0x0055 ch=1 rate=22050 datalen=16846
+Sound.res	58		3313	6	0	39904	wav fmt=0x0055 ch=1 rate=22050 datalen=39834
+Sound.res	59		3314	6	0	26529	wav fmt=0x0055 ch=1 rate=22050 datalen=26459
+Sound.res	60		3315	6	0	41575	wav fmt=0x0055 ch=1 rate=22050 datalen=41505
+Sound.res	61		3316	6	0	52024	wav fmt=0x0055 ch=1 rate=22050 datalen=51954
+Sound.res	62		3317	6	0	26529	wav fmt=0x0055 ch=1 rate=22050 datalen=26459
+Sound.res	63		3318	6	0	36142	wav fmt=0x0055 ch=1 rate=22050 datalen=36072
+Sound.res	64		3319	6	0	39486	wav fmt=0x0055 ch=1 rate=22050 datalen=39416
+Sound.res	65		3320	6	0	24021	wav fmt=0x0055 ch=1 rate=22050 datalen=23951
+Sound.res	66		3321	6	0	37814	wav fmt=0x0055 ch=1 rate=22050 datalen=37744
+Sound.res	67		3322	6	0	24021	wav fmt=0x0055 ch=1 rate=22050 datalen=23951
+Sound.res	68		3325	6	0	22349	wav fmt=0x0055 ch=1 rate=22050 datalen=22279
+Sound.res	69		3323	6	0	21095	wav fmt=0x0055 ch=1 rate=22050 datalen=21025
+Sound.res	70		3324	6	0	21095	wav fmt=0x0055 ch=1 rate=22050 datalen=21025
+Sound.res	71		3326	6	0	17334	wav fmt=0x0055 ch=1 rate=22050 datalen=17264
+Sound.res	72		3327	6	0	30709	wav fmt=0x0055 ch=1 rate=22050 datalen=30639
+Sound.res	73		3328	6	0	31962	wav fmt=0x0055 ch=1 rate=22050 datalen=31892
+Sound.res	74		3578	6	0	31544	wav fmt=0x0055 ch=1 rate=22050 datalen=31474
+Sound.res	75		3579	6	0	20678	wav fmt=0x0055 ch=1 rate=22050 datalen=20608
+Sound.res	76		3580	6	0	43665	wav fmt=0x0055 ch=1 rate=22050 datalen=43595
+Sound.res	77		3331	6	0	25275	wav fmt=0x0055 ch=1 rate=22050 datalen=25205
+Sound.res	78		3332	6	0	27783	wav fmt=0x0055 ch=1 rate=22050 datalen=27713
+Sound.res	79		3333	6	0	29873	wav fmt=0x0055 ch=1 rate=22050 datalen=29803
+Sound.res	80		3334	6	0	26111	wav fmt=0x0055 ch=1 rate=22050 datalen=26041
+Sound.res	81		3335	6	0	28619	wav fmt=0x0055 ch=1 rate=22050 datalen=28549
+Sound.res	82		3336	6	0	26529	wav fmt=0x0055 ch=1 rate=22050 datalen=26459
+Sound.res	83		3337	6	0	24857	wav fmt=0x0055 ch=1 rate=22050 datalen=24787
+Sound.res	84		3338	6	0	30291	wav fmt=0x0055 ch=1 rate=22050 datalen=30221
+Sound.res	85		3389	6	0	25693	wav fmt=0x0055 ch=1 rate=22050 datalen=25623
+Sound.res	86		3390	6	0	23812	wav fmt=0x0055 ch=1 rate=22050 datalen=23742
+Sound.res	87		3391	6	0	23185	wav fmt=0x0055 ch=1 rate=22050 datalen=23115
+Sound.res	88		3392	6	0	21931	wav fmt=0x0055 ch=1 rate=22050 datalen=21861
+Sound.res	89		3393	6	0	31126	wav fmt=0x0055 ch=1 rate=22050 datalen=31056
+Sound.res	90		3394	6	0	16289	wav fmt=0x0055 ch=1 rate=22050 datalen=16219
+Sound.res	91		3395	6	0	21931	wav fmt=0x0055 ch=1 rate=22050 datalen=21861
+Sound.res	92		3396	6	0	22767	wav fmt=0x0055 ch=1 rate=22050 datalen=22697
+Sound.res	93		3397	6	0	24439	wav fmt=0x0055 ch=1 rate=22050 datalen=24369
+Sound.res	94		3398	6	0	35306	wav fmt=0x0055 ch=1 rate=22050 datalen=35236
+Sound.res	95		3399	6	0	35724	wav fmt=0x0055 ch=1 rate=22050 datalen=35654
+Sound.res	96		3400	6	0	15244	wav fmt=0x0055 ch=1 rate=22050 datalen=15174
+Sound.res	97		3340	6	0	28201	wav fmt=0x0055 ch=1 rate=22050 datalen=28131
+Sound.res	98		3341	6	0	22349	wav fmt=0x0055 ch=1 rate=22050 datalen=22279
+Sound.res	99		3342	6	0	28201	wav fmt=0x0055 ch=1 rate=22050 datalen=28131
+Sound.res	100		3343	6	0	30291	wav fmt=0x0055 ch=1 rate=22050 datalen=30221
+Sound.res	101		3344	6	0	8557	wav fmt=0x0055 ch=1 rate=22050 datalen=8487
+Sound.res	102		3345	6	0	19006	wav fmt=0x0055 ch=1 rate=22050 datalen=18936
+Sound.res	103		3346	6	0	27783	wav fmt=0x0055 ch=1 rate=22050 datalen=27713
+Sound.res	104		3347	6	0	32380	wav fmt=0x0055 ch=1 rate=22050 datalen=32310
+Sound.res	105		3348	6	0	8557	wav fmt=0x0055 ch=1 rate=22050 datalen=8487
+Sound.res	106		3349	6	0	18170	wav fmt=0x0055 ch=1 rate=22050 datalen=18100
+Sound.res	107		3350	6	0	32798	wav fmt=0x0055 ch=1 rate=22050 datalen=32728
+Sound.res	108		3351	6	0	25693	wav fmt=0x0055 ch=1 rate=22050 datalen=25623
+Sound.res	109		3352	6	0	19006	wav fmt=0x0055 ch=1 rate=22050 datalen=18936
+Sound.res	110		3353	6	0	28619	wav fmt=0x0055 ch=1 rate=22050 datalen=28549
+Sound.res	111		3354	6	0	21095	wav fmt=0x0055 ch=1 rate=22050 datalen=21025
+Sound.res	112		3355	6	0	20678	wav fmt=0x0055 ch=1 rate=22050 datalen=20608
+Sound.res	113		3356	6	0	24857	wav fmt=0x0055 ch=1 rate=22050 datalen=24787
+Sound.res	114		3357	6	0	26111	wav fmt=0x0055 ch=1 rate=22050 datalen=26041
+Sound.res	115		3358	6	0	29037	wav fmt=0x0055 ch=1 rate=22050 datalen=28967
+Sound.res	116		3359	6	0	28619	wav fmt=0x0055 ch=1 rate=22050 datalen=28549
+Sound.res	117		3360	6	0	31126	wav fmt=0x0055 ch=1 rate=22050 datalen=31056
+Sound.res	118		3361	6	0	18379	wav fmt=0x0055 ch=1 rate=22050 datalen=18309
+Sound.res	119		3362	6	0	19842	wav fmt=0x0055 ch=1 rate=22050 datalen=19772
+Sound.res	120		3363	6	0	29873	wav fmt=0x0055 ch=1 rate=22050 datalen=29803
+Sound.res	121		3364	6	0	33216	wav fmt=0x0055 ch=1 rate=22050 datalen=33146
+Sound.res	122		3365	6	0	16916	wav fmt=0x0055 ch=1 rate=22050 datalen=16846
+Sound.res	123		3366	6	0	21513	wav fmt=0x0055 ch=1 rate=22050 datalen=21443
+Sound.res	124		3367	6	0	31544	wav fmt=0x0055 ch=1 rate=22050 datalen=31474
+Sound.res	125		3374	6	0	50771	wav fmt=0x0055 ch=1 rate=22050 datalen=50701
+Sound.res	126		3377	6	0	31962	wav fmt=0x0055 ch=1 rate=22050 datalen=31892
+Sound.res	127		3378	6	0	25275	wav fmt=0x0055 ch=1 rate=22050 datalen=25205
+Sound.res	128		3402	6	0	22639	wav fmt=0x0055 ch=1 rate=22050 datalen=22569
+Sound.res	129		3403	6	0	23893	wav fmt=0x0055 ch=1 rate=22050 datalen=23823
+Sound.res	130		3404	6	0	35178	wav fmt=0x0055 ch=1 rate=22050 datalen=35108
+Sound.res	131		3405	6	0	27655	wav fmt=0x0055 ch=1 rate=22050 datalen=27585
+Sound.res	132		3406	6	0	20132	wav fmt=0x0055 ch=1 rate=22050 datalen=20062
+Sound.res	133		3407	6	0	31416	wav fmt=0x0055 ch=1 rate=22050 datalen=31346
+Sound.res	134		3408	6	0	23893	wav fmt=0x0055 ch=1 rate=22050 datalen=23823
+Sound.res	135		3409	6	0	35178	wav fmt=0x0055 ch=1 rate=22050 datalen=35108
+Sound.res	136		3410	6	0	35178	wav fmt=0x0055 ch=1 rate=22050 datalen=35108
+Sound.res	137		3538	6	0	19505	wav fmt=0x0055 ch=1 rate=22050 datalen=19435
+Sound.res	138		3539	6	0	15952	wav fmt=0x0055 ch=1 rate=22050 datalen=15882
+Sound.res	139		3540	6	0	20550	wav fmt=0x0055 ch=1 rate=22050 datalen=20480
+Sound.res	140		3541	6	0	26401	wav fmt=0x0055 ch=1 rate=22050 datalen=26331
+Sound.res	141		3542	6	0	28909	wav fmt=0x0055 ch=1 rate=22050 datalen=28839
+Sound.res	142		3543	6	0	29327	wav fmt=0x0055 ch=1 rate=22050 datalen=29257
+Sound.res	143		3544	6	0	28491	wav fmt=0x0055 ch=1 rate=22050 datalen=28421
+Sound.res	144		3545	6	0	25147	wav fmt=0x0055 ch=1 rate=22050 datalen=25077
+Sound.res	145		3546	6	0	20132	wav fmt=0x0055 ch=1 rate=22050 datalen=20062
+Sound.res	146		3547	6	0	18460	wav fmt=0x0055 ch=1 rate=22050 datalen=18390
+Sound.res	147		3548	6	0	26401	wav fmt=0x0055 ch=1 rate=22050 datalen=26331
+Sound.res	148		3549	6	0	28073	wav fmt=0x0055 ch=1 rate=22050 datalen=28003
+Sound.res	149		3550	6	0	55240	wav fmt=0x0055 ch=1 rate=22050 datalen=55170
+Sound.res	150		3551	6	0	20132	wav fmt=0x0055 ch=1 rate=22050 datalen=20062
+Sound.res	151		3552	6	0	4667	wav fmt=0x0055 ch=1 rate=22050 datalen=4597
+Sound.res	152		3419	6	0	25983	wav fmt=0x0055 ch=1 rate=22050 datalen=25913
+Sound.res	153		3420	6	0	28491	wav fmt=0x0055 ch=1 rate=22050 datalen=28421
+Sound.res	154		3421	6	0	44791	wav fmt=0x0055 ch=1 rate=22050 datalen=44721
+Sound.res	155		3422	6	0	38940	wav fmt=0x0055 ch=1 rate=22050 datalen=38870
+Sound.res	156		3423	6	0	18042	wav fmt=0x0055 ch=1 rate=22050 datalen=17972
+Sound.res	157		3424	6	0	17206	wav fmt=0x0055 ch=1 rate=22050 datalen=17136
+Sound.res	158		3425	6	0	19296	wav fmt=0x0055 ch=1 rate=22050 datalen=19226
+Sound.res	159		3426	6	0	18042	wav fmt=0x0055 ch=1 rate=22050 datalen=17972
+Sound.res	160		3427	6	0	24729	wav fmt=0x0055 ch=1 rate=22050 datalen=24659
+Sound.res	161		3428	6	0	28282	wav fmt=0x0055 ch=1 rate=22050 datalen=28212
+Sound.res	162		3429	6	0	47299	wav fmt=0x0055 ch=1 rate=22050 datalen=47229
+Sound.res	163		3430	6	0	23893	wav fmt=0x0055 ch=1 rate=22050 datalen=23823
+Sound.res	164		3431	6	0	48135	wav fmt=0x0055 ch=1 rate=22050 datalen=48065
+Sound.res	165		3432	6	0	36850	wav fmt=0x0055 ch=1 rate=22050 datalen=36780
+Sound.res	166		3433	6	0	21803	wav fmt=0x0055 ch=1 rate=22050 datalen=21733
+Sound.res	167		3434	6	0	23475	wav fmt=0x0055 ch=1 rate=22050 datalen=23405
+Sound.res	168		3435	6	0	22221	wav fmt=0x0055 ch=1 rate=22050 datalen=22151
+Sound.res	169		3436	6	0	26819	wav fmt=0x0055 ch=1 rate=22050 datalen=26749
+Sound.res	170		3437	6	0	33924	wav fmt=0x0055 ch=1 rate=22050 datalen=33854
+Sound.res	171		3438	6	0	23475	wav fmt=0x0055 ch=1 rate=22050 datalen=23405
+Sound.res	172		3439	6	0	42701	wav fmt=0x0055 ch=1 rate=22050 datalen=42631
+Sound.res	173		3440	6	0	30163	wav fmt=0x0055 ch=1 rate=22050 datalen=30093
+Sound.res	174		3441	6	0	25147	wav fmt=0x0055 ch=1 rate=22050 datalen=25077
+Sound.res	175		3442	6	0	31834	wav fmt=0x0055 ch=1 rate=22050 datalen=31764
+Sound.res	176		3443	6	0	33715	wav fmt=0x0055 ch=1 rate=22050 datalen=33645
+Sound.res	177		3444	6	0	28073	wav fmt=0x0055 ch=1 rate=22050 datalen=28003
+Sound.res	178		3445	6	0	26401	wav fmt=0x0055 ch=1 rate=22050 datalen=26331
+Sound.res	179		3446	6	0	22012	wav fmt=0x0055 ch=1 rate=22050 datalen=21942
+Sound.res	180		3447	6	0	15534	wav fmt=0x0055 ch=1 rate=22050 datalen=15464
+Sound.res	181		3448	6	0	28073	wav fmt=0x0055 ch=1 rate=22050 datalen=28003
+Sound.res	182		3449	6	0	17206	wav fmt=0x0055 ch=1 rate=22050 datalen=17136
+Sound.res	183		3450	6	0	31834	wav fmt=0x0055 ch=1 rate=22050 datalen=31764
+Sound.res	184		3451	6	0	42701	wav fmt=0x0055 ch=1 rate=22050 datalen=42631
+Sound.res	185		3452	6	0	32252	wav fmt=0x0055 ch=1 rate=22050 datalen=32182
+Sound.res	186		3453	6	0	32252	wav fmt=0x0055 ch=1 rate=22050 datalen=32182
+Sound.res	187		3454	6	0	31416	wav fmt=0x0055 ch=1 rate=22050 datalen=31346
+Sound.res	188		3455	6	0	20550	wav fmt=0x0055 ch=1 rate=22050 datalen=20480
+Sound.res	189		3456	6	0	23057	wav fmt=0x0055 ch=1 rate=22050 datalen=22987
+Sound.res	190		3457	6	0	20132	wav fmt=0x0055 ch=1 rate=22050 datalen=20062
+Sound.res	191		3458	6	0	30998	wav fmt=0x0055 ch=1 rate=22050 datalen=30928
+Sound.res	192		3459	6	0	9683	wav fmt=0x0055 ch=1 rate=22050 datalen=9613
+Sound.res	193		3460	6	0	31834	wav fmt=0x0055 ch=1 rate=22050 datalen=31764
+Sound.res	194		3461	6	0	45209	wav fmt=0x0055 ch=1 rate=22050 datalen=45139
+Sound.res	195		3462	6	0	33088	wav fmt=0x0055 ch=1 rate=22050 datalen=33018
+Sound.res	196		3463	6	0	35178	wav fmt=0x0055 ch=1 rate=22050 datalen=35108
+Sound.res	197		3464	6	0	15952	wav fmt=0x0055 ch=1 rate=22050 datalen=15882
+Sound.res	198		3465	6	0	30163	wav fmt=0x0055 ch=1 rate=22050 datalen=30093
+Sound.res	199		3466	6	0	35596	wav fmt=0x0055 ch=1 rate=22050 datalen=35526
+Sound.res	200		3467	6	0	40194	wav fmt=0x0055 ch=1 rate=22050 datalen=40124
+Sound.res	201		3468	6	0	48553	wav fmt=0x0055 ch=1 rate=22050 datalen=48483
+Sound.res	202		3469	6	0	20550	wav fmt=0x0055 ch=1 rate=22050 datalen=20480
+Sound.res	203		3470	6	0	16370	wav fmt=0x0055 ch=1 rate=22050 datalen=16300
+Sound.res	204		3471	6	0	19714	wav fmt=0x0055 ch=1 rate=22050 datalen=19644
+Sound.res	205		3472	6	0	39358	wav fmt=0x0055 ch=1 rate=22050 datalen=39288
+Sound.res	206		3473	6	0	31834	wav fmt=0x0055 ch=1 rate=22050 datalen=31764
+Sound.res	207		3474	6	0	27237	wav fmt=0x0055 ch=1 rate=22050 datalen=27167
+Sound.res	208		3475	6	0	21803	wav fmt=0x0055 ch=1 rate=22050 datalen=21733
+Sound.res	209		3476	6	0	25565	wav fmt=0x0055 ch=1 rate=22050 datalen=25495
+Sound.res	210		3477	6	0	20550	wav fmt=0x0055 ch=1 rate=22050 datalen=20480
+Sound.res	211		3478	6	0	38522	wav fmt=0x0055 ch=1 rate=22050 datalen=38452
+Sound.res	212		3479	6	0	31416	wav fmt=0x0055 ch=1 rate=22050 datalen=31346
+Sound.res	213		3480	6	0	28491	wav fmt=0x0055 ch=1 rate=22050 datalen=28421
+Sound.res	214		3481	6	0	22639	wav fmt=0x0055 ch=1 rate=22050 datalen=22569
+Sound.res	215		3482	6	0	15952	wav fmt=0x0055 ch=1 rate=22050 datalen=15882
+Sound.res	216		3483	6	0	14071	wav fmt=0x0055 ch=1 rate=22050 datalen=14001
+Sound.res	217		3484	6	0	19714	wav fmt=0x0055 ch=1 rate=22050 datalen=19644
+Sound.res	218		3485	6	0	29745	wav fmt=0x0055 ch=1 rate=22050 datalen=29675
+Sound.res	219		3486	6	0	20967	wav fmt=0x0055 ch=1 rate=22050 datalen=20897
+Sound.res	220		3488	6	0	29536	wav fmt=0x0055 ch=1 rate=22050 datalen=29466
+Sound.res	221		3489	6	0	13444	wav fmt=0x0055 ch=1 rate=22050 datalen=13374
+Sound.res	222		3490	6	0	27237	wav fmt=0x0055 ch=1 rate=22050 datalen=27167
+Sound.res	223		3491	6	0	40403	wav fmt=0x0055 ch=1 rate=22050 datalen=40333
+Sound.res	224		3492	6	0	30581	wav fmt=0x0055 ch=1 rate=22050 datalen=30511
+Sound.res	225		3493	6	0	44373	wav fmt=0x0055 ch=1 rate=22050 datalen=44303
+Sound.res	226		3494	6	0	16370	wav fmt=0x0055 ch=1 rate=22050 datalen=16300
+Sound.res	227		3495	6	0	44373	wav fmt=0x0055 ch=1 rate=22050 datalen=44303
+Sound.res	228		3496	6	0	30581	wav fmt=0x0055 ch=1 rate=22050 datalen=30511
+Sound.res	229		3497	6	0	39358	wav fmt=0x0055 ch=1 rate=22050 datalen=39288
+Sound.res	230		3498	6	0	48971	wav fmt=0x0055 ch=1 rate=22050 datalen=48901
+Sound.res	231		3499	6	0	19296	wav fmt=0x0055 ch=1 rate=22050 datalen=19226
+Sound.res	232		3500	6	0	37268	wav fmt=0x0055 ch=1 rate=22050 datalen=37198
+Sound.res	233		3501	6	0	33506	wav fmt=0x0055 ch=1 rate=22050 datalen=33436
+Sound.res	234		3502	6	0	27237	wav fmt=0x0055 ch=1 rate=22050 datalen=27167
+Sound.res	235		3503	6	0	38104	wav fmt=0x0055 ch=1 rate=22050 datalen=38034
+Sound.res	236		3504	6	0	37268	wav fmt=0x0055 ch=1 rate=22050 datalen=37198
+Sound.res	237		3505	6	0	24311	wav fmt=0x0055 ch=1 rate=22050 datalen=24241
+Sound.res	238		3506	6	0	22639	wav fmt=0x0055 ch=1 rate=22050 datalen=22569
+Sound.res	239		3507	6	0	18460	wav fmt=0x0055 ch=1 rate=22050 datalen=18390
+Sound.res	240		3508	6	0	26819	wav fmt=0x0055 ch=1 rate=22050 datalen=26749
+Sound.res	241		3509	6	0	26819	wav fmt=0x0055 ch=1 rate=22050 datalen=26749
+Sound.res	242		3510	6	0	32670	wav fmt=0x0055 ch=1 rate=22050 datalen=32600
+Sound.res	243		3511	6	0	48135	wav fmt=0x0055 ch=1 rate=22050 datalen=48065
+Sound.res	244		3512	6	0	55240	wav fmt=0x0055 ch=1 rate=22050 datalen=55170
+Sound.res	245		3513	6	0	28282	wav fmt=0x0055 ch=1 rate=22050 datalen=28212
+Sound.res	246		3514	6	0	21385	wav fmt=0x0055 ch=1 rate=22050 datalen=21315
+Sound.res	247		3515	6	0	46463	wav fmt=0x0055 ch=1 rate=22050 datalen=46393
+Sound.res	248		3516	6	0	18878	wav fmt=0x0055 ch=1 rate=22050 datalen=18808
+Sound.res	249		3517	6	0	69869	wav fmt=0x0055 ch=1 rate=22050 datalen=69799
+Sound.res	250		3518	6	0	28909	wav fmt=0x0055 ch=1 rate=22050 datalen=28839
+Sound.res	251		3519	6	0	33088	wav fmt=0x0055 ch=1 rate=22050 datalen=33018
+Sound.res	252		3520	6	0	23475	wav fmt=0x0055 ch=1 rate=22050 datalen=23405
+Sound.res	253		3521	6	0	20550	wav fmt=0x0055 ch=1 rate=22050 datalen=20480
+Sound.res	254		3522	6	0	31416	wav fmt=0x0055 ch=1 rate=22050 datalen=31346
+Sound.res	255		3523	6	0	28073	wav fmt=0x0055 ch=1 rate=22050 datalen=28003
+Sound.res	256		3524	6	0	23893	wav fmt=0x0055 ch=1 rate=22050 datalen=23823
+Sound.res	257		3525	6	0	32252	wav fmt=0x0055 ch=1 rate=22050 datalen=32182
+Sound.res	258		3526	6	0	25983	wav fmt=0x0055 ch=1 rate=22050 datalen=25913
+Sound.res	259		3527	6	0	37268	wav fmt=0x0055 ch=1 rate=22050 datalen=37198
+Sound.res	260		3528	6	0	37268	wav fmt=0x0055 ch=1 rate=22050 datalen=37198
+Sound.res	261		3529	6	0	34760	wav fmt=0x0055 ch=1 rate=22050 datalen=34690
+Sound.res	262		3530	6	0	39776	wav fmt=0x0055 ch=1 rate=22050 datalen=39706
+Sound.res	263		3531	6	0	29327	wav fmt=0x0055 ch=1 rate=22050 datalen=29257
+Sound.res	264		3532	6	0	48971	wav fmt=0x0055 ch=1 rate=22050 datalen=48901
+Sound.res	265		3533	6	0	30581	wav fmt=0x0055 ch=1 rate=22050 datalen=30511
+Sound.res	266		3534	6	0	30163	wav fmt=0x0055 ch=1 rate=22050 datalen=30093
+Sound.res	267		3535	6	0	24729	wav fmt=0x0055 ch=1 rate=22050 datalen=24659
+Sound.res	268		3536	6	0	41865	wav fmt=0x0055 ch=1 rate=22050 datalen=41795
+Sound.res	269		3537	6	0	25147	wav fmt=0x0055 ch=1 rate=22050 datalen=25077
+Sound.res	270		3569	6	0	40322	wav fmt=0x0055 ch=1 rate=22050 datalen=40252
+Sound.res	271		3570	6	0	21931	wav fmt=0x0055 ch=1 rate=22050 datalen=21861
+Sound.res	272		3571	6	0	31962	wav fmt=0x0055 ch=1 rate=22050 datalen=31892
+Sound.res	273		3572	6	0	27783	wav fmt=0x0055 ch=1 rate=22050 datalen=27713
+Sound.res	274		3573	6	0	28201	wav fmt=0x0055 ch=1 rate=22050 datalen=28131
+Sound.res	275		3574	6	0	20678	wav fmt=0x0055 ch=1 rate=22050 datalen=20608
+Sound.res	276		3575	6	0	19424	wav fmt=0x0055 ch=1 rate=22050 datalen=19354
+Sound.res	277		3576	6	0	21513	wav fmt=0x0055 ch=1 rate=22050 datalen=21443
+Sound.res	278		3563	6	0	22767	wav fmt=0x0055 ch=1 rate=22050 datalen=22697
+Sound.res	279		3564	6	0	21513	wav fmt=0x0055 ch=1 rate=22050 datalen=21443
+Sound.res	280		3565	6	0	34888	wav fmt=0x0055 ch=1 rate=22050 datalen=34818
+Sound.res	281		3566	6	0	45337	wav fmt=0x0055 ch=1 rate=22050 datalen=45267
+Sound.res	282		3567	6	0	47427	wav fmt=0x0055 ch=1 rate=22050 datalen=47357
+Sound.res	283		3568	6	0	26947	wav fmt=0x0055 ch=1 rate=22050 datalen=26877
+Sound.res	284		3583	6	0	49935	wav fmt=0x0055 ch=1 rate=22050 datalen=49865
+Sound.res	285		3584	6	0	39486	wav fmt=0x0055 ch=1 rate=22050 datalen=39416
+Sound.res	286		3585	6	0	50353	wav fmt=0x0055 ch=1 rate=22050 datalen=50283
+Sound.res	287		3586	6	0	30291	wav fmt=0x0055 ch=1 rate=22050 datalen=30221
+Sound.res	288		3587	6	0	41575	wav fmt=0x0055 ch=1 rate=22050 datalen=41505
+Sound.res	289		3588	6	0	30291	wav fmt=0x0055 ch=1 rate=22050 datalen=30221
+Sound.res	290		3589	6	0	45337	wav fmt=0x0055 ch=1 rate=22050 datalen=45267
+Sound.res	291		3590	6	0	36142	wav fmt=0x0055 ch=1 rate=22050 datalen=36072
+Sound.res	292		3591	6	0	32798	wav fmt=0x0055 ch=1 rate=22050 datalen=32728
+Sound.res	293		3592	6	0	36142	wav fmt=0x0055 ch=1 rate=22050 datalen=36072
+Sound.res	294		3581	6	0	86297	wav fmt=0x0055 ch=1 rate=22050 datalen=86227
+Sound.res	295		3582	6	0	48681	wav fmt=0x0055 ch=1 rate=22050 datalen=48611
+Sound.res	296		3330	6	0	39486	wav fmt=0x0055 ch=1 rate=22050 datalen=39416
+Sound.res	297	Roprw01		6	0	25693	wav fmt=0x0055 ch=1 rate=22050 datalen=25623
+Sound.res	298	mcld		6	0	30709	wav fmt=0x0055 ch=1 rate=22050 datalen=30639
+Sound.res	299	mcv		6	0	25693	wav fmt=0x0055 ch=1 rate=22050 datalen=25623
+Sound.res	300	mcws		6	0	27783	wav fmt=0x0055 ch=1 rate=22050 datalen=27713
+Sound.res	301	mce		6	0	21931	wav fmt=0x0055 ch=1 rate=22050 datalen=21861
+Sound.res	302	Inprw01		6	0	54950	wav fmt=0x0055 ch=1 rate=22050 datalen=54880
+Sound.res	303		3600	6	0	8446	wav fmt=0x0001 ch=1 rate=22050 datalen=8402
+Sound.res	304		3601	6	0	2124	wav fmt=0x0001 ch=1 rate=11025 datalen=2080
+Sound.res	305		3602	6	0	21112	wav fmt=0x0001 ch=1 rate=22050 datalen=21068
+Sound.res	306		3603	6	0	13352	wav fmt=0x0001 ch=1 rate=22050 datalen=13308
+Sound.res	307		3604	6	0	51500	wav fmt=0x0001 ch=2 rate=22050 datalen=51456
+Sound.res	308		3605	6	0	37076	wav fmt=0x0001 ch=1 rate=22050 datalen=37032
+Sound.res	309		3606	6	0	49106	wav fmt=0x0001 ch=1 rate=22050 datalen=49062
+Sound.res	310		3607	6	0	93636	wav fmt=0x0001 ch=1 rate=22050 datalen=93520
+Sound.res	311		3608	6	0	48796	wav fmt=0x0001 ch=1 rate=22050 datalen=48752
+Sound.res	312		3609	6	0	15084	wav fmt=0x0001 ch=1 rate=22050 datalen=15040
+Sound.res	313		3700	6	0	37076	wav fmt=0x0001 ch=1 rate=22050 datalen=37032
+Sound.res	314		3701	6	0	42264	wav fmt=0x0001 ch=1 rate=22050 datalen=42220
+Sound.res	315		3702	6	0	51500	wav fmt=0x0001 ch=2 rate=22050 datalen=51456
+Sound.res	316		3710	6	0	52024	wav fmt=0x0055 ch=1 rate=22050 datalen=51954
+Sound.res	317		3711	6	0	36560	wav fmt=0x0055 ch=1 rate=22050 datalen=36490
+Sound.res	318		3712	6	0	39904	wav fmt=0x0055 ch=1 rate=22050 datalen=39834
+Sound.res	319		3713	6	0	43665	wav fmt=0x0055 ch=1 rate=22050 datalen=43595
+Sound.res	320		3714	6	0	41993	wav fmt=0x0055 ch=1 rate=22050 datalen=41923
+Sound.res	321		3715	6	0	115136	wav fmt=0x0055 ch=1 rate=22050 datalen=115066
+Sound.res	322		3716	6	0	103433	wav fmt=0x0055 ch=1 rate=22050 datalen=103363
+Sound.res	323		3594	6	0	69579	wav fmt=0x0055 ch=1 rate=22050 datalen=69509
+Sound.res	324		3595	6	0	86297	wav fmt=0x0055 ch=1 rate=22050 datalen=86227
+Sound.res	325	ergobob		6	0	165709	wav fmt=0x0055 ch=1 rate=22050 datalen=165639
+Sound.res	326	ergocong		6	0	68325	wav fmt=0x0055 ch=1 rate=22050 datalen=68255
+Sound.res	327	ergoeval		6	0	81282	wav fmt=0x0055 ch=1 rate=22050 datalen=81212
+Sound.res	328	ergoend		6	0	102598	wav fmt=0x0055 ch=1 rate=22050 datalen=102528
+Sound.res	329	ergfoot		6	0	24857	wav fmt=0x0055 ch=1 rate=22050 datalen=24787
+Sound.res	330	ergleg		6	0	44083	wav fmt=0x0055 ch=1 rate=22050 datalen=44013
+Sound.res	331	ergwrist		6	0	16916	wav fmt=0x0055 ch=1 rate=22050 datalen=16846
+Sound.res	332	ergmouse		6	0	21931	wav fmt=0x0055 ch=1 rate=22050 datalen=21861
+Sound.res	333	ergchair		6	0	26947	wav fmt=0x0055 ch=1 rate=22050 datalen=26877
+Sound.res	334	ergnlegs		6	0	19424	wav fmt=0x0055 ch=1 rate=22050 datalen=19354
+Sound.res	335	ergbody		6	0	47845	wav fmt=0x0055 ch=1 rate=22050 datalen=47775
+Sound.res	336	ergheight		6	0	29455	wav fmt=0x0055 ch=1 rate=22050 datalen=29385
+Sound.res	337	ergtext		6	0	19842	wav fmt=0x0055 ch=1 rate=22050 datalen=19772
+Sound.res	338	ergscreen		6	0	46173	wav fmt=0x0055 ch=1 rate=22050 datalen=46103
+Sound.res	339	ergtable		6	0	26947	wav fmt=0x0055 ch=1 rate=22050 datalen=26877
+Sound.res	340	ergkeybrd		6	0	27783	wav fmt=0x0055 ch=1 rate=22050 datalen=27713
+Sound.res	341		3721	6	0	87969	wav fmt=0x0055 ch=1 rate=22050 datalen=87899
+Sound.res	342		3722	6	0	65817	wav fmt=0x0055 ch=1 rate=22050 datalen=65747
+Sound.res	343		3723	6	0	59966	wav fmt=0x0055 ch=1 rate=22050 datalen=59896
+Sound.res	344		3724	6	0	64981	wav fmt=0x0055 ch=1 rate=22050 datalen=64911
+Sound.res	345		3725	6	0	32798	wav fmt=0x0055 ch=1 rate=22050 datalen=32728
+Sound.res	346		3726	6	0	48263	wav fmt=0x0055 ch=1 rate=22050 datalen=48193
+Sound.res	347		3727	6	0	43247	wav fmt=0x0055 ch=1 rate=22050 datalen=43177
+Sound.res	348		3728	6	0	49517	wav fmt=0x0055 ch=1 rate=22050 datalen=49447
+Sound.res	349		3729	6	0	29037	wav fmt=0x0055 ch=1 rate=22050 datalen=28967
+Sound.res	350		3730	6	0	48263	wav fmt=0x0055 ch=1 rate=22050 datalen=48193
+Sound.res	351		3731	6	0	45337	wav fmt=0x0055 ch=1 rate=22050 datalen=45267
+Sound.res	352		3732	6	0	53696	wav fmt=0x0055 ch=1 rate=22050 datalen=53626
+Sound.res	353		3733	6	0	41158	wav fmt=0x0055 ch=1 rate=22050 datalen=41088
+Sound.res	354		3734	6	0	51189	wav fmt=0x0055 ch=1 rate=22050 datalen=51119
+Sound.res	355		3735	6	0	44919	wav fmt=0x0055 ch=1 rate=22050 datalen=44849
+Sound.res	356		3736	6	0	69161	wav fmt=0x0055 ch=1 rate=22050 datalen=69091
+Sound.res	357		3737	6	0	63309	wav fmt=0x0055 ch=1 rate=22050 datalen=63239
+Sound.res	358		3744	6	0	49935	wav fmt=0x0055 ch=1 rate=22050 datalen=49865
+Sound.res	359		3738	6	0	87969	wav fmt=0x0055 ch=1 rate=22050 datalen=87899
+Sound.res	360		3739	6	0	53696	wav fmt=0x0055 ch=1 rate=22050 datalen=53626
+Sound.res	361		3740	6	0	62473	wav fmt=0x0055 ch=1 rate=22050 datalen=62403
+Sound.res	362		3741	6	0	75430	wav fmt=0x0055 ch=1 rate=22050 datalen=75360
+Sound.res	363		3577	6	0	1432	wav fmt=0x0001 ch=1 rate=11025 datalen=1387
+Sound.res	364		3747	6	0	14408	wav fmt=0x0055 ch=1 rate=22050 datalen=14338
+Sound.res	365		3748	6	0	21513	wav fmt=0x0055 ch=1 rate=22050 datalen=21443
+Sound.res	366		3749	6	0	25275	wav fmt=0x0055 ch=1 rate=22050 datalen=25205
+Sound.res	367		3750	6	0	24439	wav fmt=0x0055 ch=1 rate=22050 datalen=24369
+Sound.res	368		3761	6	0	24439	wav fmt=0x0055 ch=1 rate=22050 datalen=24369
+Sound.res	369		3762	6	0	32798	wav fmt=0x0055 ch=1 rate=22050 datalen=32728
+Sound.res	370	mcvv01		6	0	43665	wav fmt=0x0055 ch=1 rate=22050 datalen=43595
+Sound.res	371	mcvv02		6	0	60384	wav fmt=0x0055 ch=1 rate=22050 datalen=60314
+Sound.res	372	mcld01		6	0	45755	wav fmt=0x0055 ch=1 rate=22050 datalen=45685
+Sound.res	373	mcld02		6	0	55368	wav fmt=0x0055 ch=1 rate=22050 datalen=55298
+Sound.res	374	mcld03		6	0	29873	wav fmt=0x0055 ch=1 rate=22050 datalen=29803
+Sound.res	375	tohlp		6	0	69997	wav fmt=0x0055 ch=1 rate=22050 datalen=69927
+Sound.res	376	pace		6	0	29873	wav fmt=0x0055 ch=1 rate=22050 datalen=29803
+Sound.res	377	utry		6	0	19842	wav fmt=0x0055 ch=1 rate=22050 datalen=19772
+Sound.res	378	goals		6	0	27365	wav fmt=0x0055 ch=1 rate=22050 datalen=27295
+Sound.res	379	class		6	0	35306	wav fmt=0x0055 ch=1 rate=22050 datalen=35236
+Sound.res	380	game		6	0	25693	wav fmt=0x0055 ch=1 rate=22050 datalen=25623
+Sound.res	381	prac		6	0	21513	wav fmt=0x0055 ch=1 rate=22050 datalen=21443
+Sound.res	382	ufng		6	0	26529	wav fmt=0x0055 ch=1 rate=22050 datalen=26459
+Sound.res	383	home		6	0	32798	wav fmt=0x0055 ch=1 rate=22050 datalen=32728
+Sound.res	384	accu		6	0	36142	wav fmt=0x0055 ch=1 rate=22050 datalen=36072
+Sound.res	385	mstr		6	0	23603	wav fmt=0x0055 ch=1 rate=22050 datalen=23533
+Sound.res	386	type		6	0	16080	wav fmt=0x0055 ch=1 rate=22050 datalen=16010
+Sound.res	387	conf		6	0	21931	wav fmt=0x0055 ch=1 rate=22050 datalen=21861
+Sound.res	388	focus		6	0	8975	wav fmt=0x0055 ch=1 rate=22050 datalen=8905
+Sound.res	389	mehelp		6	0	26529	wav fmt=0x0055 ch=1 rate=22050 datalen=26459
+Sound.res	390	hair		6	0	80428	wav fmt=0x0001 ch=1 rate=22050 datalen=80384
+Sound.res	391		3766	6	0	25693	wav fmt=0x0055 ch=1 rate=22050 datalen=25623
+Sound.res	392		3767	6	0	28201	wav fmt=0x0055 ch=1 rate=22050 datalen=28131
+Sound.res	393		3769	6	0	55368	wav fmt=0x0055 ch=1 rate=22050 datalen=55298
+Sound.res	394		3770	6	0	40740	wav fmt=0x0055 ch=1 rate=22050 datalen=40670
+Sound.res	395		3771	6	0	29037	wav fmt=0x0055 ch=1 rate=22050 datalen=28967
+Sound.res	396		3772	6	0	58294	wav fmt=0x0055 ch=1 rate=22050 datalen=58224
+Sound.res	397		3773	6	0	38232	wav fmt=0x0055 ch=1 rate=22050 datalen=38162
+Sound.res	398		3774	6	0	43665	wav fmt=0x0055 ch=1 rate=22050 datalen=43595
+Sound.res	399	STIntro01		6	0	365076	wav fmt=0x0055 ch=1 rate=22050 datalen=365006
+Sound.res	400	STIntro02		6	0	166127	wav fmt=0x0055 ch=1 rate=22050 datalen=166057
+Sound.res	401	STIntro03		6	0	26529	wav fmt=0x0055 ch=1 rate=22050 datalen=26459
+Sound.res	402	STCong01		6	0	64563	wav fmt=0x0055 ch=1 rate=22050 datalen=64493
+Sound.res	403	STCong02		6	0	70415	wav fmt=0x0055 ch=1 rate=22050 datalen=70345
+Sound.res	404	STCong03		6	0	41993	wav fmt=0x0055 ch=1 rate=22050 datalen=41923
+Sound.res	405	spcust01		6	0	83789	wav fmt=0x0055 ch=1 rate=22050 datalen=83719
+Sound.res	406	spcust02		6	0	73340	wav fmt=0x0055 ch=1 rate=22050 datalen=73270
+Sound.res	407	spcust03		6	0	77520	wav fmt=0x0055 ch=1 rate=22050 datalen=77450
+Space.res	0		3284	6	3	6828	wav fmt=0x0011 ch=1 rate=22050 datalen=6768
+Space.res	1		3285	6	3	35720	wav fmt=0x0011 ch=1 rate=22050 datalen=35660
+Space.res	2		3286	6	3	19428	wav fmt=0x0011 ch=1 rate=22050 datalen=19368
+Space.res	3		3371	6	3	32276	wav fmt=0x0011 ch=1 rate=22050 datalen=32216
+Space.res	4		3372	6	3	22280	wav fmt=0x0011 ch=1 rate=22050 datalen=22220
+anim.res	0		2354	1	3	6120	flc 155x85 frames=3
+anim.res	1		2355	1	3	6562	flc 155x85 frames=3
+anim.res	2		2356	1	3	76726	flc 475x53 frames=5
+anim.res	3		2357	1	3	81036	flc 475x53 frames=5
+anim.res	4		2388	1	3	12516	flc 48x48 frames=7
+anim.res	5		2358	1	3	9940	flc 82x59 frames=5
+anim.res	6		2359	1	3	10364	flc 88x58 frames=5
+anim.res	7		2360	1	3	13974	flc 102x68 frames=5
+anim.res	8		2361	1	3	7816	flc 66x60 frames=5
+anim.res	9		2362	1	3	3522	flc 41x44 frames=4
+anim.res	10		2363	1	3	3582	flc 56x37 frames=4
+anim.res	11		2364	1	3	3540	flc 38x41 frames=4
+anim.res	12		2365	1	3	3536	flc 38x41 frames=4
+anim.res	13		2366	1	3	3536	flc 38x41 frames=4
+anim.res	14		2367	1	3	3226	flc 48x33 frames=4
+anim.res	15		2368	1	3	3954	flc 62x48 frames=4
+anim.res	16		2369	1	3	4394	flc 66x48 frames=4
+anim.res	17		2370	1	3	4872	flc 62x48 frames=4
+anim.res	18		2371	1	3	3804	flc 66x44 frames=4
+anim.res	19		2372	1	3	4030	flc 63x47 frames=4
+anim.res	20		2373	1	3	4414	flc 65x45 frames=4
+anim.res	21		2374	1	3	3318	flc 50x30 frames=4
+anim.res	22		2375	1	3	3242	flc 51x29 frames=4
+anim.res	23		2376	1	3	3540	flc 38x41 frames=4
+anim.res	24		2377	1	3	3206	flc 47x29 frames=4
+anim.res	25		2378	1	3	3344	flc 50x30 frames=4
+anim.res	26		2379	1	3	3246	flc 50x28 frames=4
+anim.res	27		2380	1	3	2892	flc 38x30 frames=4
+anim.res	28		2381	1	3	3516	flc 55x28 frames=4
+anim.res	29		2382	1	3	3018	flc 37x31 frames=4
+anim.res	30		2383	1	3	3502	flc 53x28 frames=4
+anim.res	31		2384	1	3	945	flc 1x1 frames=1
+anim.res	32		2385	1	3	3516	flc 55x28 frames=4
+anim.res	33		2386	1	3	48848	flc 213x204 frames=8
+anim.res	34		2387	1	3	48180	flc 213x204 frames=8
+anim.res	35		2407	1	3	19348	flc 51x48 frames=12
+anim.res	36		2408	1	3	34184	flc 240x238 frames=17
+anim.res	37		2409	1	3	13156	flc 72x57 frames=12
+anim.res	38		2410	1	3	27982	flc 326x245 frames=20
+anim.res	39		2411	1	3	105686	flc 611x198 frames=20
+anim.res	40		2412	1	3	76514	flc 169x70 frames=12
+anim.res	41		2413	1	3	141384	flc 432x249 frames=20
+anim.res	42		2414	1	3	120536	flc 243x122 frames=12
+anim.res	43		2415	1	3	157212	flc 506x261 frames=18
+anim.res	44		2416	1	3	104778	flc 133x69 frames=24
+anim.res	45		2417	1	3	90540	flc 440x256 frames=19
+anim.res	46		2418	1	3	44396	flc 80x87 frames=12
+anim.res	47		2419	1	3	78082	flc 294x263 frames=18
+anim.res	48		2420	1	3	148096	flc 188x135 frames=12
+anim.res	49		2421	1	3	238512	flc 388x298 frames=17
+anim.res	50		2422	1	3	40526	flc 105x77 frames=12
+anim.res	51		2423	1	3	99748	flc 343x246 frames=17
+anim.res	52		2424	1	3	27844	flc 57x56 frames=12
+anim.res	53		2425	1	3	47268	flc 254x245 frames=17
+anim.res	54		2426	1	3	130024	flc 153x105 frames=12
+anim.res	55		2427	1	3	210070	flc 378x269 frames=18
+anim.res	56		2428	1	3	102074	flc 124x88 frames=12
+anim.res	57		2429	1	3	146748	flc 352x247 frames=17
+anim.res	58		2430	1	3	48576	flc 131x110 frames=20
+anim.res	59		2431	1	3	64724	flc 96x96 frames=12
+anim.res	60		2432	1	3	112246	flc 315x271 frames=18
+anim.res	61		2433	1	3	41962	flc 103x64 frames=12
+anim.res	62		2434	1	3	75880	flc 329x247 frames=17
+anim.res	63		2435	1	3	87166	flc 135x104 frames=12
+anim.res	64		2436	1	3	148170	flc 362x275 frames=18
+anim.res	65		2437	1	3	199742	flc 167x148 frames=12
+anim.res	66		2438	1	3	269292	flc 353x295 frames=16
+anim.res	67		2439	1	3	157176	flc 211x187 frames=12
+anim.res	68		2440	1	3	201744	flc 401x306 frames=17
+anim.res	69		2441	1	3	97286	flc 170x142 frames=12
+anim.res	70		2442	1	3	193292	flc 384x301 frames=17
+anim.res	71		2443	1	3	81440	flc 126x77 frames=12
+anim.res	72		2444	1	3	122950	flc 324x246 frames=18
+anim.res	73		2445	1	3	101224	flc 86x126 frames=12
+anim.res	74		2446	1	3	154922	flc 300x305 frames=18
+anim.res	75		2447	1	3	99436	flc 93x148 frames=12
+anim.res	76		2448	1	3	166058	flc 315x323 frames=18
+anim.res	77		2449	1	3	90226	flc 87x120 frames=12
+anim.res	78		2450	1	3	132496	flc 294x305 frames=18
+anim.res	79		2451	1	3	2518	flc 60x80 frames=10
+anim.res	80		2452	1	3	3542	flc 44x41 frames=2
+anim.res	81		2453	1	3	3690	flc 44x41 frames=2
+anim.res	82		2454	1	3	3180	flc 44x41 frames=2
+anim.res	83		2455	1	3	22724	flc 377x111 frames=9
+anim.res	84		2456	1	3	4050	flc 69x19 frames=9
+anim.res	85		2457	1	3	2516	flc 60x79 frames=12
+anim.res	86		2458	1	3	105466	flc 347x232 frames=52
+anim.res	87		2459	1	3	21076	flc 267x135 frames=17
+anim.res	88		2460	1	3	117880	flc 63x64 frames=60
+anim.res	89		2461	1	3	3306	flc 56x52 frames=6
+anim.res	90		2462	1	3	27598	flc 50x49 frames=20
+anim.res	91		2463	1	3	22138	flc 43x44 frames=20
+anim.res	92		2464	1	3	51340	flc 60x81 frames=20
+anim.res	93		2465	1	3	22722	flc 37x45 frames=20
+anim.res	94		2466	1	3	53948	flc 61x62 frames=20
+anim.res	95		2467	1	3	49724	flc 64x83 frames=20
+anim.res	96		2468	1	3	37124	flc 48x59 frames=20
+anim.res	97		2469	1	3	43186	flc 95x95 frames=20
+anim.res	98		2470	1	3	176556	flc 225x187 frames=15
+anim.res	99		2471	1	3	11514	flc 40x53 frames=21
+anim.res	100		2472	1	3	125818	flc 110x93 frames=20
+anim.res	101		2473	1	3	68848	flc 84x81 frames=20
+anim.res	102		2474	1	3	79942	flc 70x90 frames=20
+anim.res	103		2475	1	3	74570	flc 70x87 frames=20
+anim.res	104		2476	1	3	58930	flc 64x80 frames=20
+anim.res	105		2477	1	3	389818	flc 529x71 frames=24
+anim.res	106		2478	1	3	37064	flc 304x100 frames=20
+anim.res	107		2479	1	3	5042	flc 66x49 frames=6
+anim.res	108		2480	1	3	5776	flc 70x47 frames=6
+anim.res	109		2481	1	3	5822	flc 53x53 frames=5
+anim.res	110		2482	1	3	77058	flc 407x121 frames=20
+anim.res	111		2483	1	3	73752	flc 279x135 frames=19
+anim.res	112		2484	1	3	83710	flc 534x102 frames=19
+anim.res	113		2485	1	3	5756	flc 145x11 frames=15
+anim.res	114		2486	1	3	18966	flc 370x72 frames=20
+anim.res	115		2487	1	3	55684	flc 170x63 frames=45
+anim.res	116		2488	1	3	19406	flc 239x43 frames=20
+anim.res	117		2492	1	3	2472	flc 25x25 frames=8
+anim.res	118		2493	1	3	2812	flc 25x25 frames=8
+anim.res	119		2504	1	3	506478	flc 208x150 frames=45
+anim.res	120		2505	1	3	725608	flc 326x150 frames=59
+anim.res	121		2506	1	3	158518	flc 141x131 frames=27
+anim.res	122		2507	1	3	488430	flc 259x150 frames=47
+anim.res	123		2508	1	3	683768	flc 341x150 frames=59
+fly.res	0		3262	6	3	279204	wav fmt=0x0001 ch=1 rate=22050 datalen=279160
+fly.res	1		4402	6	3	14922	wav fmt=0x0001 ch=1 rate=22050 datalen=14878
+fly.res	2		4401	6	3	71064	wav fmt=0x0001 ch=1 rate=22050 datalen=71020
+fly.res	3		4403	6	3	81220	wav fmt=0x0001 ch=1 rate=22050 datalen=81176
+fly.res	4		4404	6	3	32392	wav fmt=0x0001 ch=1 rate=22050 datalen=32348
+fly.res	5		4405	6	3	25296	wav fmt=0x0001 ch=1 rate=22050 datalen=25252
+fly.res	6		4406	6	3	67156	wav fmt=0x0001 ch=1 rate=22050 datalen=67112
+fly.res	7		4407	6	3	88058	wav fmt=0x0001 ch=1 rate=22050 datalen=88014
+fly.res	8		4408	6	3	21826	wav fmt=0x0001 ch=1 rate=22050 datalen=21782
+fly.res	9		3283	6	3	6130	wav fmt=0x0001 ch=1 rate=22050 datalen=6086
+fly.res	10		4409	6	3	116048	wav fmt=0x0001 ch=1 rate=22050 datalen=116004
+fly.res	11		4410	6	3	56702	wav fmt=0x0001 ch=1 rate=22050 datalen=56658
+fly.res	12		4411	6	3	74016	wav fmt=0x0001 ch=1 rate=22050 datalen=73972
+fly.res	13		2600	1	3	28086	flc 101x101 frames=10
+fly.res	14		2601	1	3	28634	flc 101x101 frames=10
+fly.res	15		2602	1	3	28752	flc 101x101 frames=10
+fly.res	16		2603	1	3	28752	flc 101x101 frames=10
+fly.res	17		2604	1	3	28700	flc 101x101 frames=10
+fly.res	18		2605	1	3	28848	flc 101x101 frames=10
+fly.res	19		2606	1	3	28380	flc 101x101 frames=10
+fly.res	20		2610	1	3	6422	flc 101x101 frames=1
+fly.res	21		2611	1	3	6438	flc 101x101 frames=1
+fly.res	22		2612	1	3	6430	flc 101x101 frames=1
+fly.res	23		2613	1	3	6434	flc 101x101 frames=1
+fly.res	24		2614	1	3	6430	flc 101x101 frames=1
+fly.res	25		2615	1	3	6440	flc 101x101 frames=1
+fly.res	26		2616	1	3	6440	flc 101x101 frames=1
+fly.res	27		2740	1	3	3468	flc 108x47 frames=1
+fly.res	28		2741	1	3	2742	flc 107x40 frames=1
+fly.res	29		2742	1	3	2896	flc 95x41 frames=1
+fly.res	30		2743	1	3	4114	flc 122x53 frames=1
+fly.res	31		2744	1	3	3994	flc 128x55 frames=1
+fly.res	32		2745	1	3	2790	flc 100x43 frames=1
+fly.res	33		2800	1	3	85960	flc 68x100 frames=30
+fly.res	34		2900	1	3	183952	flc 168x125 frames=30
+fly.res	35		2901	1	3	90374	flc 200x100 frames=30
+fly.res	36		2902	1	3	18364	flc 93x87 frames=30
+fly.res	37		2920	1	3	142976	flc 173x86 frames=30
+fly.res	38		2921	1	3	10560	flc 200x60 frames=15
+fly.res	39		2922	1	3	6158	flc 72x66 frames=30
+fly.res	40		2910	1	3	356554	flc 211x154 frames=30
+fly.res	41		2911	1	3	15404	flc 78x72 frames=30
+fly.res	42		2912	1	3	31508	flc 118x72 frames=30
+fly.res	43		2710	1	3	108800	flc 160x160 frames=30
+fly.res	44		2700	1	3	79722	flc 82x93 frames=30
+fly.res	45		2701	1	3	87840	flc 98x98 frames=30
+fly.res	46		2705	1	3	397650	flc 640x36 frames=30
+fly.res	47		2706	1	3	883480	flc 640x63 frames=30
+fly.res	48		2707	1	3	676048	flc 640x81 frames=30
+fly.res	49		2708	1	3	676364	flc 640x104 frames=30
+fly.res	50		2709	1	3	1241954	flc 640x123 frames=30
+fly.res	51		4032	1	3	1432	flc 28x31 frames=1
+fly.res	52		4033	1	3	1504	flc 28x31 frames=1
+fly.res	53		4034	1	3	1490	flc 28x31 frames=1
+fly.res	54		4035	1	3	1532	flc 28x31 frames=1
+fly.res	55		4036	1	3	1566	flc 28x31 frames=1
+fly.res	56		4037	1	3	1576	flc 28x31 frames=1
+fly.res	57		4038	1	3	1568	flc 28x31 frames=1
+fly.res	58		4039	1	3	1458	flc 28x31 frames=1
+fly.res	59		4040	1	3	1512	flc 28x31 frames=1
+fly.res	60		4041	1	3	1512	flc 28x31 frames=1
+fly.res	61		4042	1	3	1496	flc 28x31 frames=1
+fly.res	62		4043	1	3	1500	flc 28x31 frames=1
+fly.res	63		4044	1	3	1468	flc 28x31 frames=1
+fly.res	64		4045	1	3	1450	flc 28x31 frames=1
+fly.res	65		4046	1	3	1454	flc 28x31 frames=1
+fly.res	66		4047	1	3	1508	flc 28x31 frames=1
+fly.res	67		4048	1	3	1548	flc 28x31 frames=1
+fly.res	68		4049	1	3	1512	flc 28x31 frames=1
+fly.res	69		4050	1	3	1528	flc 28x31 frames=1
+fly.res	70		4051	1	3	1532	flc 28x31 frames=1
+fly.res	71		4052	1	3	1532	flc 28x31 frames=1
+fly.res	72		4053	1	3	1540	flc 28x31 frames=1
+fly.res	73		4054	1	3	1546	flc 28x31 frames=1
+fly.res	74		4055	1	3	1522	flc 28x31 frames=1
+fly.res	75		4056	1	3	1550	flc 28x31 frames=1
+fly.res	76		4057	1	3	1540	flc 28x31 frames=1
+fly.res	77		4058	1	3	1490	flc 28x31 frames=1
+fly.res	78		4059	1	3	1498	flc 28x31 frames=1
+fly.res	79		4060	1	3	1500	flc 28x31 frames=1
+fly.res	80		4061	1	3	1492	flc 28x31 frames=1
+fly.res	81		4062	1	3	1504	flc 28x31 frames=1
+fly.res	82		4063	1	3	1518	flc 28x31 frames=1
+fly.res	83		4064	1	3	1592	flc 28x31 frames=1
+fly.res	84		4065	1	3	1546	flc 28x31 frames=1
+fly.res	85		4066	1	3	1568	flc 28x31 frames=1
+fly.res	86		4067	1	3	1546	flc 28x31 frames=1
+fly.res	87		4068	1	3	1568	flc 28x31 frames=1
+fly.res	88		4069	1	3	1560	flc 28x31 frames=1
+fly.res	89		4070	1	3	1544	flc 28x31 frames=1
+fly.res	90		4071	1	3	1576	flc 28x31 frames=1
+fly.res	91		4072	1	3	1590	flc 28x31 frames=1
+fly.res	92		4073	1	3	1528	flc 28x31 frames=1
+fly.res	93		4074	1	3	1542	flc 28x31 frames=1
+fly.res	94		4075	1	3	1572	flc 28x31 frames=1
+fly.res	95		4076	1	3	1534	flc 28x31 frames=1
+fly.res	96		4077	1	3	1606	flc 28x31 frames=1
+fly.res	97		4078	1	3	1588	flc 28x31 frames=1
+fly.res	98		4079	1	3	1584	flc 28x31 frames=1
+fly.res	99		4080	1	3	1556	flc 28x31 frames=1
+fly.res	100		4081	1	3	1586	flc 28x31 frames=1
+fly.res	101		4082	1	3	1572	flc 28x31 frames=1
+fly.res	102		4083	1	3	1552	flc 28x31 frames=1
+fly.res	103		4084	1	3	1546	flc 28x31 frames=1
+fly.res	104		4085	1	3	1564	flc 28x31 frames=1
+fly.res	105		4086	1	3	1540	flc 28x31 frames=1
+fly.res	106		4087	1	3	1594	flc 28x31 frames=1
+fly.res	107		4088	1	3	1560	flc 28x31 frames=1
+fly.res	108		4089	1	3	1538	flc 28x31 frames=1
+fly.res	109		4090	1	3	1560	flc 28x31 frames=1
+fly.res	110		4091	1	3	1514	flc 28x31 frames=1
+fly.res	111		4092	1	3	1494	flc 28x31 frames=1
+fly.res	112		4093	1	3	1520	flc 28x31 frames=1
+fly.res	113		4094	1	3	1508	flc 28x31 frames=1
+fly.res	114		4095	1	3	1458	flc 28x31 frames=1
+fly.res	115		4096	1	3	1456	flc 28x31 frames=1
+fly.res	116		4097	1	3	1512	flc 28x31 frames=1
+fly.res	117		4098	1	3	1540	flc 28x31 frames=1
+fly.res	118		4099	1	3	1502	flc 28x31 frames=1
+fly.res	119		4100	1	3	1540	flc 28x31 frames=1
+fly.res	120		4101	1	3	1508	flc 28x31 frames=1
+fly.res	121		4102	1	3	1530	flc 28x31 frames=1
+fly.res	122		4103	1	3	1550	flc 28x31 frames=1
+fly.res	123		4104	1	3	1540	flc 28x31 frames=1
+fly.res	124		4105	1	3	1508	flc 28x31 frames=1
+fly.res	125		4106	1	3	1536	flc 28x31 frames=1
+fly.res	126		4107	1	3	1542	flc 28x31 frames=1
+fly.res	127		4108	1	3	1506	flc 28x31 frames=1
+fly.res	128		4109	1	3	1544	flc 28x31 frames=1
+fly.res	129		4110	1	3	1520	flc 28x31 frames=1
+fly.res	130		4111	1	3	1514	flc 28x31 frames=1
+fly.res	131		4112	1	3	1558	flc 28x31 frames=1
+fly.res	132		4113	1	3	1548	flc 28x31 frames=1
+fly.res	133		4114	1	3	1502	flc 28x31 frames=1
+fly.res	134		4115	1	3	1512	flc 28x31 frames=1
+fly.res	135		4116	1	3	1504	flc 28x31 frames=1
+fly.res	136		4117	1	3	1518	flc 28x31 frames=1
+fly.res	137		4118	1	3	1508	flc 28x31 frames=1
+fly.res	138		4119	1	3	1526	flc 28x31 frames=1
+fly.res	139		4120	1	3	1516	flc 28x31 frames=1
+fly.res	140		4121	1	3	1518	flc 28x31 frames=1
+fly.res	141		4122	1	3	1508	flc 28x31 frames=1
+fly.res	142		4123	1	3	1524	flc 28x31 frames=1
+fly.res	143		4124	1	3	1508	flc 28x31 frames=1
+fly.res	144		4125	1	3	1528	flc 28x31 frames=1
+fly.res	145		4126	1	3	1484	flc 28x31 frames=1
+fly.res	146		4232	1	3	1432	flc 28x31 frames=1
+fly.res	147		4233	1	3	1512	flc 28x31 frames=1
+fly.res	148		4234	1	3	1492	flc 28x31 frames=1
+fly.res	149		4235	1	3	1544	flc 28x31 frames=1
+fly.res	150		4236	1	3	1560	flc 28x31 frames=1
+fly.res	151		4237	1	3	1572	flc 28x31 frames=1
+fly.res	152		4238	1	3	1566	flc 28x31 frames=1
+fly.res	153		4239	1	3	1466	flc 28x31 frames=1
+fly.res	154		4240	1	3	1514	flc 28x31 frames=1
+fly.res	155		4241	1	3	1518	flc 28x31 frames=1
+fly.res	156		4242	1	3	1502	flc 28x31 frames=1
+fly.res	157		4243	1	3	1502	flc 28x31 frames=1
+fly.res	158		4244	1	3	1478	flc 28x31 frames=1
+fly.res	159		4245	1	3	1454	flc 28x31 frames=1
+fly.res	160		4246	1	3	1462	flc 28x31 frames=1
+fly.res	161		4247	1	3	1506	flc 28x31 frames=1
+fly.res	162		4248	1	3	1554	flc 28x31 frames=1
+fly.res	163		4249	1	3	1520	flc 28x31 frames=1
+fly.res	164		4250	1	3	1524	flc 28x31 frames=1
+fly.res	165		4251	1	3	1548	flc 28x31 frames=1
+fly.res	166		4252	1	3	1544	flc 28x31 frames=1
+fly.res	167		4253	1	3	1536	flc 28x31 frames=1
+fly.res	168		4254	1	3	1548	flc 28x31 frames=1
+fly.res	169		4255	1	3	1518	flc 28x31 frames=1
+fly.res	170		4256	1	3	1550	flc 28x31 frames=1
+fly.res	171		4257	1	3	1548	flc 28x31 frames=1
+fly.res	172		4258	1	3	1488	flc 28x31 frames=1
+fly.res	173		4259	1	3	1502	flc 28x31 frames=1
+fly.res	174		4260	1	3	1512	flc 28x31 frames=1
+fly.res	175		4261	1	3	1488	flc 28x31 frames=1
+fly.res	176		4262	1	3	1512	flc 28x31 frames=1
+fly.res	177		4263	1	3	1526	flc 28x31 frames=1
+fly.res	178		4264	1	3	1592	flc 28x31 frames=1
+fly.res	179		4265	1	3	1544	flc 28x31 frames=1
+fly.res	180		4266	1	3	1574	flc 28x31 frames=1
+fly.res	181		4267	1	3	1554	flc 28x31 frames=1
+fly.res	182		4268	1	3	1576	flc 28x31 frames=1
+fly.res	183		4269	1	3	1566	flc 28x31 frames=1
+fly.res	184		4270	1	3	1548	flc 28x31 frames=1
+fly.res	185		4271	1	3	1588	flc 28x31 frames=1
+fly.res	186		4272	1	3	1572	flc 28x31 frames=1
+fly.res	187		4273	1	3	1526	flc 28x31 frames=1
+fly.res	188		4274	1	3	1542	flc 28x31 frames=1
+fly.res	189		4275	1	3	1560	flc 28x31 frames=1
+fly.res	190		4276	1	3	1538	flc 28x31 frames=1
+fly.res	191		4277	1	3	1590	flc 28x31 frames=1
+fly.res	192		4278	1	3	1574	flc 28x31 frames=1
+fly.res	193		4279	1	3	1588	flc 28x31 frames=1
+fly.res	194		4280	1	3	1544	flc 28x31 frames=1
+fly.res	195		4281	1	3	1598	flc 28x31 frames=1
+fly.res	196		4282	1	3	1574	flc 28x31 frames=1
+fly.res	197		4283	1	3	1564	flc 28x31 frames=1
+fly.res	198		4284	1	3	1540	flc 28x31 frames=1
+fly.res	199		4285	1	3	1572	flc 28x31 frames=1
+fly.res	200		4286	1	3	1554	flc 28x31 frames=1
+fly.res	201		4287	1	3	1594	flc 28x31 frames=1
+fly.res	202		4288	1	3	1560	flc 28x31 frames=1
+fly.res	203		4289	1	3	1546	flc 28x31 frames=1
+fly.res	204		4290	1	3	1552	flc 28x31 frames=1
+fly.res	205		4291	1	3	1522	flc 28x31 frames=1
+fly.res	206		4292	1	3	1506	flc 28x31 frames=1
+fly.res	207		4293	1	3	1524	flc 28x31 frames=1
+fly.res	208		4294	1	3	1504	flc 28x31 frames=1
+fly.res	209		4295	1	3	1464	flc 28x31 frames=1
+fly.res	210		4296	1	3	1460	flc 28x31 frames=1
+fly.res	211		4297	1	3	1514	flc 28x31 frames=1
+fly.res	212		4298	1	3	1548	flc 28x31 frames=1
+fly.res	213		4299	1	3	1504	flc 28x31 frames=1
+fly.res	214		4300	1	3	1558	flc 28x31 frames=1
+fly.res	215		4301	1	3	1512	flc 28x31 frames=1
+fly.res	216		4302	1	3	1522	flc 28x31 frames=1
+fly.res	217		4303	1	3	1548	flc 28x31 frames=1
+fly.res	218		4304	1	3	1544	flc 28x31 frames=1
+fly.res	219		4305	1	3	1508	flc 28x31 frames=1
+fly.res	220		4306	1	3	1546	flc 28x31 frames=1
+fly.res	221		4307	1	3	1550	flc 28x31 frames=1
+fly.res	222		4308	1	3	1512	flc 28x31 frames=1
+fly.res	223		4309	1	3	1544	flc 28x31 frames=1
+fly.res	224		4310	1	3	1532	flc 28x31 frames=1
+fly.res	225		4311	1	3	1520	flc 28x31 frames=1
+fly.res	226		4312	1	3	1550	flc 28x31 frames=1
+fly.res	227		4313	1	3	1548	flc 28x31 frames=1
+fly.res	228		4314	1	3	1504	flc 28x31 frames=1
+fly.res	229		4315	1	3	1510	flc 28x31 frames=1
+fly.res	230		4316	1	3	1512	flc 28x31 frames=1
+fly.res	231		4317	1	3	1512	flc 28x31 frames=1
+fly.res	232		4318	1	3	1502	flc 28x31 frames=1
+fly.res	233		4319	1	3	1532	flc 28x31 frames=1
+fly.res	234		4320	1	3	1518	flc 28x31 frames=1
+fly.res	235		4321	1	3	1530	flc 28x31 frames=1
+fly.res	236		4322	1	3	1512	flc 28x31 frames=1
+fly.res	237		4323	1	3	1526	flc 28x31 frames=1
+fly.res	238		4324	1	3	1508	flc 28x31 frames=1
+fly.res	239		4325	1	3	1530	flc 28x31 frames=1
+fly.res	240		4326	1	3	1488	flc 28x31 frames=1
+fly.res	241		2715	1	3	67262	flc 82x93 frames=30
+fly.res	242		2720	1	3	36598	flc 270x217 frames=1
+fly.res	243		2750	1	3	28240	flc 290x212 frames=1
+fly.res	244		2751	1	3	39124	flc 360x221 frames=1
+fly.res	245		2752	1	3	35906	flc 271x252 frames=1
+fly.res	246		2753	1	3	35906	flc 271x252 frames=1
+fly.res	247		4340	1	3	25728	flc 101x101 frames=23
+mavis.res	0		3010	0	3	117248	411x282x8
+mavis.res	1		3013	0	3	220504	517x422x8
+mavis.res	2		13115	0	3	220504	517x422x8
+mavis.res	3		3021	0	3	15144	440x32x8
+mavis.res	4		3014	0	3	220504	517x422x8
+mavis.res	5		3020	0	3	220504	517x422x8
+mavis.res	6		3015	0	3	220504	517x422x8
+mavis.res	7		3016	0	3	220504	517x422x8
+mavis.res	8		3017	0	3	220504	517x422x8
+mavis.res	9		3019	0	3	220504	517x422x8
+mavis.res	10		3011	0	3	220504	517x422x8
+mavis.res	11		3170	0	3	226908	523x431x8
+mavis.res	12		3172	0	3	226908	523x431x8
+mavis.res	13		3174	0	3	226908	523x431x8
+mavis.res	14		3173	0	3	226908	523x431x8
+mavis.res	15		3171	0	3	226908	523x431x8
+mavis.res	16		3178	0	3	95816	502x188x8
+mavis.res	17		3179	0	3	95816	502x188x8
+mavis.res	18		3005	0	3	111304	416x265x8
+mavis.res	19		3007	0	3	111304	416x265x8
+mavis.res	20		3006	0	3	111304	415x265x8
+mavis.res	21		3001	0	3	106232	335x313x8
+mavis.res	22		3023	0	3	106232	335x313x8
+mavis.res	23		3024	0	3	106232	335x313x8
+mavis.res	24		3161	0	3	308264	640x480x8
+mavis.res	25		11010	0	3	308264	640x480x8
+mavis.res	26		3154	0	3	111480	411x268x8
+mavis.res	27		13100	0	3	111304	415x265x8
+mavis.res	28		13101	0	3	111304	415x265x8
+mavis.res	29		13102	0	3	110654	411x266x8
+mavis.res	30		13103	0	3	110654	411x266x8
+mavis.res	31		13104	0	3	110654	411x266x8
+mavis.res	32		13105	0	3	110654	411x266x8
+mavis.res	33		13106	0	3	110654	411x266x8
+mavis.res	34		13107	0	3	111304	415x265x8
+mavis.res	35		13108	0	3	110654	411x266x8
+mavis.res	36		13109	0	3	110654	411x266x8
+mavis.res	37		13110	0	3	110654	411x266x8
+mavis.res	38		13111	0	3	110654	411x266x8
+mavis.res	39		13112	0	3	110654	411x266x8
+mavis.res	40		13113	0	3	110654	411x266x8
+mavis.res	41		13114	0	3	110654	411x266x8
+mavis.res	42		3180	0	3	226908	523x431x8
+mavis.res	43		3012	0	3	111304	415x265x8
+mavis.res	44		109	0	3	241832	527x456x8
+mavis.res	45		130	0	3	241832	527x456x8
+mavis.res	46		114	0	3	241832	527x456x8
+mavis.res	47		124	0	3	241832	527x456x8
+mavis.res	48		12509	0	3	241832	527x456x8
+mavis.res	49		63651	0	3	27384	140x188x8
+mavis.res	50		63652	0	3	27384	140x188x8
+mavis.res	51		63653	0	3	27384	140x188x8
+mavis.res	52		63654	0	3	27384	140x188x8
+mavis.res	53		63655	0	3	27384	140x188x8
+mavis.res	54		63656	0	3	27384	140x188x8
+mavis.res	55		3130	0	3	308264	640x480x8
+mavis.res	56		3131	0	3	308264	640x480x8
+mavis.res	57		3132	0	3	308264	640x480x8
+mavis.res	58		3110	0	3	308264	640x480x8
+mavis.res	59		3115	0	3	308264	640x480x8
+mavis.res	60		3120	0	3	308264	640x480x8
+mavis.res	61		3101	0	3	308264	640x480x8
+mavis.res	62		3102	0	3	308264	640x480x8
+mavis.res	63		3103	0	3	308264	640x480x8
+mavis.res	64		3104	0	3	1316	28x9x8
+mavis.res	65		3153	0	3	308264	640x480x8
+mavis.res	66		3148	0	3	308264	640x480x8
+mavis.res	67		3149	0	3	308264	640x480x8
+mavis.res	68		3152	0	3	308264	640x480x8
+mavis.res	69		3147	0	3	1460	35x11x8
+mavis.res	70		3155	0	3	308264	640x480x8
+mavis.res	71		11000	0	3	308264	640x480x8
+mavis.res	72		11001	0	3	308264	640x480x8
+mavis.res	73		11003	0	3	109864	640x170x8
+mavis.res	74		11002	0	3	308264	640x480x8
+mavis.res	75		11004	0	3	308264	640x480x8
+mavis.res	76		11026	0	3	203304	640x316x8
+mavis.res	77		11501	0	3	226908	523x431x8
+mavis.res	78		11500	0	3	226908	523x431x8
+mavis.res	79		11503	0	3	226908	523x431x8
+mavis.res	80		11502	0	3	226908	523x431x8
+mavis.res	81		11506	0	3	282662	640x440x8
+mavis.res	82		11579	0	3	308264	640x480x8
+mavis.res	83		12587	0	3	130342	318x404x8
+mavis.res	84		11507	0	3	12104	158x69x8
+mavis.res	85		11508	0	3	12104	158x69x8
+mavis.res	86		11509	0	3	12104	158x69x8
+mavis.res	87		11510	0	3	1976	24x38x8
+mavis.res	88		11511	0	3	1976	24x38x8
+mavis.res	89		11512	0	3	1976	24x38x8
+mavis.res	90		11513	0	3	19292	122x147x8
+mavis.res	91		11514	0	3	19292	122x147x8
+mavis.res	92		11515	0	3	19292	122x147x8
+mavis.res	93		11516	0	3	3464	29x75x8
+mavis.res	94		11517	0	3	3464	29x75x8
+mavis.res	95		11518	0	3	3464	29x75x8
+mavis.res	96		11519	0	3	2792	61x27x8
+mavis.res	97		11520	0	3	2792	61x27x8
+mavis.res	98		11521	0	3	2792	61x27x8
+mavis.res	99		11522	0	3	2764	65x25x8
+mavis.res	100		11523	0	3	2764	65x25x8
+mavis.res	101		11524	0	3	2764	65x25x8
+mavis.res	102		11525	0	3	17696	129x126x8
+mavis.res	103		11526	0	3	17696	129x126x8
+mavis.res	104		11527	0	3	17696	129x126x8
+mavis.res	105		11528	0	3	2000	50x18x8
+mavis.res	106		11529	0	3	2000	50x18x8
+mavis.res	107		11530	0	3	2000	50x18x8
+mavis.res	108		11531	0	3	10984	64x155x8
+mavis.res	109		11532	0	3	10984	64x155x8
+mavis.res	110		11533	0	3	10984	64x155x8
+mavis.res	111		11534	0	3	8804	57x129x8
+mavis.res	112		11535	0	3	8804	57x129x8
+mavis.res	113		11536	0	3	8804	57x129x8
+mavis.res	114		11537	0	3	10868	172x57x8
+mavis.res	115		11538	0	3	10868	172x57x8
+mavis.res	116		11539	0	3	10868	172x57x8
+mavis.res	117		11540	0	3	1596	26x19x8
+mavis.res	118		11541	0	3	1596	26x19x8
+mavis.res	119		11542	0	3	1596	26x19x8
+mavis.res	120		11543	0	3	7576	85x74x8
+mavis.res	121		11544	0	3	7576	85x74x8
+mavis.res	122		11545	0	3	7576	85x74x8
+mavis.res	123		11546	0	3	7576	85x74x8
+mavis.res	124		11547	0	3	7576	85x74x8
+mavis.res	125		11548	0	3	7576	85x74x8
+mavis.res	126		11549	0	3	7576	85x74x8
+mavis.res	127		11550	0	3	7576	85x74x8
+mavis.res	128		11551	0	3	7576	85x74x8
+mavis.res	129		11552	0	3	7576	85x74x8
+mavis.res	130		11553	0	3	7576	85x74x8
+mavis.res	131		11554	0	3	7576	85x74x8
+mavis.res	132		11555	0	3	7576	85x74x8
+mavis.res	133		11556	0	3	7576	85x74x8
+mavis.res	134		11557	0	3	7576	85x74x8
+mavis.res	135		11558	0	3	7576	85x74x8
+mavis.res	136		11559	0	3	7576	85x74x8
+mavis.res	137		11560	0	3	7576	85x74x8
+mavis.res	138		11561	0	3	7576	85x74x8
+mavis.res	139		11562	0	3	7576	85x74x8
+mavis.res	140		11563	0	3	7576	85x74x8
+mavis.res	141		11564	0	3	7576	85x74x8
+mavis.res	142		11565	0	3	7576	85x74x8
+mavis.res	143		11566	0	3	7576	85x74x8
+mavis.res	144		11567	0	3	7576	85x74x8
+mavis.res	145		11568	0	3	7576	85x74x8
+mavis.res	146		11569	0	3	7576	85x74x8
+mavis.res	147		11570	0	3	7576	85x74x8
+mavis.res	148		11571	0	3	7576	85x74x8
+mavis.res	149		11572	0	3	7576	85x74x8
+mavis.res	150		11573	0	3	7576	85x74x8
+mavis.res	151		11574	0	3	7576	85x74x8
+mavis.res	152		11575	0	3	7576	85x74x8
+mavis.res	153		11576	0	3	7576	85x74x8
+mavis.res	154		11577	0	3	7576	85x74x8
+mavis.res	155		11578	0	3	7576	85x74x8
+mavis.res	156		12588	0	3	7576	85x74x8
+mavis.res	157		12591	0	3	7576	85x74x8
+mavis.res	158		11504	0	3	111304	415x265x8
+mavis.res	159		11505	0	3	111304	415x265x8
+mavis.res	160		500	0	3	469064	777x600x8
+mavis.res	161		501	0	3	7565826	3150x2400x8
+mavis.res	162		502	0	3	7561026	2400x3150x8
+mavis.res	163		503	0	3	706230	2689x2077x1
+mavis.res	164		504	0	3	699190	2080x2689x1
+mavis.res	165		505	0	3	7565826	3150x2400x8
+mavis.res	166		506	0	3	7561026	2400x3150x8
+mavis.res	167		507	0	3	706230	2689x2077x1
+mavis.res	168		508	0	3	699190	2080x2689x1
+mavis.res	169		12601	0	3	77564	337x225x8
+mavis.res	170		12602	0	3	77566	337x225x8
+mavis.res	171		12603	0	3	95814	502x188x8
+mavis.res	172		12604	0	3	95814	502x188x8
+mavis.res	173		3200	0	3	48324	337x139x8
+mavis.res	174		3250	0	3	308264	640x480x8
+mavis.res	175		3251	0	3	308264	640x480x8
+mavis.res	176		3252	0	3	308264	640x480x8
+mavis.res	177		2489	0	3	109864	640x170x8
+mavis.res	178		2490	0	3	109864	640x170x8
+mavis.res	179		2491	0	3	109864	640x170x8
+mavis.res	180		2494	0	3	1244	11x15x8
+mavis.res	181		2495	0	3	1244	11x15x8
+mavis.res	182		2496	0	3	1244	11x15x8
+mavis.res	183		2497	0	3	1244	11x15x8
+mavis.res	184		2498	0	3	1244	11x15x8
+mavis.res	185		2499	0	3	1244	11x15x8
+mavis.res	186		2500	0	3	1244	11x15x8
+mavis.res	187		2501	0	3	1244	11x15x8
+mavis.res	188		2502	0	3	1244	11x15x8
+mavis.res	189		2503	0	3	1244	11x15x8
+mavis.res	190		2642	0	3	1184	5x15x8
+mavis.res	191		11011	0	3	120762	418x285x8
+mavis.res	192		11012	0	3	120762	418x285x8
+mavis.res	193		11013	0	3	120762	418x285x8
+mavis.res	194		11014	0	3	120762	418x285x8
+mavis.res	195		11015	0	3	120762	418x285x8
+mavis.res	196		11016	0	3	120762	418x285x8
+mavis.res	197		11017	0	3	120762	418x285x8
+mavis.res	198		11018	0	3	120762	418x285x8
+mavis.res	199		11019	0	3	120762	418x285x8
+mavis.res	200		11020	0	3	120762	418x285x8
+mavis.res	201		11021	0	3	120762	418x285x8
+mavis.res	202		2509	0	3	1128	8x8x8
+mavis.res	203		2510	0	3	1128	8x8x8
+mavis.res	204		2511	0	3	1128	8x8x8
+mavis.res	205		2512	0	3	1128	8x8x8
+mavis.res	206		2513	0	3	1128	8x8x8
+mavis.res	207		2514	0	3	1128	8x8x8
+mavis.res	208		2515	0	3	1128	8x8x8
+mavis.res	209		2516	0	3	1128	8x8x8
+mavis.res	210		2517	0	3	1128	8x8x8
+mavis.res	211		2518	0	3	1128	8x8x8
+mavis.res	212		2519	0	3	1128	8x8x8
+mavis.res	213		2520	0	3	1128	8x8x8
+mavis.res	214		2521	0	3	1128	8x8x8
+mavis.res	215		2522	0	3	1128	8x8x8
+mavis.res	216		2523	0	3	1128	8x8x8
+mavis.res	217		2524	0	3	1128	8x8x8
+mavis.res	218		2525	0	3	1128	8x8x8
+mavis.res	219		2526	0	3	1128	8x8x8
+mavis.res	220		2527	0	3	1128	8x8x8
+mavis.res	221		2528	0	3	1128	8x8x8
+mavis.res	222		2529	0	3	1128	8x8x8
+mavis.res	223		2530	0	3	1128	8x8x8
+mavis.res	224		2531	0	3	1128	8x8x8
+mavis.res	225		2532	0	3	1128	8x8x8
+mavis.res	226		12033	0	3	1292	11x19x8
+mavis.res	227		12034	0	3	1292	11x19x8
+mavis.res	228		12035	0	3	1292	11x19x8
+mavis.res	229		12036	0	3	1292	11x19x8
+mavis.res	230		12037	0	3	1292	11x19x8
+mavis.res	231		12038	0	3	1292	11x19x8
+mavis.res	232		12039	0	3	1292	11x19x8
+mavis.res	233		12040	0	3	1292	11x19x8
+mavis.res	234		12041	0	3	1292	11x19x8
+mavis.res	235		12042	0	3	1292	11x19x8
+mavis.res	236		12043	0	3	1292	11x19x8
+mavis.res	237		12044	0	3	1292	11x19x8
+mavis.res	238		12045	0	3	1292	11x19x8
+mavis.res	239		12046	0	3	1292	11x19x8
+mavis.res	240		12047	0	3	1292	11x19x8
+mavis.res	241		12048	0	3	1292	11x19x8
+mavis.res	242		12049	0	3	1292	11x19x8
+mavis.res	243		12050	0	3	1292	11x19x8
+mavis.res	244		12051	0	3	1292	11x19x8
+mavis.res	245		12052	0	3	1292	11x19x8
+mavis.res	246		12053	0	3	1292	11x19x8
+mavis.res	247		12054	0	3	1292	11x19x8
+mavis.res	248		12055	0	3	1292	11x19x8
+mavis.res	249		12056	0	3	1292	11x19x8
+mavis.res	250		12057	0	3	1292	11x19x8
+mavis.res	251		12058	0	3	1292	11x19x8
+mavis.res	252		12059	0	3	1292	11x19x8
+mavis.res	253		12060	0	3	1292	11x19x8
+mavis.res	254		12061	0	3	1292	11x19x8
+mavis.res	255		12062	0	3	1292	11x19x8
+mavis.res	256		12063	0	3	1292	11x19x8
+mavis.res	257		12064	0	3	1292	11x19x8
+mavis.res	258		12065	0	3	1292	11x19x8
+mavis.res	259		12066	0	3	1292	11x19x8
+mavis.res	260		12067	0	3	1292	11x19x8
+mavis.res	261		12068	0	3	1292	11x19x8
+mavis.res	262		12069	0	3	1292	11x19x8
+mavis.res	263		12070	0	3	1292	11x19x8
+mavis.res	264		12071	0	3	1292	11x19x8
+mavis.res	265		12072	0	3	1292	11x19x8
+mavis.res	266		12073	0	3	1292	11x19x8
+mavis.res	267		12074	0	3	1292	11x19x8
+mavis.res	268		12075	0	3	1292	11x19x8
+mavis.res	269		12076	0	3	1292	11x19x8
+mavis.res	270		12077	0	3	1292	11x19x8
+mavis.res	271		12078	0	3	1292	11x19x8
+mavis.res	272		12079	0	3	1292	11x19x8
+mavis.res	273		12080	0	3	1292	11x19x8
+mavis.res	274		12081	0	3	1292	11x19x8
+mavis.res	275		12082	0	3	1292	11x19x8
+mavis.res	276		12083	0	3	1292	11x19x8
+mavis.res	277		12084	0	3	1292	11x19x8
+mavis.res	278		12085	0	3	1292	11x19x8
+mavis.res	279		12086	0	3	1292	11x19x8
+mavis.res	280		12087	0	3	1292	11x19x8
+mavis.res	281		12088	0	3	1292	11x19x8
+mavis.res	282		12089	0	3	1292	11x19x8
+mavis.res	283		12090	0	3	1292	11x19x8
+mavis.res	284		12091	0	3	1292	11x19x8
+mavis.res	285		12092	0	3	1292	11x19x8
+mavis.res	286		12093	0	3	1292	11x19x8
+mavis.res	287		12094	0	3	1292	11x19x8
+mavis.res	288		12095	0	3	1292	11x19x8
+mavis.res	289		12096	0	3	1292	11x19x8
+mavis.res	290		12097	0	3	1292	11x19x8
+mavis.res	291		12098	0	3	1292	11x19x8
+mavis.res	292		12099	0	3	1292	11x19x8
+mavis.res	293		12100	0	3	1292	11x19x8
+mavis.res	294		12101	0	3	1292	11x19x8
+mavis.res	295		12102	0	3	1292	11x19x8
+mavis.res	296		12103	0	3	1292	11x19x8
+mavis.res	297		12104	0	3	1292	11x19x8
+mavis.res	298		12105	0	3	1292	11x19x8
+mavis.res	299		12106	0	3	1292	11x19x8
+mavis.res	300		12107	0	3	1292	11x19x8
+mavis.res	301		12108	0	3	1292	11x19x8
+mavis.res	302		12109	0	3	1292	11x19x8
+mavis.res	303		12110	0	3	1292	11x19x8
+mavis.res	304		12111	0	3	1292	11x19x8
+mavis.res	305		12112	0	3	1292	11x19x8
+mavis.res	306		12113	0	3	1292	11x19x8
+mavis.res	307		12114	0	3	1292	11x19x8
+mavis.res	308		12115	0	3	1292	11x19x8
+mavis.res	309		12116	0	3	1292	11x19x8
+mavis.res	310		12117	0	3	1292	11x19x8
+mavis.res	311		12118	0	3	1292	11x19x8
+mavis.res	312		12119	0	3	1292	11x19x8
+mavis.res	313		12120	0	3	1292	11x19x8
+mavis.res	314		12121	0	3	1292	11x19x8
+mavis.res	315		12122	0	3	1292	11x19x8
+mavis.res	316		12032	0	3	1292	11x19x8
+mavis.res	317		12123	0	3	1292	11x19x8
+mavis.res	318		12124	0	3	1292	11x19x8
+mavis.res	319		12125	0	3	1292	11x19x8
+mavis.res	320		12126	0	3	1292	11x19x8
+mavis.res	321		11022	0	3	308264	640x480x8
+mavis.res	322		11023	0	3	308264	640x480x8
+mavis.res	323		11005	0	3	308264	640x480x8
+mavis.res	324		11024	0	3	308264	640x480x8
+mavis.res	325		11025	0	3	308264	640x480x8
+mavis.res	326		12159	0	3	13864	640x20x8
+mavis.res	327		3160	0	3	13864	640x20x8
+mavis.res	328		2533	0	3	1200	8x17x8
+mavis.res	329		2534	0	3	1132	3x17x8
+mavis.res	330		2535	0	3	1200	5x17x8
+mavis.res	331		2536	0	3	1200	7x17x8
+mavis.res	332		2537	0	3	1200	7x17x8
+mavis.res	333		2538	0	3	1268	9x17x8
+mavis.res	334		2539	0	3	1200	8x17x8
+mavis.res	335		2540	0	3	1132	3x17x8
+mavis.res	336		2541	0	3	1200	5x17x8
+mavis.res	337		2542	0	3	1200	5x17x8
+mavis.res	338		2543	0	3	1200	6x17x8
+mavis.res	339		2544	0	3	1200	8x17x8
+mavis.res	340		2545	0	3	1132	2x17x8
+mavis.res	341		2546	0	3	1132	4x17x8
+mavis.res	342		2547	0	3	1132	2x17x8
+mavis.res	343		2548	0	3	1200	5x17x8
+mavis.res	344		2549	0	3	1200	6x17x8
+mavis.res	345		2550	0	3	1132	3x17x8
+mavis.res	346		2551	0	3	1200	7x17x8
+mavis.res	347		2552	0	3	1200	6x17x8
+mavis.res	348		2553	0	3	1200	7x17x8
+mavis.res	349		2554	0	3	1200	6x17x8
+mavis.res	350		2555	0	3	1200	6x17x8
+mavis.res	351		2556	0	3	1200	6x17x8
+mavis.res	352		2557	0	3	1200	7x17x8
+mavis.res	353		2558	0	3	1200	6x17x8
+mavis.res	354		2559	0	3	1132	2x17x8
+mavis.res	355		2560	0	3	1132	2x17x8
+mavis.res	356		2561	0	3	1200	7x17x8
+mavis.res	357		2562	0	3	1200	8x17x8
+mavis.res	358		2563	0	3	1200	8x17x8
+mavis.res	359		2564	0	3	1200	6x17x8
+mavis.res	360		2565	0	3	1268	12x17x8
+mavis.res	361		2566	0	3	1268	9x17x8
+mavis.res	362		2567	0	3	1268	10x17x8
+mavis.res	363		2568	0	3	1200	8x17x8
+mavis.res	364		2569	0	3	1268	10x17x8
+mavis.res	365		2570	0	3	1268	9x17x8
+mavis.res	366		2571	0	3	1268	9x17x8
+mavis.res	367		2572	0	3	1268	10x17x8
+mavis.res	368		2573	0	3	1200	8x17x8
+mavis.res	369		2574	0	3	1132	3x17x8
+mavis.res	370		2575	0	3	1200	8x17x8
+mavis.res	371		2576	0	3	1268	9x17x8
+mavis.res	372		2577	0	3	1200	8x17x8
+mavis.res	373		2578	0	3	1268	12x17x8
+mavis.res	374		2579	0	3	1268	10x17x8
+mavis.res	375		2580	0	3	1200	8x17x8
+mavis.res	376		2581	0	3	1268	9x17x8
+mavis.res	377		2582	0	3	1268	9x17x8
+mavis.res	378		2583	0	3	1268	9x17x8
+mavis.res	379		2584	0	3	1200	8x17x8
+mavis.res	380		2585	0	3	1268	9x17x8
+mavis.res	381		2586	0	3	1200	8x17x8
+mavis.res	382		2587	0	3	1200	8x17x8
+mavis.res	383		2588	0	3	1268	12x17x8
+mavis.res	384		2589	0	3	1268	9x17x8
+mavis.res	385		2590	0	3	1268	9x17x8
+mavis.res	386		2591	0	3	1200	8x17x8
+mavis.res	387		2592	0	3	1200	6x17x8
+mavis.res	388		2593	0	3	1132	4x17x8
+mavis.res	389		2594	0	3	1200	6x17x8
+mavis.res	390		2595	0	3	1200	7x17x8
+mavis.res	391		2596	0	3	1200	8x17x8
+mavis.res	392		2597	0	3	1132	4x17x8
+mavis.res	393		2598	0	3	1200	6x17x8
+mavis.res	394		2599	0	3	1200	6x17x8
+mavis.res	395		2600	0	3	1200	6x17x8
+mavis.res	396		2601	0	3	1200	7x17x8
+mavis.res	397		2602	0	3	1200	6x17x8
+mavis.res	398		2603	0	3	1200	6x17x8
+mavis.res	399		2604	0	3	1200	7x17x8
+mavis.res	400		2605	0	3	1200	7x17x8
+mavis.res	401		2606	0	3	1132	3x17x8
+mavis.res	402		2607	0	3	1200	6x17x8
+mavis.res	403		2608	0	3	1200	6x17x8
+mavis.res	404		2609	0	3	1132	3x17x8
+mavis.res	405		2610	0	3	1268	9x17x8
+mavis.res	406		2611	0	3	1200	6x17x8
+mavis.res	407		2612	0	3	1200	6x17x8
+mavis.res	408		2613	0	3	1200	7x17x8
+mavis.res	409		2614	0	3	1200	7x17x8
+mavis.res	410		2615	0	3	1200	7x17x8
+mavis.res	411		2616	0	3	1200	5x17x8
+mavis.res	412		2617	0	3	1200	6x17x8
+mavis.res	413		2618	0	3	1200	6x17x8
+mavis.res	414		2619	0	3	1200	6x17x8
+mavis.res	415		2620	0	3	1268	10x17x8
+mavis.res	416		2621	0	3	1200	6x17x8
+mavis.res	417		2622	0	3	1200	7x17x8
+mavis.res	418		2623	0	3	1200	6x17x8
+mavis.res	419		2624	0	3	1200	8x17x8
+mavis.res	420		2625	0	3	1200	6x17x8
+mavis.res	421		2626	0	3	1132	1x17x8
+mavis.res	422		2627	0	3	1200	6x17x8
+mavis.res	423		2628	0	3	2052	74x13x8
+mavis.res	424		2629	0	3	2052	74x13x8
+mavis.res	425		2630	0	3	2052	74x13x8
+mavis.res	426		2631	0	3	1532	36x13x8
+mavis.res	427		2632	0	3	1532	36x13x8
+mavis.res	428		2633	0	3	15216	113x122x8
+mavis.res	429		2634	0	3	308264	640x480x8
+mavis.res	430		2635	0	3	308264	640x480x8
+mavis.res	431		2636	0	3	112328	488x228x8
+mavis.res	432		2637	0	3	13750	488x26x8
+mavis.res	433		2638	0	3	13128	415x29x8
+mavis.res	434		3164	0	3	308264	640x480x8
+penguin.res	0		3379	6	3	24660	wav fmt=0x0011 ch=1 rate=22050 datalen=24600
+penguin.res	1	PGPWATER		6	3	25608	wav fmt=0x0011 ch=1 rate=22050 datalen=25548
+penguin.res	2	PGPDIVE		6	3	34396	wav fmt=0x0011 ch=1 rate=22050 datalen=34336
+penguin.res	3	PGPJUMP		6	3	5408	wav fmt=0x0011 ch=1 rate=22050 datalen=5348
+penguin.res	4	PGPSQUWK		6	3	12328	wav fmt=0x0011 ch=1 rate=22050 datalen=12268
+penguin.res	5		2351	1	3	67022	flc 180x170 frames=9
+penguin.res	6		2352	1	3	72698	flc 180x170 frames=9
+penguin.res	7		2353	1	3	63628	flc 180x170 frames=9
+penguin.res	8		2032	1	3	996	flc 12x17 frames=1
+penguin.res	9		2033	1	3	995	flc 3x17 frames=1
+penguin.res	10		2034	1	3	1012	flc 4x17 frames=1
+penguin.res	11		2035	1	3	1086	flc 11x17 frames=1
+penguin.res	12		2036	1	3	1063	flc 7x17 frames=1
+penguin.res	13		2037	1	3	1084	flc 9x17 frames=1
+penguin.res	14		2038	1	3	1092	flc 10x17 frames=1
+penguin.res	15		2039	1	3	995	flc 3x17 frames=1
+penguin.res	16		2040	1	3	1029	flc 5x17 frames=1
+penguin.res	17		2041	1	3	1012	flc 4x17 frames=1
+penguin.res	18		2042	1	3	1032	flc 7x17 frames=1
+penguin.res	19		2043	1	3	1058	flc 10x17 frames=1
+penguin.res	20		2044	1	3	995	flc 3x17 frames=1
+penguin.res	21		2045	1	3	1004	flc 4x17 frames=1
+penguin.res	22		2046	1	3	995	flc 3x17 frames=1
+penguin.res	23		2047	1	3	1050	flc 7x17 frames=1
+penguin.res	24		2048	1	3	1080	flc 8x17 frames=1
+penguin.res	25		2049	1	3	1046	flc 6x17 frames=1
+penguin.res	26		2050	1	3	1056	flc 7x17 frames=1
+penguin.res	27		2051	1	3	1063	flc 7x17 frames=1
+penguin.res	28		2052	1	3	1066	flc 8x17 frames=1
+penguin.res	29		2053	1	3	1063	flc 7x17 frames=1
+penguin.res	30		2054	1	3	1063	flc 7x17 frames=1
+penguin.res	31		2055	1	3	1063	flc 7x17 frames=1
+penguin.res	32		2056	1	3	1080	flc 8x17 frames=1
+penguin.res	33		2057	1	3	1080	flc 8x17 frames=1
+penguin.res	34		2058	1	3	995	flc 3x17 frames=1
+penguin.res	35		2059	1	3	1012	flc 4x17 frames=1
+penguin.res	36		2060	1	3	1040	flc 8x17 frames=1
+penguin.res	37		2061	1	3	1014	flc 11x17 frames=1
+penguin.res	38		2062	1	3	1036	flc 7x17 frames=1
+penguin.res	39		2063	1	3	1029	flc 5x17 frames=1
+penguin.res	40		2064	1	3	1122	flc 12x17 frames=1
+penguin.res	41		2065	1	3	1080	flc 9x17 frames=1
+penguin.res	42		2066	1	3	1070	flc 8x17 frames=1
+penguin.res	43		2067	1	3	1062	flc 8x17 frames=1
+penguin.res	44		2068	1	3	1084	flc 9x17 frames=1
+penguin.res	45		2069	1	3	1050	flc 7x17 frames=1
+penguin.res	46		2070	1	3	1046	flc 6x17 frames=1
+penguin.res	47		2071	1	3	1068	flc 8x17 frames=1
+penguin.res	48		2072	1	3	1063	flc 7x17 frames=1
+penguin.res	49		2073	1	3	995	flc 3x17 frames=1
+penguin.res	50		2074	1	3	1012	flc 4x17 frames=1
+penguin.res	51		2075	1	3	1080	flc 8x17 frames=1
+penguin.res	52		2076	1	3	1040	flc 7x17 frames=1
+penguin.res	53		2077	1	3	1094	flc 10x17 frames=1
+penguin.res	54		2078	1	3	1080	flc 8x17 frames=1
+penguin.res	55		2079	1	3	1084	flc 9x17 frames=1
+penguin.res	56		2080	1	3	1060	flc 8x17 frames=1
+penguin.res	57		2081	1	3	1097	flc 9x17 frames=1
+penguin.res	58		2082	1	3	1063	flc 7x17 frames=1
+penguin.res	59		2083	1	3	1068	flc 8x17 frames=1
+penguin.res	60		2084	1	3	1068	flc 8x17 frames=1
+penguin.res	61		2085	1	3	1080	flc 8x17 frames=1
+penguin.res	62		2086	1	3	1072	flc 8x17 frames=1
+penguin.res	63		2087	1	3	1116	flc 12x17 frames=1
+penguin.res	64		2088	1	3	1084	flc 9x17 frames=1
+penguin.res	65		2089	1	3	1074	flc 9x17 frames=1
+penguin.res	66		2090	1	3	1064	flc 8x17 frames=1
+penguin.res	67		2091	1	3	1029	flc 5x17 frames=1
+penguin.res	68		2092	1	3	1054	flc 7x17 frames=1
+penguin.res	69		2093	1	3	1012	flc 4x17 frames=1
+penguin.res	70		2094	1	3	1016	flc 6x17 frames=1
+penguin.res	71		2095	1	3	1006	flc 9x17 frames=1
+penguin.res	72		2096	1	3	1008	flc 4x17 frames=1
+penguin.res	73		2097	1	3	1044	flc 7x17 frames=1
+penguin.res	74		2098	1	3	1056	flc 7x17 frames=1
+penguin.res	75		2099	1	3	1034	flc 6x17 frames=1
+penguin.res	76		2100	1	3	1056	flc 7x17 frames=1
+penguin.res	77		2101	1	3	1044	flc 7x17 frames=1
+penguin.res	78		2102	1	3	1046	flc 6x17 frames=1
+penguin.res	79		2103	1	3	1063	flc 7x17 frames=1
+penguin.res	80		2104	1	3	1046	flc 6x17 frames=1
+penguin.res	81		2105	1	3	995	flc 3x17 frames=1
+penguin.res	82		2106	1	3	1012	flc 4x17 frames=1
+penguin.res	83		2107	1	3	1056	flc 7x17 frames=1
+penguin.res	84		2108	1	3	995	flc 3x17 frames=1
+penguin.res	85		2109	1	3	1062	flc 10x17 frames=1
+penguin.res	86		2110	1	3	1042	flc 7x17 frames=1
+penguin.res	87		2111	1	3	1044	flc 7x17 frames=1
+penguin.res	88		2112	1	3	1063	flc 7x17 frames=1
+penguin.res	89		2113	1	3	1056	flc 7x17 frames=1
+penguin.res	90		2114	1	3	1030	flc 6x17 frames=1
+penguin.res	91		2115	1	3	1036	flc 6x17 frames=1
+penguin.res	92		2116	1	3	1029	flc 5x17 frames=1
+penguin.res	93		2117	1	3	1036	flc 6x17 frames=1
+penguin.res	94		2118	1	3	1044	flc 7x17 frames=1
+penguin.res	95		2119	1	3	1068	flc 10x17 frames=1
+penguin.res	96		2120	1	3	1052	flc 8x17 frames=1
+penguin.res	97		2121	1	3	1063	flc 7x17 frames=1
+penguin.res	98		2122	1	3	1034	flc 6x17 frames=1
+penguin.res	99		2123	1	3	1010	flc 6x17 frames=1
+penguin.res	100		2124	1	3	1063	flc 7x17 frames=1
+penguin.res	101		2125	1	3	995	flc 3x17 frames=1
+penguin.res	102		2126	1	3	1063	flc 7x17 frames=1
+penguin.res	103		2232	1	3	996	flc 12x17 frames=1
+penguin.res	104		2233	1	3	995	flc 3x17 frames=1
+penguin.res	105		2234	1	3	1012	flc 4x17 frames=1
+penguin.res	106		2235	1	3	1086	flc 11x17 frames=1
+penguin.res	107		2236	1	3	1063	flc 7x17 frames=1
+penguin.res	108		2237	1	3	1084	flc 9x17 frames=1
+penguin.res	109		2238	1	3	1092	flc 10x17 frames=1
+penguin.res	110		2239	1	3	995	flc 3x17 frames=1
+penguin.res	111		2240	1	3	1029	flc 5x17 frames=1
+penguin.res	112		2241	1	3	1012	flc 4x17 frames=1
+penguin.res	113		2242	1	3	1032	flc 7x17 frames=1
+penguin.res	114		2243	1	3	1058	flc 10x17 frames=1
+penguin.res	115		2244	1	3	995	flc 3x17 frames=1
+penguin.res	116		2245	1	3	1004	flc 4x17 frames=1
+penguin.res	117		2246	1	3	995	flc 3x17 frames=1
+penguin.res	118		2247	1	3	1050	flc 7x17 frames=1
+penguin.res	119		2248	1	3	1080	flc 8x17 frames=1
+penguin.res	120		2249	1	3	1046	flc 6x17 frames=1
+penguin.res	121		2250	1	3	1056	flc 7x17 frames=1
+penguin.res	122		2251	1	3	1063	flc 7x17 frames=1
+penguin.res	123		2252	1	3	1066	flc 8x17 frames=1
+penguin.res	124		2253	1	3	1063	flc 7x17 frames=1
+penguin.res	125		2254	1	3	1063	flc 7x17 frames=1
+penguin.res	126		2255	1	3	1056	flc 7x17 frames=1
+penguin.res	127		2256	1	3	1080	flc 8x17 frames=1
+penguin.res	128		2257	1	3	1080	flc 8x17 frames=1
+penguin.res	129		2258	1	3	995	flc 3x17 frames=1
+penguin.res	130		2259	1	3	1012	flc 4x17 frames=1
+penguin.res	131		2260	1	3	1040	flc 8x17 frames=1
+penguin.res	132		2261	1	3	1016	flc 11x17 frames=1
+penguin.res	133		2262	1	3	1036	flc 7x17 frames=1
+penguin.res	134		2263	1	3	1029	flc 5x17 frames=1
+penguin.res	135		2264	1	3	1122	flc 12x17 frames=1
+penguin.res	136		2265	1	3	1080	flc 9x17 frames=1
+penguin.res	137		2266	1	3	1070	flc 8x17 frames=1
+penguin.res	138		2267	1	3	1062	flc 8x17 frames=1
+penguin.res	139		2268	1	3	1082	flc 9x17 frames=1
+penguin.res	140		2269	1	3	1050	flc 7x17 frames=1
+penguin.res	141		2270	1	3	1046	flc 6x17 frames=1
+penguin.res	142		2271	1	3	1066	flc 8x17 frames=1
+penguin.res	143		2272	1	3	1063	flc 7x17 frames=1
+penguin.res	144		2273	1	3	995	flc 3x17 frames=1
+penguin.res	145		2274	1	3	1012	flc 4x17 frames=1
+penguin.res	146		2275	1	3	1080	flc 8x17 frames=1
+penguin.res	147		2276	1	3	1042	flc 7x17 frames=1
+penguin.res	148		2277	1	3	1094	flc 10x17 frames=1
+penguin.res	149		2278	1	3	1080	flc 8x17 frames=1
+penguin.res	150		2279	1	3	1084	flc 9x17 frames=1
+penguin.res	151		2280	1	3	1060	flc 8x17 frames=1
+penguin.res	152		2281	1	3	1097	flc 9x17 frames=1
+penguin.res	153		2282	1	3	1063	flc 7x17 frames=1
+penguin.res	154		2283	1	3	1068	flc 8x17 frames=1
+penguin.res	155		2284	1	3	1070	flc 8x17 frames=1
+penguin.res	156		2285	1	3	1080	flc 8x17 frames=1
+penguin.res	157		2286	1	3	1072	flc 8x17 frames=1
+penguin.res	158		2287	1	3	1116	flc 12x17 frames=1
+penguin.res	159		2288	1	3	1084	flc 9x17 frames=1
+penguin.res	160		2289	1	3	1074	flc 9x17 frames=1
+penguin.res	161		2290	1	3	1062	flc 8x17 frames=1
+penguin.res	162		2291	1	3	1029	flc 5x17 frames=1
+penguin.res	163		2292	1	3	1054	flc 7x17 frames=1
+penguin.res	164		2293	1	3	1012	flc 4x17 frames=1
+penguin.res	165		2294	1	3	1016	flc 6x17 frames=1
+penguin.res	166		2295	1	3	1006	flc 9x17 frames=1
+penguin.res	167		2296	1	3	1008	flc 4x17 frames=1
+penguin.res	168		2297	1	3	1042	flc 7x17 frames=1
+penguin.res	169		2298	1	3	1056	flc 7x17 frames=1
+penguin.res	170		2299	1	3	1034	flc 6x17 frames=1
+penguin.res	171		2300	1	3	1054	flc 7x17 frames=1
+penguin.res	172		2301	1	3	1044	flc 7x17 frames=1
+penguin.res	173		2302	1	3	1046	flc 6x17 frames=1
+penguin.res	174		2303	1	3	1063	flc 7x17 frames=1
+penguin.res	175		2304	1	3	1046	flc 6x17 frames=1
+penguin.res	176		2305	1	3	995	flc 3x17 frames=1
+penguin.res	177		2306	1	3	1012	flc 4x17 frames=1
+penguin.res	178		2307	1	3	1056	flc 7x17 frames=1
+penguin.res	179		2308	1	3	995	flc 3x17 frames=1
+penguin.res	180		2309	1	3	1062	flc 10x17 frames=1
+penguin.res	181		2310	1	3	1042	flc 7x17 frames=1
+penguin.res	182		2311	1	3	1044	flc 7x17 frames=1
+penguin.res	183		2312	1	3	1063	flc 7x17 frames=1
+penguin.res	184		2313	1	3	1056	flc 7x17 frames=1
+penguin.res	185		2314	1	3	1030	flc 6x17 frames=1
+penguin.res	186		2315	1	3	1036	flc 6x17 frames=1
+penguin.res	187		2316	1	3	1029	flc 5x17 frames=1
+penguin.res	188		2317	1	3	1036	flc 6x17 frames=1
+penguin.res	189		2318	1	3	1044	flc 7x17 frames=1
+penguin.res	190		2319	1	3	1068	flc 10x17 frames=1
+penguin.res	191		2320	1	3	1052	flc 8x17 frames=1
+penguin.res	192		2321	1	3	1063	flc 7x17 frames=1
+penguin.res	193		2322	1	3	1034	flc 6x17 frames=1
+penguin.res	194		2323	1	3	1010	flc 6x17 frames=1
+penguin.res	195		2324	1	3	1063	flc 7x17 frames=1
+penguin.res	196		2325	1	3	995	flc 3x17 frames=1
+penguin.res	197		2326	1	3	1063	flc 7x17 frames=1
+penguin.res	198		2389	1	3	69548	flc 168x65 frames=8
+penguin.res	199		2390	1	3	60318	flc 167x69 frames=8
+penguin.res	200		2391	1	3	68766	flc 168x65 frames=8
+penguin.res	201		2392	1	3	48312	flc 128x57 frames=8
+penguin.res	202		2393	1	3	72842	flc 161x69 frames=8
+penguin.res	203		2394	1	3	89780	flc 137x192 frames=21
+penguin.res	204		2395	1	3	55226	flc 119x172 frames=11
+penguin.res	205		2396	1	3	98370	flc 209x216 frames=16
+penguin.res	206		2397	1	3	32270	flc 95x139 frames=6
+penguin.res	207		2398	1	3	42722	flc 180x170 frames=11
+race.res	0		3368	6	3	6828	wav fmt=0x0011 ch=1 rate=22050 datalen=6768
+race.res	1		3369	6	3	30588	wav fmt=0x0011 ch=1 rate=22050 datalen=30528
+race.res	2		3370	6	3	29612	wav fmt=0x0011 ch=1 rate=22050 datalen=29552
+sub.res	0		3558	6	3	4772	wav fmt=0x0011 ch=1 rate=22050 datalen=4712
+sub.res	1		3559	6	3	48440	wav fmt=0x0011 ch=1 rate=22050 datalen=48380
+sub.res	2		3560	6	3	19260	wav fmt=0x0011 ch=1 rate=22050 datalen=19200
+sub.res	3		3561	6	3	18220	wav fmt=0x0011 ch=1 rate=22050 datalen=18160
+sub.res	4		3562	6	3	33128	wav fmt=0x0011 ch=1 rate=22050 datalen=33068

@@ -1,0 +1,207 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// qe-verify: read every object of the original's resource containers and check
+// it against the metadata catalog (spec/02-resource-catalog.tsv): that each
+// object exists, decompresses with a matching CRC-32, and has the type, size,
+// image dimensions, animation size and sound format the catalog lists. Also
+// reads the executable's string table when asked.
+//
+// Output is counts and mismatch descriptions only; it never prints object data.
+//
+//   qe-verify <run-dir> <catalog.tsv> [--exe <Mavis10.exe>]
+#include "res/Dib.h"
+#include "res/FileUtil.h"
+#include "res/Flc.h"
+#include "res/PeResources.h"
+#include "res/ResourceManager.h"
+#include "res/Wav.h"
+
+#include <QCoreApplication>
+#include <QFile>
+#include <QMap>
+#include <QTextStream>
+
+namespace {
+
+struct Row {
+    QString container;
+    int index = 0;
+    QString name;
+    int id = -1;
+    int type = 0;
+    int compression = 0;
+    quint32 size = 0;
+    QString detail;
+};
+
+QList<Row> readCatalog(const QString &path, QString *error)
+{
+    QList<Row> rows;
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly)) {
+        *error = QStringLiteral("cannot read %1: %2").arg(path, f.errorString());
+        return rows;
+    }
+    const QStringList lines = QString::fromUtf8(f.readAll()).split(QLatin1Char('\n'));
+    for (int i = 1; i < lines.size(); ++i) { // line 0 is the header
+        QString line = lines[i];
+        if (line.endsWith(QLatin1Char('\r')))
+            line.chop(1);
+        if (line.isEmpty())
+            continue;
+        const QStringList c = line.split(QLatin1Char('\t'));
+        if (c.size() < 8) {
+            *error = QStringLiteral("catalog line %1 has %2 columns").arg(i + 1).arg(c.size());
+            return {};
+        }
+        Row r;
+        r.container = c[0];
+        r.index = c[1].toInt();
+        r.name = c[2];
+        r.id = c[3].isEmpty() ? -1 : c[3].toInt();
+        r.type = c[4].toInt();
+        r.compression = c[5].toInt();
+        r.size = c[6].toUInt();
+        r.detail = c[7];
+        rows.append(r);
+    }
+    return rows;
+}
+
+} // namespace
+
+int main(int argc, char *argv[])
+{
+    QCoreApplication app(argc, argv);
+    QTextStream out(stdout);
+    const QStringList args = app.arguments();
+    if (args.size() < 3) {
+        out << "usage: qe-verify <run-dir> <catalog.tsv> [--exe <Mavis10.exe>]\n";
+        return 2;
+    }
+    QString exePath;
+    const int exeArg = args.indexOf(QStringLiteral("--exe"));
+    if (exeArg > 0 && exeArg + 1 < args.size())
+        exePath = args[exeArg + 1];
+
+    QString err;
+    const QList<Row> catalog = readCatalog(args[2], &err);
+    if (catalog.isEmpty()) {
+        out << "catalog: " << err << "\n";
+        return 2;
+    }
+
+    qe::ResourceManager rm;
+    if (!rm.openAll(args[1], &err)) {
+        out << "FAIL open: " << err << "\n";
+        return 1;
+    }
+
+    int problems = 0;
+    auto problem = [&](const QString &what) {
+        ++problems;
+        if (problems <= 200)
+            out << "MISMATCH " << what << "\n";
+    };
+
+    QMap<QString, int> checked;
+    for (const Row &row : catalog) {
+        const qe::TrcFile *file = rm.container(row.container);
+        const QString label = QStringLiteral("%1 #%2 (%3)")
+                                  .arg(row.container)
+                                  .arg(row.index)
+                                  .arg(row.name.isEmpty() ? QString::number(row.id) : row.name);
+        if (!file || row.index >= file->entries().size()) {
+            problem(label + QStringLiteral(": object does not exist"));
+            continue;
+        }
+        const qe::ResEntry &e = file->entries()[row.index];
+        if (e.name != row.name || e.id != row.id || e.type != row.type)
+            problem(label + QStringLiteral(": name, id or type differ from the catalog"));
+        if (file->compressionOf(e) != row.compression)
+            problem(label + QStringLiteral(": compression method differs"));
+        QString why;
+        const QByteArray data = file->read(e, &why);
+        if (data.isNull()) {
+            problem(label + QStringLiteral(": cannot read: ") + why);
+            continue;
+        }
+        if (quint32(data.size()) != row.size)
+            problem(label + QStringLiteral(": size %1, catalog says %2").arg(data.size()).arg(row.size));
+
+        if (row.type == 0) {
+            QString dibError;
+            const QImage img = qe::dibToImage(data, &dibError);
+            if (img.isNull()) {
+                problem(label + QStringLiteral(": bitmap: ") + dibError);
+            } else {
+                const int bits = data.size() >= 16 ? uchar(data[14]) : 0;
+                const QString got = QStringLiteral("%1x%2x%3").arg(img.width()).arg(img.height()).arg(bits);
+                if (got != row.detail)
+                    problem(label + QStringLiteral(": bitmap is %1, catalog says %2").arg(got, row.detail));
+            }
+        } else if (row.type == 1 && row.detail.startsWith(QLatin1String("flc"))) {
+            qe::FlcDecoder flc;
+            QString flcError;
+            if (!flc.load(data, &flcError)) {
+                problem(label + QStringLiteral(": animation: ") + flcError);
+            } else {
+                const QString got = QStringLiteral("flc %1x%2 frames=%3").arg(flc.width()).arg(flc.height()).arg(flc.frameCount());
+                if (got != row.detail)
+                    problem(label + QStringLiteral(": animation is %1, catalog says %2").arg(got, row.detail));
+                while (!flc.atEnd()) {
+                    if (!flc.nextFrame(&flcError)) {
+                        problem(label + QStringLiteral(": animation frame: ") + flcError);
+                        break;
+                    }
+                }
+            }
+        } else if (row.type == 6) {
+            qe::WavInfo w;
+            QString wavError;
+            if (!qe::parseWav(data, &w, &wavError)) {
+                problem(label + QStringLiteral(": sound: ") + wavError);
+            } else {
+                const QString got = QStringLiteral("wav fmt=0x%1 ch=%2 rate=%3 datalen=%4")
+                                        .arg(w.format, 4, 16, QLatin1Char('0'))
+                                        .arg(w.channels)
+                                        .arg(w.sampleRate)
+                                        .arg(w.dataSize);
+                if (got != row.detail)
+                    problem(label + QStringLiteral(": sound is %1, catalog says %2").arg(got, row.detail));
+            }
+        }
+        ++checked[row.container];
+    }
+
+    // Objects the catalog does not list.
+    for (const auto &f : rm.containers()) {
+        int listed = 0;
+        for (const Row &row : catalog) {
+            if (row.container.compare(f->fileName(), Qt::CaseInsensitive) == 0)
+                ++listed;
+        }
+        if (listed != f->entries().size())
+            problem(QStringLiteral("%1 holds %2 objects, the catalog lists %3").arg(f->fileName()).arg(f->entries().size()).arg(listed));
+    }
+
+    out << "containers opened: " << rm.containers().size() << "\n";
+    for (auto it = checked.constBegin(); it != checked.constEnd(); ++it)
+        out << "  " << it.key() << ": " << it.value() << " objects checked\n";
+
+    if (!exePath.isEmpty()) {
+        qe::PeResources pe;
+        if (!pe.load(exePath, &err)) {
+            out << "FAIL executable: " << err << "\n";
+            ++problems;
+        } else {
+            out << "executable: " << pe.strings().size() << " strings, "
+                << pe.ids(qe::PeResources::Dialog).size() << " dialogs\n";
+        }
+    }
+
+    if (problems == 0)
+        out << "OK: every object matches the catalog\n";
+    else
+        out << problems << " problem(s)\n";
+    return problems == 0 ? 0 : 1;
+}
