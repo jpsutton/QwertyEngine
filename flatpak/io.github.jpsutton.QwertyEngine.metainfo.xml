@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.jpsutton.QwertyEngine</id>
+  <name>QwertyEngine</name>
+  <summary>Typing-tutor engine for classic typing courseware</summary>
+  <developer id="io.github.jpsutton">
+    <name>Jared Sutton</name>
+  </developer>
+  <metadata_license>CC0-1.0</metadata_license>
+  <description>
+    <p>
+      QwertyEngine is a typing-tutor engine written in Qt 6. It aims to run
+      the lessons, drills and games of classic typing courseware from the
+      user's own installed copy, on modern systems.
+    </p>
+    <p>
+      QwertyEngine is an independent clean-room implementation. It ships no
+      third-party courseware and is not affiliated with or endorsed by any
+      typing-software publisher.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.jpsutton.QwertyEngine.desktop</launchable>
+  <url type="homepage">https://github.com/jpsutton/QwertyEngine</url>
+  <url type="bugtracker">https://github.com/jpsutton/QwertyEngine/issues</url>
+  <url type="vcs-browser">https://github.com/jpsutton/QwertyEngine</url>
+  <content_rating type="oars-1.1"/>
+  <categories>
+    <category>Education</category>
+  </categories>
+  <provides>
+    <binary>qwertyengine</binary>
+  </provides>
+  <releases>
+    <release version="0.1.0" date="2026-12-15"/>
+  </releases>
+</component>
