@@ -360,11 +360,16 @@ void LessonRunner::tick()
 
 void LessonRunner::pause(int endButtonId, int stringId, std::function<void(int)> onChoice)
 {
+    pauseWithText(endButtonId, m_shell.str(stringId), std::move(onChoice));
+}
+
+void LessonRunner::pauseWithText(int endButtonId, const QString &text, std::function<void(int)> onChoice)
+{
     if (!m_running)
         return;
     m_timer.stop();
     m_pauseStart = m_shell.now();
-    m_shell.showMessage(m_shell.str(stringId), {1274, 1275, endButtonId}, [this, onChoice](int id) {
+    m_shell.showMessage(text, {1274, 1275, endButtonId}, [this, onChoice](int id) {
         if (id == 1274 || id == 2)
             resumeAfterPause(m_shell.now() - m_pauseStart);
         if (onChoice)

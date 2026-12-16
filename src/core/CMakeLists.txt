@@ -9,6 +9,7 @@ qt_add_library(qwertyengine_core STATIC
     audio/AudioEngine.cpp
     audio/MiniaudioImpl.cpp
     audio/PcmClip.cpp
+    features/Areas.cpp
     features/Features.cpp
     features/Hub.cpp
     features/LapTop.cpp

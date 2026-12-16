@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "shell/Features.h"
 
+#include "features/Areas.h"
 #include "features/Hub.h"
 #include "features/LapTop.h"
 #include "shell/Shell.h"
@@ -21,6 +22,9 @@ void registerFeatures(Shell &shell)
     registerGames3(shell);
     registerGames4(shell);
     registerGames5(shell);
+    shell.registerFeature(QStringLiteral("PracticeArea"), [](Shell &s) { return createPracticeArea(s); });
+    shell.registerFeature(QStringLiteral("SpeedTestArea"), [](Shell &s) { return createSpeedTestArea(s); });
+    shell.registerFeature(QStringLiteral("KeysNFingers"), [](Shell &s) { return createKeysNFingers(s); });
     shell.registerFeature(QStringLiteral("LapTop"), [](Shell &s) { return createLapTop(s); });
 }
 

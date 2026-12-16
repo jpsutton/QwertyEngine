@@ -49,6 +49,8 @@ public:
     // The PAUSE action / Esc: asks Resume / Start Over / End. `onChoice` receives
     // 1274, 1275 or 1146-1148 (end).
     void pause(int endButtonId, int stringId, std::function<void(int)> onChoice);
+    // The same with the message text given (practice pause formats it, spec 04 §9.7).
+    void pauseWithText(int endButtonId, const QString &text, std::function<void(int)> onChoice);
     void resumeAfterPause(qint64 pausedMs);
     // End the run now as completed (the placement test stops at a failed checkpoint).
     void endEarly() { finish(LessonResult::End::Completed); }
