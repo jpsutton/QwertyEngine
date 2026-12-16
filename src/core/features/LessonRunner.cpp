@@ -271,13 +271,20 @@ void LessonRunner::updatePie()
         m_pie->setVisible(true);
 }
 
+void LessonRunner::poseHandsAtStart()
+{
+    m_forcePose = true;
+    updateHands();
+    m_forcePose = false;
+}
+
 void LessonRunner::updateHands()
 {
     if (!m_leftHand && !m_rightHand)
         return;
     const KeyMap &map = KeyMap::get(m_keyboard);
     // Hidden-text lessons keep the hands at rest until the first key (posing them would reveal the text).
-    const bool rest = m_item && m_item->hiddenText && m_typing.keystrokes() == 0;
+    const bool rest = m_item && m_item->hiddenText && m_typing.keystrokes() == 0 && !m_forcePose;
     const QChar next = m_typing.expected();
     const int code = (next.isNull() || rest) ? 0 : next.unicode();
     // The table value is a 0-based frame index (0 = rest); one still frame per character
@@ -424,6 +431,7 @@ bool LessonRunner::keyPress(QKeyEvent *e)
     // In an INTRO lesson a wrong key shows "Try again."
     if (!m_typing.started())
         startClockNow(); // the placement checkpoint hook reads the first-key time
+    m_endAfterKey = false;
     if (onBeforeKey && onBeforeKey(m_typing))
         return true;
     updateLiveSpeed(t);
@@ -445,7 +453,9 @@ bool LessonRunner::keyPress(QKeyEvent *e)
         onKey(m_typing);
     if (!m_running)
         return true;
-    if (out.end == TypingSession::End::Completed)
+    const bool endAfter = m_endAfterKey;
+    m_endAfterKey = false;
+    if (out.end == TypingSession::End::Completed || (endAfter && out.end == TypingSession::End::None))
         finish(LessonResult::End::Completed);
     else if (out.end == TypingSession::End::TooManyErrors)
         finish(LessonResult::End::TooManyErrors);

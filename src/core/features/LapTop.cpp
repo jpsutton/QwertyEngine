@@ -91,7 +91,7 @@ public:
             }
             return m_runner.keyPress(e);
         }
-        if (m_state == State::Idle && (e->key() == Qt::Key_Return || e->key() == Qt::Key_Enter || e->key() == Qt::Key_Space)) {
+        if (m_state == State::Idle && (e->key() == Qt::Key_Return || e->key() == Qt::Key_Enter)) {
             if (shell().controlEnabled(12031) && shell().controlVisible(12031)) {
                 startPressed();
                 return true;
@@ -523,9 +523,11 @@ private:
         m_runner.clear();
         if (m_item.windowType <= 1 || !m_generated) {
             itembuilder::generateText(m_session, m_item); // intros and drills are regenerated
+            m_item.recentSource = 0x1026; // the definition is rebuilt: no auto-advance marker
             m_generated = true;
         }
         beginTyping();
+        m_runner.poseHandsAtStart();
     }
 
     void skip()
@@ -544,6 +546,7 @@ private:
         }
         c.chooseAdvancedSub();
         loadDefinition();
+        m_repeatGone = false; // ► loads a lesson by press: the slot shows Repeat Audio disabled (spec 08 §5.2)
         showEntryPanel();
         updateButtons(false);
         m_session.save();
@@ -553,6 +556,7 @@ private:
     {
         course().previousLesson();
         loadDefinition();
+        m_repeatGone = !m_item.flag(6); // empty, except for a dictation item
         showEntryPanel();
         updateButtons(false);
     }
@@ -561,6 +565,7 @@ private:
     struct Section {
         quint32 keys = 0, errors = 0, startPos = 0;
         qint64 startTime = -1;
+        qint64 firstSnap = 0; // TypingSession::firstTime() at the section start (it moves by paused time)
         double accThreshold = 0.80;
         int speedThreshold = 20;
         int passed = 0;
@@ -578,6 +583,7 @@ private:
             s.init = true;
             s.speedThreshold = m_session.mode() == 1 ? 150 : 20;
             s.startTime = t.firstTime();
+            s.firstSnap = t.firstTime();
         }
         const QList<int> &cps = m_item.checkpoints;
         if (m_checkpointIndex >= cps.size() || t.position() < cps[m_checkpointIndex])
@@ -587,7 +593,9 @@ private:
         const quint32 errors = t.errors() - s.errors;
         const double acc = accuracyFraction(keys, errors);
         const quint32 chars = quint32(t.position()) - s.startPos;
-        const quint32 ms = quint32(qMax<qint64>(0, t.lastTime() - s.startTime));
+        // Section time = now - section start, paused time excluded (spec 04 §7).
+        const qint64 now = shell().now();
+        const quint32 ms = quint32(qMax<qint64>(0, now - s.startTime - (t.firstTime() - s.firstSnap)));
         const quint32 speed = typingSpeed(m_session.mode(), chars, ms);
         const int adjusted = int(adjustedSpeed(speed, acc));
         const bool ok = acc >= s.accThreshold;
@@ -599,19 +607,25 @@ private:
             s.keys = t.keystrokes();
             s.errors = t.errors();
             s.startPos = quint32(t.position());
-            s.startTime = t.lastTime();
+            // The triggering key is the first keystroke (and time origin) of the next section.
+            s.startTime = now;
+            s.firstSnap = t.firstTime();
             return false;
         }
-        m_runner.endEarly();
-        return true;
+        // The failing checkpoint's key is still judged; the test ends right after it.
+        m_runner.endAfterThisKey();
+        return false;
     }
 
     void placementDone(const LessonResult &r)
     {
         LessonItem item = m_item;
-        evaluateLesson(m_session, item, r);
         const int index = placementIndex(m_sections.passed);
         course().applyPlacement(index);
+        evaluateLesson(m_session, item, r);
+        // The record is written while the flag still holds 1; it is cleared in memory afterwards (spec 04 §7.1).
+        m_session.save();
+        course().setPlacementPending(false);
         const int mode = m_session.mode();
         const QStringList msgs = splitList(m_session.lessonObject(mode == 1 ? 9301 : 9300));
         showPanel(index < msgs.size() ? msgs[index] : QString());
@@ -620,7 +634,6 @@ private:
         static const int tenVoice[8] = {3287, 3288, 3288, 3290, 3291, 3291, 3291, 3295};
         shell().playVoiceId((mode == 1 ? tenVoice : typingVoice)[index]);
         m_placement = false;
-        m_session.save();
         loadDefinition();
         m_state = State::Idle;
         updateButtons(false);
@@ -651,6 +664,7 @@ private:
                 return;
             }
             loadDefinition();
+            m_repeatGone = true;
             showEntryPanel();
             updateButtons(false);
             // The closed pause box hands the focus to the (now hidden) typing window: Start is frame 0.
@@ -667,10 +681,17 @@ private:
         }
         const bool quit = r.end == LessonResult::End::Quit;
         const bool wasIntro = m_item.windowType == 0; // before the next lesson replaces the item
+        const bool autoAdvanced = m_item.windowType <= 1 && !m_item.gameLesson && r.end == LessonResult::End::Completed
+            && m_item.fromCourse && !m_item.isCustom() && sh.appMode() == 0;
         // A custom or replayed item leaves the course where it was; the next item is rebuilt either way.
         if (!quit && m_item.fromCourse && !m_item.isCustom())
             course().chooseAdvancedSub();
         loadDefinition();
+        m_repeatGone = quit || !m_item.flag(6); // lesson end: empty slot, Repeat Audio disabled for a dictation item
+        // A normally completed INTRO/DRILL loads the next definition at once: its recent-list entry then stores
+        // the DRILL / PROF source marker (spec 04 §16.1).
+        if (autoAdvanced && !m_placement && m_item.fromCourse)
+            m_item.recentSource = m_item.windowType == 1 ? 0x1027 : m_item.windowType == 2 ? 0x1028 : 0x1026;
         if (quit || (wasIntro && e.text.isEmpty())) {
             showEntryPanel();
         } else {

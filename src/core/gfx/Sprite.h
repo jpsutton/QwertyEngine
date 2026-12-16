@@ -25,6 +25,7 @@ public:
     bool visible = true;
     bool opaque = false;   // backgrounds: every pixel hits and covers
     bool passThrough = false; // never the target of a hit test (labels, overlays)
+    bool hitFrame0 = false;   // hit tests read frame 0 of the strip whatever frame is shown (push buttons, spec 03 §8.5)
     // The bitmap this sprite was converted from, so that it can be converted again when the
     // screen palette changes (the original draws raw indices against the current palette).
     std::shared_ptr<const Bitmap> origin;

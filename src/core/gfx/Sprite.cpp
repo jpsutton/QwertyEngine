@@ -9,7 +9,9 @@ bool Sprite::hits(const QPoint &p) const
         return false;
     if (opaque)
         return true;
-    const QPoint local = p - pos + source.topLeft();
+    const QPoint local = hitFrame0 ? QPoint(p.x() - pos.x() + source.left(), p.y() - pos.y()) : p - pos + source.topLeft();
+    if (!image.rect().contains(local))
+        return false;
     return qAlpha(image.pixel(local)) != 0;
 }
 

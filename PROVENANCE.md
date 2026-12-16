@@ -66,6 +66,11 @@ that depends on one. See [docs/clean-room.md](docs/clean-room.md).
 | 57 | `spec/05-users-settings-progress-9.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `df1c4729517dbb23…`; replaces spec 05-8: ergonomics partial repaint and focus, settings help/focus at open, USE DEFAULTS frame |
 | 58 | `spec/06-games-part1-6.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `16aa7aaa87b5d026…`; replaces spec 06p1-5: Check-Out step 5 W at the separator |
 | 59 | `spec/99-open-questions-1.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `98b762ad1818417f…`; replaces spec 99: A24 ergonomics partial-repaint leftover listed as an optional quirk |
+| 60 | `spec/03-ui-framework-and-scripts-9.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `fe31198e013e7c1f…`; replaces spec 03-8: Space on a focused button, hit test on frame 0 |
+| 61 | `spec/04-lessons-and-typing-engine-11.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `5ff1508c58a44a86…`; replaces spec 04-10: recent-list item bytes, DRILL time, game course advance, placement sections, hidden text, end hands |
+| 62 | `spec/05-users-settings-progress-10.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `8a536e78e9f1cc51…`; replaces spec 05-9: placementPending save order, recent-list fields |
+| 63 | `spec/06-games-part1-7.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `d9bb855a23c1c04e…`; replaces spec 06p1-6: course advance per game type |
+| 64 | `spec/08-hub-screens-6.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `7b20511b6b8c0f23…`; replaces spec 08-5: shared slot table, next-button rule, speed-test chooser, end panels |
 
 ## Design decisions
 

@@ -437,6 +437,7 @@ void Shell::destroyScreen(bool keepBackground)
         if (h->popup)
             m_stage.remove(h->popup);
     }
+    m_spaceHot = nullptr;
     m_hots.clear();
     m_hovered = m_pressed = m_openMenu = m_focus = nullptr;
     for (const SpritePtr &s : m_menuSprites)
@@ -521,6 +522,7 @@ void Shell::addControlHot(const ControlDef &def)
             h->sprite = makeBitmapSprite(bm, m_stage.palette(), true, 0);
             h->frameHeight = bm.image.height() / h->frameCount;
             h->sprite->source = QRect(0, 0, bm.image.width(), h->frameHeight);
+            h->sprite->hitFrame0 = true;
         } else {
             h->sprite = std::make_shared<Sprite>();
             h->sprite->image = QImage(def.button.size, QImage::Format_ARGB32_Premultiplied);
@@ -712,6 +714,7 @@ void Shell::buildExtension(const ScreenScript &s, bool chainedFromScreen)
             if (h->popup)
                 m_stage.remove(h->popup);
         }
+        m_spaceHot = nullptr;
         m_hots.clear();
         m_hovered = m_pressed = m_openMenu = m_focus = nullptr;
         for (const SpritePtr &sp : m_menuSprites)
@@ -987,6 +990,18 @@ Hot *Shell::hotForSprite(const Sprite *s) const
     return nullptr;
 }
 
+// A press or release on a transparent pixel of a push button's rectangle is swallowed (spec 03 §8.5).
+bool Shell::overTransparentButton(const QPoint &p) const
+{
+    for (const auto &h : m_hots) {
+        if (h->kind != Hot::Kind::Control || !h->sprite || h->sprite->passThrough || !h->sprite->visible || h->radio)
+            continue;
+        if (h->sprite->rect().contains(p) && !h->sprite->hits(p))
+            return true;
+    }
+    return false;
+}
+
 Hot *Shell::hotAt(const QPoint &p) const
 {
     return hotForSprite(m_stage.hitTest(p).get());
@@ -1244,6 +1259,8 @@ void Shell::mousePress(const QPoint &p, Qt::MouseButton b)
     }
     if (b == Qt::LeftButton)
         fadeVoice(500);
+    if (b == Qt::LeftButton && overTransparentButton(p))
+        return;
     if (m_feature && m_feature->mousePress(p, b))
         return;
     if (b != Qt::LeftButton)
@@ -1289,6 +1306,8 @@ void Shell::mouseRelease(const QPoint &p, Qt::MouseButton b)
     for (const auto &l : m_controls->lists)
         l->mouseRelease(p);
     m_draggingTitle = false;
+    if (b == Qt::LeftButton && !m_pressed && overTransparentButton(p))
+        return;
     if (m_feature && m_feature->mouseRelease(p, b))
         return;
     if (b == Qt::RightButton) {
@@ -1453,6 +1472,16 @@ void Shell::keyPress(QKeyEvent *e)
             navigate(m_focus->action);
         }
         return;
+    case Qt::Key_Space:
+        // The focused push button is pressed by Space exactly like a click (spec 03 §8.5): Space down shows the
+        // pressed frame, Space up delivers the click.
+        if (!e->isAutoRepeat() && m_focus && m_focus->kind == Hot::Kind::Control && !m_focus->radio && !m_focus->disabled
+            && !m_focus->hidden && !m_spaceHot) {
+            m_spaceHot = m_focus;
+            m_spaceHot->state = Hot::State::Pressed;
+            refreshHot(*m_spaceHot);
+        }
+        return;
     case Qt::Key_Left:
     case Qt::Key_Right: {
         std::vector<Hot *> subs;
@@ -1508,6 +1537,15 @@ void Shell::keyRelease(QKeyEvent *e)
 {
     if (m_dialog)
         return;
+    if (e->key() == Qt::Key_Space && !e->isAutoRepeat() && m_spaceHot) {
+        Hot *h = m_spaceHot;
+        m_spaceHot = nullptr;
+        h->state = Hot::State::Normal;
+        refreshHot(*h);
+        if (!h->disabled && !h->hidden)
+            activateHot(h);
+        return;
+    }
     if (m_feature)
         m_feature->keyRelease(e);
 }

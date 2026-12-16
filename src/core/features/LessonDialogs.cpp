@@ -22,7 +22,8 @@ struct Chooser {
     std::unique_ptr<ListBox> list;
     QList<LessonRecord> items;
     QStringList titles;
-    int descText = -1, helpText = -1;
+    int descText = -1, helpText = -1, labelText = -1;
+    std::function<QString(const LessonRecord &)> label; // label 1174 above the list (custom chooser)
     std::function<QString(const LessonRecord &)> describe;
     QRect listRect;
     int defaultHelp = 0, listHelp = 0, startHelp = 0, cancelHelp = 0;
@@ -42,6 +43,8 @@ void updateSelection(Chooser &c)
 {
     const int row = c.list ? c.list->currentRow() : -1;
     c.dlg->setText(c.descText, row >= 0 && row < c.items.size() ? c.describe(c.items[row]) : QString());
+    if (c.labelText >= 0)
+        c.dlg->setText(c.labelText, row >= 0 && row < c.items.size() ? c.label(c.items[row]) : QString());
 }
 
 std::shared_ptr<Chooser> buildChooser(Shell &shell, int board, const QRect &listRect, const QRect &descRect, int descFlags, const QRect &helpRect,
@@ -187,7 +190,16 @@ void openCustomDialog(Shell &shell, bool speedTest, std::function<void(const Les
         c->items << f.lesson;
         c->titles << f.lesson.title;
     }
-    c->describe = [](const LessonRecord &r) { return r.description + QStringLiteral("\n\n") + r.text; };
+    // Label 1174: the selected row's title, centred in its box (spec 08 §5.7). Description 1176: the description, two LF,
+    // then the text; every CR, LF or CR LF ends a line.
+    c->labelText = c->dlg->addText(QRect(23, 96, 199, 20), QString(), Fonts::font(Fonts::Dialog), Qt::black,
+                                   Qt::AlignHCenter | Qt::AlignVCenter | Qt::TextWordWrap);
+    c->label = [](const LessonRecord &r) { return r.title; };
+    c->describe = [](const LessonRecord &r) {
+        QString t = r.description + QStringLiteral("\n\n") + r.text;
+        t.replace(QStringLiteral("\r\n"), QStringLiteral("\n")).replace(QLatin1Char('\r'), QLatin1Char('\n'));
+        return t;
+    };
     c->onStart = [c, onChosen](int row) { onChosen(c->items[row]); };
     c->onCancel = std::move(onCancel);
     c->onOpenOther = [&shell, mode, onChosen]() {

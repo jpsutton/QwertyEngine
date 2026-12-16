@@ -62,6 +62,10 @@ public:
     void resumeAfterPause(qint64 pausedMs);
     // End the run now as completed (the placement test stops at a failed checkpoint).
     void endEarly() { finish(LessonResult::End::Completed); }
+    // End the run right after the key being handled is judged (the placement test's failed checkpoint, spec 04 §7).
+    void endAfterThisKey() { m_endAfterKey = true; }
+    // Start Over poses the hands for the first character even in a hidden-text lesson (spec 04 §6.3).
+    void poseHandsAtStart();
 
     // Called when the lesson ended (completed, time expired, too many errors).
     std::function<void(const LessonResult &)> onEnd;
@@ -115,6 +119,8 @@ private:
     SpritePtr m_colon;
     QTimer m_timer, m_blink;
     bool m_running = false;
+    bool m_endAfterKey = false;
+    bool m_forcePose = false;
     bool m_tryAgain = false;
     int m_cue = -1;                    // index of the dictation cue played last
     bool m_speedGauge = true;
