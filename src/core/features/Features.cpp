@@ -3,6 +3,7 @@
 
 #include "features/Areas.h"
 #include "features/Hub.h"
+#include "features/Settings.h"
 #include "features/LapTop.h"
 #include "shell/Shell.h"
 
@@ -17,6 +18,7 @@ void registerGames5(Shell &shell);
 void registerFeatures(Shell &shell)
 {
     registerHubFeatures(shell);
+    registerSettingsActions(shell);
     registerGames1(shell);
     registerGames2(shell);
     registerGames3(shell);

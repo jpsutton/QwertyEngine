@@ -100,6 +100,7 @@ public:
     {
         Shell &sh = shell();
         sh.setBackground(11004);
+        sh.applyCommonFeatureState();
         m_keyboard = drawKeyboardPicture(sh, m_session);
         const int age = m_session.user().user.ageGroup;
         m_prefix = age == 2 ? QStringLiteral("A-") : age == 1 ? QStringLiteral("13-") : QStringLiteral("8-");
@@ -389,6 +390,7 @@ public:
     {
         Shell &sh = shell();
         sh.setBackground(11001);
+        sh.applyCommonFeatureState();
         m_keyboard = drawKeyboardPicture(sh, m_session);
         m_runner.onEnd = [this](const LessonResult &r) { testEnded(r); };
         entryPanel();
@@ -434,7 +436,7 @@ private:
         Shell &sh = shell();
         // First visit of a run: STIntro01, later visits STIntro03.
         if (!sh.playVoiceOnce(QStringLiteral("STIntro"), QStringLiteral("STIntro01")))
-            sh.playVoice(QStringLiteral("STIntro03"));
+            sh.playVoiceOnce(QStringLiteral("STReentry"), QStringLiteral("STIntro03"));
         sh.showMessage(sh.str(63706), {12176, 12179, 12178}, [this](int id) {
             if (id == 12176)
                 beginTest(true);

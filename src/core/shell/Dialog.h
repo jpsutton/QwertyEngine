@@ -76,6 +76,9 @@ public:
     // A five-frame radio button (unchecked, focused, checked, disabled, focused-checked)
     // whose hot area covers the radio and its label art.
     int addRadio(int id, const QPoint &pos);
+    // A five-frame tab button (normal, hover, pressed, disabled, selected); setChecked marks the
+    // selected tab (spec 05 §5.3).
+    int addTab(int id, const QPoint &pos);
     void setChecked(int id, bool checked);
     bool isChecked(int id) const;
     EditBox *addEdit(int id, const QRect &rect);
@@ -118,6 +121,7 @@ private:
         bool hover = false;
         bool pressed = false;
         bool radio = false;
+        bool tab = false;
         bool checked = false;
         bool visible = true;
         QSize hotSize;         // radios: hot area (radio plus label art)

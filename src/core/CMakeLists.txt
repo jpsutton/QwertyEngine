@@ -15,6 +15,7 @@ qt_add_library(qwertyengine_core STATIC
     features/LapTop.cpp
     features/LessonRunner.cpp
     features/Registration.cpp
+    features/Settings.cpp
     features/TypingWindow.cpp
     games/Game.cpp
     games/Games1.cpp

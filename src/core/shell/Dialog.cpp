@@ -172,6 +172,19 @@ void GraphicDialog::clearPage()
     st.touch();
 }
 
+int GraphicDialog::addTab(int id, const QPoint &pos)
+{
+    const int index = addButton(id, pos);
+    Button &b = m_buttons[size_t(index)];
+    b.tab = true;
+    if (const Bitmap bm = shell().assets().anyBitmap(id); !bm.isNull()) {
+        b.frameHeight = bm.image.height() / 5;
+        b.sprite->source = QRect(0, 0, bm.image.width(), b.frameHeight);
+    }
+    refresh(index);
+    return index;
+}
+
 int GraphicDialog::addRadio(int id, const QPoint &pos)
 {
     Button b;
@@ -201,7 +214,7 @@ int GraphicDialog::addRadio(int id, const QPoint &pos)
 void GraphicDialog::setChecked(int id, bool checked)
 {
     for (size_t i = 0; i < m_buttons.size(); ++i) {
-        if (m_buttons[i].id == id && m_buttons[i].radio) {
+        if (m_buttons[i].id == id && (m_buttons[i].radio || m_buttons[i].tab)) {
             m_buttons[i].checked = checked;
             refresh(int(i));
         }
@@ -311,6 +324,8 @@ void GraphicDialog::refresh(int index)
     if (b.radio) {
         const bool focused = b.hover || index == m_focus;
         frame = !b.enabled ? 3 : b.checked ? (focused ? 4 : 2) : (focused ? 1 : 0);
+    } else if (b.tab) {
+        frame = !b.enabled ? 3 : b.checked ? 4 : b.pressed ? 2 : (b.hover || index == m_focus) ? 1 : 0;
     } else if (!b.enabled) {
         frame = 3;
     } else if (b.pressed) {
