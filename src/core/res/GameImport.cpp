@@ -57,6 +57,27 @@ bool safePath(const QString &rel)
     return true;
 }
 
+// Copy one file of the image to `out` through a temporary file that is renamed when complete. On
+// failure `*error` says why; it stays empty when `progress` cancelled the copy.
+bool copyFile(IsoImage &iso, const IsoImage::Entry &entry, const QString &out, QString *error,
+              const std::function<bool(quint64)> &progress)
+{
+    QSaveFile file(out);
+    if (!file.open(QIODevice::WriteOnly)) {
+        *error = QStringLiteral("%1 cannot be written: %2").arg(out, file.errorString());
+        return false;
+    }
+    if (!iso.copyTo(entry, file, error, progress)) {
+        file.cancelWriting();
+        return false;
+    }
+    if (!file.commit()) {
+        *error = QStringLiteral("%1 cannot be written: %2").arg(out, file.errorString());
+        return false;
+    }
+    return true;
+}
+
 } // namespace
 
 QString findRunDir(const QString &path)
@@ -155,21 +176,13 @@ ImportResult importDiscImage(const QString &isoPath, const QString &destDir,
             continue;
         }
         QDir().mkpath(QFileInfo(out).absolutePath());
-        QSaveFile file(out);
-        if (!file.open(QIODevice::WriteOnly)) {
-            QDir(partial).removeRecursively();
-            result.error = QStringLiteral("%1 cannot be written: %2").arg(out, file.errorString());
-            return result;
-        }
         const quint64 before = done;
         QString err;
-        const bool ok = iso.copyTo(*job.entry, file, &err, [&](quint64 n) {
-            return !progress || progress(before + n, total, job.rel);
-        });
-        if (!ok || !file.commit()) {
-            file.cancelWriting();
+        // The file is closed (and an unfinished one removed) when copyFile returns, before any clean-up
+        // below: Windows cannot delete a folder that still holds an open file.
+        if (!copyFile(iso, *job.entry, out, &err, [&](quint64 n) { return !progress || progress(before + n, total, job.rel); })) {
             QDir(partial).removeRecursively();
-            result.error = ok ? QStringLiteral("%1 cannot be written: %2").arg(out, file.errorString()) : err;
+            result.error = err;
             return result;
         }
         done += job.entry->size;
