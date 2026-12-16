@@ -23,6 +23,9 @@ that depends on one. See [docs/clean-room.md](docs/clean-room.md).
 | 14 | `spec/03-ui-framework-and-scripts-1.md` | 2026-12-15 | dirty-side session 438b6248 | sha256 `dda35a978f1bbcfd…`; replaces spec 03: adds "Line structure" and "Positional arguments" to §5.3, answering my questions after test round 2 |
 | 15 | `spec/05-users-settings-progress-1.md` | 2026-12-15 | dirty-side session 438b6248 | sha256 `3f855d517a7b952a…`; replaces spec 05: registration text panel 1027, format strings §7.9, summary composition; answers my questions |
 | 16 | `spec/04-lessons-and-typing-engine-1.md` | 2026-12-15 | dirty-side session 438b6248 | sha256 `f45b52242a2d1e80…`; replaces spec 04: §9.7 format strings, guide-hand frame base corrected (0-based, use table value directly), §8.2/§9.3/§13.2 corrections, from test round 3 |
+| 17 | `spec/06-games-part2-1.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `868f1162cab4c81d…`; replaces spec 06p2: Penguin glyph placement/readout/spawn timing, Far Off Adventures launch sequence, timers from the 8th keystroke, lower-row tiles, early-finish flow; answers my round-4 questions |
+| 18 | `spec/04-lessons-and-typing-engine-2.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `1ec905ba88045600…`; replaces spec 04-1: §13 Practice / Speed Test answers (title typed, text filter, speed test background and keyboard, leaving) |
+| 19 | `spec/08-hub-screens-1.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `de56f1c4efc316b5…`; replaces spec 08: §4 Keys & Fingers key-guide rect confirmed, 10-key Enter label |
 
 ## Design decisions
 

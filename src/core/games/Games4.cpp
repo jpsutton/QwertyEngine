@@ -81,8 +81,8 @@ protected:
         connect(&m_ambientTimer, &QTimer::timeout, this, &PenguinCrossing::ambient);
         m_ambientTimer.setSingleShot(true);
         ambient();
-        // The spawn clock starts when play begins (after the intro voice).
-        m_spawnAt = now() + 1500;
+        // The spawn clock starts when the screen first appears; the first iceberg comes one interval later.
+        m_spawnAt = now() + m_interval;
         m_spawnArmed = true;
     }
 
@@ -143,7 +143,7 @@ protected:
                 b.plate->setVelocity(b.plate->vx(), vy);
             }
             if (b.glyphs)
-                b.glyphs->move(wordPos(b));
+                b.glyphs->move(QPoint(int(b.plate->x()), int(b.plate->y())));
             if (b.word == 0 && !m_boarded && x <= 480 && !m_ending) {
                 m_boarded = true;
                 b.stopTarget = 50;
@@ -238,37 +238,30 @@ private:
     void showSpeed()
     {
         m_number.clear();
-        const int s = int(speed());
-        const QString digits = QString::number(qBound(0, s, 999));
+        const int s = qBound(0, int(speed()), 999);
         int x = m_numberX;
-        // Three slots; a leading digit is skipped (its slot left blank) while the value is below 100 / 10.
-        const int digitSlots = 3;
-        for (int i = 0; i < digitSlots; ++i, x += 10) {
-            const int fromEnd = digitSlots - 1 - i;
-            if (fromEnd >= digits.size())
+        // Hundreds, tens, units: a digit below its place value is skipped and the slot advances 10 px;
+        // a drawn digit advances by its glyph width (spec 06p2 §3.8). A speed of 0 shows nothing.
+        static const int places[3] = {100, 10, 1};
+        for (int i = 0; i < 3; ++i) {
+            if (s < places[i]) {
+                x += 10;
                 continue;
-            const QChar d = digits[digits.size() - 1 - fromEnd];
-            auto g = std::make_unique<AnimSprite>(shell().stage(), pg(2200 + d.unicode()), QPoint(x, 389), 100);
+            }
+            const int digit = (s / places[i]) % 10;
+            auto g = std::make_unique<AnimSprite>(shell().stage(), pg(2200 + '0' + digit), QPoint(x, 389), 100);
             g->setVisible(true);
+            x += g->size().width();
             m_number.push_back(std::move(g));
         }
-    }
-
-    QPoint wordPos(const Berg &b) const
-    {
-        return QPoint(int(b.plate->x()), int(b.plate->y()) + qMax(0, (b.plateHeight - 17) / 2));
     }
 
     void showWord(Berg &b)
     {
         if (b.glyphs)
             return;
-        const QString &w = m_words[b.word];
-        int box = b.plateWidth;
-        if (w.size() >= 9)
-            box += (int(w.size()) - 9) * 11;
-        b.glyphs = std::make_unique<GlyphWord>(shell(), QStringLiteral("penguin.res"), 2000, w, wordPos(b), box, 5, int(b.plate->anim().sprite()->z) + 1, 20,
-                                               true);
+        b.glyphs = GlyphWord::forIceberg(shell(), QStringLiteral("penguin.res"), 2000, m_words[b.word], QPoint(int(b.plate->x()), int(b.plate->y())),
+                                         b.plateWidth, int(b.plate->anim().sprite()->z) + 1);
     }
 
     // ---- spawning (spec 06p2 §3.5)
