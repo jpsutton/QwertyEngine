@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "TestUtil.h"
+#include "features/LessonRunner.h"
 #include "features/Registration.h"
+#include "lessons/ItemBuilder.h"
 #include "res/FileUtil.h"
 #include "session/Session.h"
 #include "shell/Shell.h"
@@ -382,6 +384,33 @@ private slots:
         }
         QVERIFY(m_shell->dialogOpen());
         m_shell->idle();
+        m_shell.reset();
+    }
+
+    void aLessonRunnerAcceptsTypedKeys()
+    {
+        // Regression (round 9 blocker): a brace slip in the key handler dropped every key.
+        Session session(m_install);
+        m_shell->setSession(&session);
+        m_shell->navigate(QStringLiteral("mvTest.fsc"));
+        LessonRunner runner(*m_shell, session);
+        LessonItem item;
+        item.windowType = 3;
+        item.rec.mode = 0;
+        item.rec.text = QStringLiteral("abc");
+        LessonRunner::Options o;
+        runner.begin(item, o);
+        for (const char *t : {"a", "b"}) {
+            QKeyEvent key(QEvent::KeyPress, t[0] - 'a' + Qt::Key_A, Qt::NoModifier, QString::fromLatin1(t));
+            QVERIFY(runner.keyPress(&key));
+        }
+        QCOMPARE(int(runner.typing().position()), 2);
+        QKeyEvent tab(QEvent::KeyPress, Qt::Key_Tab, Qt::NoModifier);
+        runner.keyPress(&tab); // swallowed, must not break the next key
+        QKeyEvent c(QEvent::KeyPress, Qt::Key_C, Qt::NoModifier, QStringLiteral("c"));
+        runner.keyPress(&c);
+        QVERIFY(runner.typing().position() >= 3 || !runner.running());
+        runner.clear();
         m_shell.reset();
     }
 
