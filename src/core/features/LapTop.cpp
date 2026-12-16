@@ -57,7 +57,7 @@ public:
         for (int id : {12149, 12150, 12172, 12173, 12174})
             sh.setControl(id, ButtonOp::Hide);
         m_runner.onEnd = [this](const LessonResult &r) { lessonEnded(r); };
-        m_runner.onKey = [this](TypingSession &t) { placementKey(t); };
+        m_runner.onBeforeKey = [this](TypingSession &t) { return placementKey(t); };
         loadDefinition();
         showEntryPanel();
         updateButtons(true);
@@ -382,9 +382,11 @@ private:
             return;
         m_tour.stop();
         shell().fadeVoice(500);
-        for (const TourRow &r : std::as_const(m_tourRows)) {
-            if (r.control)
-                restoreTourControl(r.control);
+        // An abort does not restore the control of the row that was running (original quirk,
+        // spec 08 §5.3); a tour that ran to the end restored every row already.
+        for (int i = 0; i < m_tourRows.size(); ++i) {
+            if (m_tourRows[i].control && i != m_tourRow)
+                restoreTourControl(m_tourRows[i].control);
         }
     }
 
@@ -400,7 +402,7 @@ private:
         auto enable = [&](int id, bool on) { sh.setControl(id, on ? ButtonOp::Enable : ButtonOp::Disable); };
         enable(1178, !running && hasHistory);
         enable(1020, !running);
-        enable(1165, !running && hasNext());
+        enable(1165, !running && (m_showingResult || m_item.def.normalFlag));
         enable(1019, !running && !sub0 && !c.script().proficiencyPending && !c.script().detourActive && c.level() != 2);
         if (m_placement || designer) {
             enable(1020, false);
@@ -413,6 +415,8 @@ private:
         sh.setElement(QStringLiteral("IDC_PAUSE"), running ? ButtonOp::Enable : ButtonOp::Disable);
         sh.setElement(QStringLiteral("IDC_GOTO"), running ? ButtonOp::Disable : ButtonOp::Enable);
         sh.setControl(12031, running ? ButtonOp::Hide : ButtonOp::Show);
+        if (!running)
+            sh.setControlFocus(12031); // Start is shown focused while idle
         sh.setControl(1164, running ? ButtonOp::Show : ButtonOp::Hide);
         sh.setControl(1161, running ? ButtonOp::Hide : ButtonOp::Show);
         if (!running)
@@ -473,6 +477,8 @@ private:
         LessonRunner::Options o;
         o.placement = m_placement;
         o.pie = !m_placement;
+        if (m_item.windowType == 0)
+            o.windowRect = QRect(114, 22, 410, 282); // the key-guide window
         o.appMode = sh.appMode();
         o.timeLimit = itembuilder::timeLimitSeconds(m_session, m_item);
         o.errorLimit = m_item.fromCourse ? 231 : m_item.rec.maxErrors;
@@ -536,10 +542,12 @@ private:
         bool init = false;
     };
 
-    void placementKey(TypingSession &t)
+    // Called before a key is judged: a checkpoint is evaluated by the first key typed while the
+    // cursor stands on its position (spec 04 §7). Returns true when the test ended.
+    bool placementKey(TypingSession &t)
     {
         if (!m_placement)
-            return;
+            return false;
         Section &s = m_sections;
         if (!s.init) {
             s.init = true;
@@ -547,9 +555,8 @@ private:
             s.startTime = t.firstTime();
         }
         const QList<int> &cps = m_item.checkpoints;
-        // The checkpoint is evaluated by the keystroke after the one that reached it.
-        if (m_checkpointIndex >= cps.size() || t.position() <= cps[m_checkpointIndex])
-            return;
+        if (m_checkpointIndex >= cps.size() || t.position() < cps[m_checkpointIndex])
+            return false;
         ++m_checkpointIndex;
         const quint32 keys = t.keystrokes() - s.keys;
         const quint32 errors = t.errors() - s.errors;
@@ -568,9 +575,10 @@ private:
             s.errors = t.errors();
             s.startPos = quint32(t.position());
             s.startTime = t.lastTime();
-        } else {
-            m_runner.endEarly();
+            return false;
         }
+        m_runner.endEarly();
+        return true;
     }
 
     void placementDone(const LessonResult &r)
@@ -603,7 +611,7 @@ private:
     void lessonEnded(const LessonResult &r)
     {
         Shell &sh = shell();
-        m_runner.finishDisplay(r.end != LessonResult::End::Quit);
+        m_runner.finishDisplay(r.end != LessonResult::End::Quit, r.end == LessonResult::End::Completed);
         m_state = State::Idle;
         m_completedThis = r.end == LessonResult::End::Completed;
         if (m_placement && r.end == LessonResult::End::Completed) {

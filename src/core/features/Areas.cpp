@@ -628,6 +628,8 @@ private:
         t.str60 = sh.str(60);
         t.str61 = sh.str(61);
         t.str62 = sh.str(62);
+        t.str41253 = sh.str(41253);
+        t.str41254 = sh.str(41254);
         m_guide->image = renderKeyGuide(t, key, true, false, m_kind, m_box.size(), 0);
         m_guide->source = m_guide->image.rect();
         sh.stage().touch();

@@ -14,7 +14,7 @@ namespace qe {
 
 namespace {
 
-constexpr int kPageX = 8, kPageY = 35;
+constexpr int kPageX = 10, kPageY = 35;
 const QPoint kOrigin(kPageX, kPageY);
 
 struct State {
@@ -159,7 +159,7 @@ void showPage(const std::shared_ptr<State> &s)
         const Bitmap bm = shell.assets().mavis(pic);
         if (!bm.isNull()) {
             const SpritePtr sp = makeBitmapSprite(bm, shell.stage().palette());
-            d->addImage(sp->image, QPoint(52, 40) + kOrigin);
+            d->addImage(sp->image, QPoint(50, 40) + kOrigin);
         }
     }
 
@@ -178,9 +178,9 @@ void showPage(const std::shared_ptr<State> &s)
         static const int radioIds[3] = {1326, 1327, 1328};
         static const int ys[3] = {166, 187, 206};
         for (int i = 0; i < optionIds.size(); ++i) {
-            d->addRadio(radioIds[i], QPoint(289, ys[i]) + kOrigin);
+            d->addRadio(radioIds[i], QPoint(287, ys[i]) + kOrigin);
             d->setChecked(radioIds[i], *value == i);
-            d->addText(pageRect(317, ys[i] - 4, 141, 21), shell.str(optionIds[i]), sans, Qt::black, Qt::AlignLeft | Qt::AlignVCenter);
+            d->addText(pageRect(317, ys[i], 141, 21), shell.str(optionIds[i]), sans, Qt::black, Qt::AlignLeft | Qt::AlignTop);
         }
         hint(helpId);
         (void)radioBase;
@@ -192,7 +192,7 @@ void showPage(const std::shared_ptr<State> &s)
         break;
     case 1: {
         d->addText(pageRect(222, 47, 192, 128), shell.str(41317), large, Qt::black, Qt::AlignHCenter | Qt::AlignTop | Qt::TextWordWrap);
-        EditBox *e = d->addEdit(1026, pageRect(224, 187, 192, 29));
+        EditBox *e = d->addEdit(1026, pageRect(222, 187, 192, 29));
         e->setFont(large);
         e->setCentered(true);
         e->setMaxLength(60);
@@ -233,7 +233,7 @@ void showPage(const std::shared_ptr<State> &s)
         const int age = s->age < 0 ? 2 : s->age;
         d->addText(pageRect(219, 47, 207, 114), shell.str(mode == 1 ? 63529 : 63528), large, Qt::black,
                    Qt::AlignHCenter | Qt::AlignTop | Qt::TextWordWrap);
-        EditBox *e = d->addEdit(1026, pageRect(296, 176, 65, 28));
+        EditBox *e = d->addEdit(1026, pageRect(294, 176, 65, 28));
         e->setFont(large);
         e->setCentered(true);
         e->setMaxLength(4);

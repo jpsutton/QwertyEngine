@@ -20,7 +20,7 @@ namespace qe {
 
 namespace {
 
-const QPoint kPage(8, 29);
+const QPoint kPage(10, 29);
 
 struct Source {
     QString name;

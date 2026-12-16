@@ -43,7 +43,7 @@ public:
     // Remove everything the runner shows.
     void clear();
     // See LessonRunner::finishDisplay: keep the meters and hands, drop the typing window.
-    void finishDisplay(bool resetHands);
+    void finishDisplay(bool resetHands, bool fullPie = false);
     bool running() const { return m_running; }
 
     // Keyboard input from the shell; returns true when the key was used.
@@ -61,6 +61,8 @@ public:
     std::function<void(const LessonResult &)> onEnd;
     // After every keystroke (for the placement test's checkpoints and the like).
     std::function<void(TypingSession &)> onKey;
+    // Before a key is judged; returning true means the run ended and the key is dropped.
+    std::function<bool(TypingSession &)> onBeforeKey;
 
     TypingSession &typing() { return m_typing; }
     const LessonItem &item() const { return *m_item; }
