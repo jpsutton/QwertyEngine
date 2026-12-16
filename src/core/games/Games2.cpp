@@ -61,6 +61,7 @@ protected:
         m_flash->setHideWhenDone(true);
         const QColor c[5] = {QColor(240, 240, 240), QColor(240, 240, 240), QColor(240, 255, 240), QColor(255, 128, 0), QColor(0, 0, 0)};
         m_box = new SingleLineWindow(sh.stage(), QRect(475, 335, 100, 40), c, false);
+        m_box->setOneWord(true);
         m_box->setVisible(false);
         m_words = m_text.split(QLatin1Char(' '), Qt::SkipEmptyParts);
         spawn();
@@ -83,7 +84,9 @@ protected:
 
     void onSecond() override
     {
-        if (!m_open)
+        // The price countdown runs only once the first key has been typed (the first price box stays
+        // open until then; round-4 report CO2).
+        if (!m_open || typing().keystrokes() == 0)
             return;
         if (--m_left <= 0) {
             // Time ran out: the rest of the word counts as wrong characters.
@@ -142,7 +145,7 @@ protected:
             showEndDialog(text.isEmpty() ? result : text);
         };
         const QString movie = shell().install().contentFile(lose ? QStringLiteral("grocfail.smk") : QStringLiteral("grocrwrd.smk"));
-        if (!shell().playMovie(movie, QPoint(0, 0), false, endDialog))
+        if (!shell().playMovie(movie, QPoint(0, 0), false, endDialog, true))
             QTimer::singleShot(1500, this, endDialog);
     }
 

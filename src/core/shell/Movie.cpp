@@ -129,7 +129,14 @@ bool Movie::update()
         if (m_shown >= 0)
             show();
         auto done = std::move(m_finished);
-        stop();
+        if (m_holdLast) {
+            m_playing = false; // the picture stays until this object is destroyed
+            m_finished = nullptr;
+            m_sprite->z = 900; // under the dialogs (z 1000)
+            m_stage.resort();
+        } else {
+            stop();
+        }
         if (done)
             done();
         return false;

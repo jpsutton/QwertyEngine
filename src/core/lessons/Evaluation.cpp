@@ -99,7 +99,9 @@ Evaluation evaluateLesson(Session &session, LessonItem &item, const LessonResult
     Course &course = session.course();
     const int mode = item.rec.mode;
     const bool courseMode = r.appMode == 0;
-    const bool game = item.windowType >= 4 && item.windowType != 11;
+    // A game item: Game Hall items carry the builder kind id - 3 as their window type (spec 04 §16.4),
+    // so the game id decides, not the window type.
+    const bool game = item.gameLesson >= 4 && item.gameLesson != 11;
     const bool quit = r.end == LessonResult::End::Quit;
 
     e.accuracyPct = accuracyPercent(r.keystrokes, r.errors);
@@ -144,8 +146,8 @@ Evaluation evaluateLesson(Session &session, LessonItem &item, const LessonResult
     if (placementEnd)
         return e; // the placement result is handled by the lesson screen
 
-    const bool intro = item.windowType == 0;
-    const bool drill = item.windowType == 1;
+    const bool intro = item.windowType == 0 && !game;
+    const bool drill = item.windowType == 1 && !game;
     const Triple t{r.errors, r.elapsedMs, r.keystrokes};
 
     const bool plainCourseItem = item.fromCourse && !item.isCustom() && !item.isReplay() && courseMode;

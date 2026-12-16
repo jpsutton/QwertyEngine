@@ -59,12 +59,13 @@ public:
     bool keyPress(QKeyEvent *) override { return skip(); }
 
 private:
+    // The credits pieces use index 0 as the transparent value (round-4 report CR1).
     SpritePtr bitmap(int id, const QPoint &pos, int z)
     {
         const Bitmap bm = shell().assets().mavis(id);
         if (bm.isNull())
             return nullptr;
-        SpritePtr s = makeBitmapSprite(bm, shell().stage().palette());
+        SpritePtr s = makeBitmapSprite(bm, shell().stage().palette(), true, 0);
         s->pos = pos;
         s->z = z;
         s->passThrough = true;
@@ -84,7 +85,7 @@ private:
         const Bitmap bm = dibToBitmap(QByteArrayView(data.constData() + 14, data.size() - 14));
         if (bm.isNull())
             return nullptr;
-        SpritePtr s = makeBitmapSprite(bm, shell().stage().palette());
+        SpritePtr s = makeBitmapSprite(bm, shell().stage().palette(), true, 0);
         s->pos = QPoint(89, 380);
         s->z = 8;
         s->passThrough = true;

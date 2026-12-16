@@ -57,6 +57,140 @@ void leaveArea(Shell &sh)
     sh.navigate(before.isEmpty() ? QStringLiteral("mvClsRm.fsc") : before);
 }
 
+// The Mavis panel of the lesson screen with bitmap push buttons in its lower-left column (spec 08 §5.9):
+// a plain part of the screen, not a modal box.
+class MavisPanel
+{
+public:
+    explicit MavisPanel(Shell &sh) : m_shell(sh) {}
+    ~MavisPanel() { clear(); }
+
+    // Show `text` and the buttons (control id, panel-relative position); `onClick` gets the id.
+    void show(const QString &text, const QList<QPair<int, QPoint>> &buttons, std::function<void(int)> onClick)
+    {
+        clear();
+        m_onClick = std::move(onClick);
+        const Bitmap bm = m_shell.assets().mavis(3154);
+        if (!bm.isNull()) {
+            m_board = makeBitmapSprite(bm, m_shell.stage().palette(), false);
+            m_board->pos = QPoint(112, 27);
+            m_board->z = 45;
+            m_shell.stage().add(m_board);
+        }
+        m_text = std::make_shared<Sprite>();
+        m_text->pos = QPoint(112 + 39, 27 + 20);
+        m_text->z = 46;
+        m_text->passThrough = true;
+        m_text->image = renderText(text, QSize(372 - 39, 113 - 20), Fonts::font(Fonts::Dialog), Qt::black,
+                                   Qt::AlignHCenter | Qt::AlignVCenter | Qt::TextWordWrap);
+        m_text->source = m_text->image.rect();
+        m_shell.stage().add(m_text);
+        for (const auto &b : buttons) {
+            Button btn;
+            btn.id = b.first;
+            const Bitmap bb = m_shell.assets().anyBitmap(b.first);
+            btn.sprite = bb.isNull() ? std::make_shared<Sprite>() : makeBitmapSprite(bb, m_shell.stage().palette(), true, 0);
+            btn.frameHeight = bb.isNull() ? 22 : bb.image.height() / 4;
+            if (bb.isNull()) {
+                btn.sprite->image = QImage(QSize(90, 22), QImage::Format_ARGB32_Premultiplied);
+                btn.sprite->image.fill(QColor(160, 160, 160));
+            }
+            btn.sprite->pos = QPoint(112, 27) + b.second;
+            btn.sprite->z = 47;
+            btn.sprite->setFrame(0, btn.frameHeight);
+            m_shell.stage().add(btn.sprite);
+            m_buttons.push_back(btn);
+        }
+        m_shell.stage().touch();
+    }
+
+    void clear()
+    {
+        Stage &st = m_shell.stage();
+        if (m_board)
+            st.remove(m_board);
+        if (m_text)
+            st.remove(m_text);
+        for (const Button &b : m_buttons)
+            st.remove(b.sprite);
+        m_board.reset();
+        m_text.reset();
+        m_buttons.clear();
+        m_pressed = -1;
+        st.touch();
+    }
+
+    bool active() const { return !m_buttons.empty(); }
+
+    bool mouseMove(const QPoint &p)
+    {
+        if (!active())
+            return false;
+        for (size_t i = 0; i < m_buttons.size(); ++i)
+            setFrame(i, int(i) == m_pressed ? 2 : m_buttons[i].sprite->rect().contains(p) ? 1 : 0);
+        return false;
+    }
+    bool mousePress(const QPoint &p)
+    {
+        if (!active())
+            return false;
+        for (size_t i = 0; i < m_buttons.size(); ++i) {
+            if (m_buttons[i].sprite->rect().contains(p)) {
+                m_pressed = int(i);
+                setFrame(i, 2);
+                return true;
+            }
+        }
+        return true; // the panel swallows clicks
+    }
+    bool mouseRelease(const QPoint &p)
+    {
+        if (m_pressed < 0)
+            return false;
+        const size_t i = size_t(m_pressed);
+        m_pressed = -1;
+        if (m_buttons[i].sprite->rect().contains(p) && m_onClick) {
+            const int id = m_buttons[i].id;
+            auto cb = m_onClick;
+            cb(id);
+        } else {
+            setFrame(i, 0);
+        }
+        return true;
+    }
+
+private:
+    struct Button {
+        int id = 0;
+        SpritePtr sprite;
+        int frameHeight = 22;
+    };
+    void setFrame(size_t i, int frame)
+    {
+        m_buttons[i].sprite->setFrame(frame, m_buttons[i].frameHeight);
+        m_shell.stage().touch();
+    }
+
+    Shell &m_shell;
+    SpritePtr m_board, m_text;
+    std::vector<Button> m_buttons;
+    std::function<void(int)> m_onClick;
+    int m_pressed = -1;
+};
+
+// Menu states of the areas (spec 03 §7.2, round-4 ST2): while typing Go To, Progress and Settings
+// are off and Pause is on; otherwise Pause, Progress and Settings are off and Go To is on.
+void setAreaState(Shell &sh, bool running)
+{
+    sh.applyCommonFeatureState();
+    sh.setElement(QStringLiteral("IDC_TO_PROGRESS"), ButtonOp::Disable);
+    sh.setElement(QStringLiteral("IDC_SETTNGS"), ButtonOp::Disable);
+    sh.setElement(QStringLiteral("IDHELP"), ButtonOp::Enable);
+    sh.setElement(QStringLiteral("IDC_EXIT"), ButtonOp::Enable);
+    sh.setElement(QStringLiteral("IDC_PAUSE"), running ? ButtonOp::Enable : ButtonOp::Disable);
+    sh.setElement(QStringLiteral("IDC_GOTO"), running ? ButtonOp::Disable : ButtonOp::Enable);
+}
+
 // Spec 04 §5.6: keep what can be typed, trim, a trailing '@' becomes CR.
 QString filterImported(const QByteArray &raw, int mode, bool *truncated = nullptr)
 {
@@ -108,7 +242,7 @@ public:
         Shell &sh = shell();
         sh.setBackground(11004);
         sh.setAppMode(1);
-        sh.applyCommonFeatureState();
+        setAreaState(sh, false);
         m_keyboard = drawKeyboardPicture(sh, m_session);
         const int age = m_session.user().user.ageGroup;
         m_prefix = age == 2 ? QStringLiteral("A-") : age == 1 ? QStringLiteral("13-") : QStringLiteral("8-");
@@ -120,6 +254,8 @@ public:
     {
         m_runner.clear();
         shell().stage().remove(m_board);
+        shell().stage().remove(m_keyboard); // nothing of this screen may stay behind
+        m_keyboard.reset();
     }
 
     bool keyPress(QKeyEvent *e) override
@@ -226,7 +362,10 @@ private:
             for (const Entry &e : m_entries)
                 names << e.name;
             l->setItems(names);
+            if (!names.isEmpty())
+                l->setCurrentRow(0); // the first row is selected on entry and after opening a category
         }
+        shell().setControl(12141, m_inMain || m_session.mode() == 1 ? ButtonOp::Disable : ButtonOp::Enable);
     }
 
     void setCaption(const QString &text)
@@ -244,7 +383,7 @@ private:
         const Bitmap bm = shell().assets().mavis(id);
         if (bm.isNull())
             return;
-        m_board = makeBitmapSprite(bm, shell().stage().palette());
+        m_board = makeBitmapSprite(bm, shell().stage().palette(), false); // replaces the whole panel area
         m_board->pos = QPoint(116, 20);
         m_board->z = 3;
         m_board->passThrough = true;
@@ -278,7 +417,8 @@ private:
         if (m_inMain) {
             parseList(entryText(e.target), false);
             m_inMain = false;
-            setCaption(e.name);
+            setCaption(QString()); // the caption shows an item's name once one is clicked
+            shell().setControl(12141, ButtonOp::Enable);
             showBoard(e.board);
             return;
         }
@@ -349,7 +489,9 @@ private:
         o.appMode = 1;
         o.timeLimit = 0;
         o.errorLimit = 255;
+        o.speedTick = true;
         m_typing = true;
+        setAreaState(shell(), true);
         m_runner.begin(m_item, o);
     }
 
@@ -357,13 +499,15 @@ private:
     {
         m_runner.clear();
         m_typing = false;
+        setAreaState(shell(), false);
         setPickerVisible(true);
     }
 
     void practiceEnded(const LessonResult &r)
     {
-        m_runner.clear();
+        m_runner.finishDisplay(true, false);
         m_typing = false;
+        setAreaState(shell(), false);
         const int mode = m_item.rec.mode;
         const Numbers n = numbersFor(mode, r.chars, r.elapsedMs, r.keystrokes, r.errors);
         const QString text = formatC(shell().str(mode == 1 ? 33 : 24), {n.gross, n.adjusted, n.accuracy});
@@ -392,19 +536,30 @@ private:
 class SpeedTestArea : public Feature
 {
 public:
-    explicit SpeedTestArea(Shell &s) : Feature(s), m_session(*s.session()), m_runner(s, *s.session(), this) {}
+    explicit SpeedTestArea(Shell &s) : Feature(s), m_session(*s.session()), m_runner(s, *s.session(), this), m_panel(s) {}
 
     void start() override
     {
         Shell &sh = shell();
         sh.setBackground(11026);
-        sh.applyCommonFeatureState();
+        setAreaState(sh, false);
         m_keyboard = drawKeyboardPicture(sh, m_session);
         m_runner.onEnd = [this](const LessonResult &r) { testEnded(r); };
         entryPanel();
     }
 
-    void shutdown() override { m_runner.clear(); }
+    void shutdown() override
+    {
+        m_runner.clear();
+        m_panel.clear();
+        shell().stage().remove(m_keyboard); // nothing of this screen may stay behind
+        m_keyboard.reset();
+    }
+
+
+    void mouseMove(const QPoint &p) override { m_panel.mouseMove(p); }
+    bool mousePress(const QPoint &p, Qt::MouseButton b) override { return b == Qt::LeftButton && m_panel.mousePress(p); }
+    bool mouseRelease(const QPoint &p, Qt::MouseButton b) override { return b == Qt::LeftButton && m_panel.mouseRelease(p); }
 
     bool keyPress(QKeyEvent *e) override
     {
@@ -445,7 +600,8 @@ private:
         // First visit of a run: STIntro01, later visits STIntro03.
         if (!sh.playVoiceOnce(QStringLiteral("STIntro"), QStringLiteral("STIntro01")))
             sh.playVoiceOnce(QStringLiteral("STReentry"), QStringLiteral("STIntro03"));
-        sh.showMessage(sh.str(63706), {12176, 12179, 12178}, [this](int id) {
+        m_panel.show(sh.str(63706), {{12176, QPoint(48, 144)}, {12179, QPoint(69, 182)}, {12178, QPoint(69, 220)}}, [this](int id) {
+            m_panel.clear();
             if (id == 12176)
                 beginTest(true);
             else if (id == 12179)
@@ -462,7 +618,7 @@ private:
             m_item = itembuilder::custom(m_session, r, false);
             m_item.windowType = 11;
             beginTest(false);
-        });
+        }, [this]() { entryPanel(); });
     }
 
     void beginTest(bool fresh)
@@ -484,15 +640,18 @@ private:
         o.pie = false;
         o.appMode = shell().appMode();
         o.errorLimit = 255;
+        o.speedTick = true;
         m_typing = true;
+        setAreaState(shell(), true);
         m_runner.begin(m_item, o);
     }
 
     void testEnded(const LessonResult &r)
     {
         Shell &sh = shell();
-        m_runner.clear();
+        m_runner.finishDisplay(true, false);
         m_typing = false;
+        setAreaState(sh, false);
         const Evaluation e = evaluateLesson(m_session, m_item, r); // recorded as kind 2
         m_session.save();
         const int ms = int(r.elapsedMs);
@@ -505,18 +664,19 @@ private:
 
     void showEnd(const QString &text)
     {
-        shell().showMessage(text, {7514, 7518}, [this, text](int id) {
+        m_panel.show(text, {{7514, QPoint(25, 157)}, {7518, QPoint(70, 208)}}, [this, text](int id) {
             if (id == 7514) {
                 printCertificate(shell(), false, m_lastAccuracy, m_lastAdjusted);
-                showEnd(text);
                 return;
             }
+            m_panel.clear();
             leaveArea(shell());
         });
     }
 
     Session &m_session;
     LessonRunner m_runner;
+    MavisPanel m_panel;
     LessonItem m_item;
     SpritePtr m_keyboard;
     bool m_typing = false;
@@ -551,7 +711,7 @@ public:
         sh.stage().add(m_guide);
 
         auto make = [&](int id, const QPoint &p) {
-            auto h = std::make_unique<AnimSprite>(sh.stage(), sh.assets().data(QStringLiteral("anim.res"), id), p, 40);
+            auto h = std::make_unique<AnimSprite>(sh.stage(), sh.assets().data(QStringLiteral("anim.res"), id), p, 15);
             h->setVisible(true);
             return h;
         };
@@ -616,7 +776,12 @@ private:
     {
         Shell &sh = shell();
         if (key.isNull()) {
-            m_guide->image = QImage();
+            // The white key-guide rectangle is there from the start.
+            m_guide->image = QImage(m_box.size(), QImage::Format_ARGB32_Premultiplied);
+            m_guide->image.fill(Qt::white);
+            m_guide->source = m_guide->image.rect();
+            m_guide->opaque = true;
+            sh.stage().touch();
             return;
         }
         KeyGuideTexts t;

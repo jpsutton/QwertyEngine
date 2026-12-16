@@ -224,7 +224,7 @@ public:
     // `done` runs when it ended or was skipped; false when the file cannot be played (the caller
     // then goes on as if it had finished). A skippable movie ends on a key, a click or when the
     // application is deactivated.
-    bool playMovie(const QString &path, const QPoint &pos, bool skippable, std::function<void()> done);
+    bool playMovie(const QString &path, const QPoint &pos, bool skippable, std::function<void()> done, bool holdLast = false);
     void endMovie();
 
     // Shut the application down.

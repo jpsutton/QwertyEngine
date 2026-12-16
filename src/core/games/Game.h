@@ -107,9 +107,15 @@ public:
     ~SingleLineWindow();
     void update(const QString &text, const QString &typedRow, bool restartColour, bool showCaret = true);
     void setVisible(bool v);
+    // The caret blinks (the game's tick toggles it).
+    void setCaretOn(bool on);
+    // The one-word window of Check-Out Time: the word left-aligned, one cell in, typed row under it.
+    void setOneWord(bool on) { m_oneWord = on; }
 
 private:
     Stage &m_stage;
+    QString m_lastText, m_lastTyped;
+    bool m_oneWord = false, m_lastRestart = false, m_lastShowCaret = true, m_caretOn = true, m_blinkRedraw = false;
     QRect m_rect;
     QColor m_c[5];
     bool m_overstrike;
@@ -159,6 +165,8 @@ protected:
     qint64 now() const;
     void startTimer(int seconds);             // countdown, 0 = unlimited
     void stopTimer();
+    // The MM:SS display of the countdown timer (spec 06p1 §1.3), drawn while a time limit runs.
+    void showCountdown(const QPoint &pos, const QColor &foreground, const QColor &background);
     int remainingSeconds() const { return m_remaining; }
     void forceEnd(int outcome);
     void showEndDialog(const QString &text);
@@ -190,6 +198,12 @@ private:
     int m_outcome = 0;
     int m_remaining = -1;
     bool m_countdown = false;
+    qint64 m_caretToggle = 0;
+    bool m_caretState = true;
+    void drawCountdown();
+    SpritePtr m_countdownSprite;
+    QPoint m_cdPos;
+    QColor m_cdFg, m_cdBg;
     qint64 m_pauseStart = 0;
     bool m_ended = false;
 };

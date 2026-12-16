@@ -4,6 +4,8 @@
 #include "shell/Shell.h"
 #include "shell/Text.h"
 
+#include <QPainter>
+
 namespace qe {
 
 namespace {
@@ -606,6 +608,143 @@ void showMavisSays(Shell &shell, const QString &text, const std::vector<int> &bu
             result(id);
     });
     d->open();
+}
+
+namespace {
+
+class SystemDialog : public Dialog
+{
+public:
+    SystemDialog(Shell &shell, const QString &caption, const QString &text, bool withCancel, std::function<void(int)> result, const QSize &size)
+        : Dialog(shell), m_result(std::move(result)), m_cancel(withCancel), m_size(size)
+    {
+        m_origin = QPoint((640 - size.width()) / 2, (480 - size.height()) / 2);
+        m_caption = caption;
+        m_text = text;
+        const QSize bs(75, 23);
+        if (withCancel) {
+            m_ok = QRect(QPoint(size.width() / 2 - bs.width() - 6, size.height() - bs.height() - 12), bs);
+            m_cancelRect = QRect(QPoint(size.width() / 2 + 6, size.height() - bs.height() - 12), bs);
+        } else {
+            m_ok = QRect(QPoint((size.width() - bs.width()) / 2, size.height() - bs.height() - 12), bs);
+        }
+        m_sprite = std::make_shared<Sprite>();
+        m_sprite->pos = m_origin;
+        m_sprite->z = kZBoard;
+        m_sprite->opaque = true;
+        shell.stage().add(m_sprite);
+        draw();
+    }
+
+    void mouseMove(const QPoint &p) override
+    {
+        const int h = hit(p - m_origin);
+        if (h != m_hover) {
+            m_hover = h;
+            draw();
+        }
+    }
+    void mousePress(const QPoint &p, Qt::MouseButton b) override
+    {
+        if (b == Qt::LeftButton) {
+            m_pressed = hit(p - m_origin);
+            draw();
+        }
+    }
+    void mouseRelease(const QPoint &p, Qt::MouseButton b) override
+    {
+        if (b != Qt::LeftButton)
+            return;
+        const int h = hit(p - m_origin);
+        const int pressed = m_pressed;
+        m_pressed = 0;
+        if (h && h == pressed)
+            finish(h);
+        else
+            draw();
+    }
+    void keyPress(QKeyEvent *e) override
+    {
+        if (e->key() == Qt::Key_Return || e->key() == Qt::Key_Enter)
+            finish(1);
+        else if (e->key() == Qt::Key_Escape)
+            finish(m_cancel ? 2 : 1);
+    }
+    void remove() override { shell().stage().remove(m_sprite); }
+
+private:
+    int hit(const QPoint &p) const
+    {
+        if (m_ok.contains(p))
+            return 1;
+        if (m_cancel && m_cancelRect.contains(p))
+            return 2;
+        return 0;
+    }
+    void finish(int result)
+    {
+        auto cb = m_result;
+        shell().closeDialog(this);
+        if (cb)
+            cb(result);
+    }
+    void button(QPainter &p, const QRect &r, const QString &label, bool pressed, bool isDefault)
+    {
+        p.fillRect(r, QColor(192, 192, 192));
+        p.setPen(pressed ? QColor(128, 128, 128) : Qt::white);
+        p.drawLine(r.topLeft(), r.topRight());
+        p.drawLine(r.topLeft(), r.bottomLeft());
+        p.setPen(pressed ? Qt::white : QColor(64, 64, 64));
+        p.drawLine(r.bottomLeft(), r.bottomRight());
+        p.drawLine(r.topRight(), r.bottomRight());
+        if (isDefault) {
+            p.setPen(Qt::black);
+            p.drawRect(r.adjusted(-1, -1, 0, 0));
+        }
+        p.setPen(Qt::black);
+        p.drawText(r.translated(pressed ? 1 : 0, pressed ? 1 : 0), Qt::AlignCenter, label);
+    }
+    void draw()
+    {
+        QImage img(m_size, QImage::Format_ARGB32_Premultiplied);
+        img.fill(QColor(192, 192, 192));
+        QPainter p(&img);
+        p.setPen(Qt::white);
+        p.drawRect(QRect(QPoint(0, 0), m_size).adjusted(0, 0, -1, -1));
+        p.fillRect(QRect(3, 3, m_size.width() - 6, 18), QColor(0, 0, 128));
+        QFont bold = Fonts::font(Fonts::ArialBold);
+        p.setFont(bold);
+        p.setPen(Qt::white);
+        p.drawText(QRect(8, 3, m_size.width() - 16, 18), Qt::AlignLeft | Qt::AlignVCenter, m_caption);
+        p.drawImage(QPoint(0, 0), QImage());
+        const QRect textArea(20, 34, m_size.width() - 40, m_size.height() - 34 - 50);
+        p.drawImage(textArea.topLeft(),
+                    renderText(m_text, textArea.size(), Fonts::font(Fonts::Dialog), Qt::black, Qt::AlignHCenter | Qt::AlignVCenter | Qt::TextWordWrap));
+        p.setFont(Fonts::font(Fonts::Arial));
+        button(p, m_ok, QStringLiteral("OK"), m_pressed == 1 && m_hover == 1, true);
+        if (m_cancel)
+            button(p, m_cancelRect, QStringLiteral("Cancel"), m_pressed == 2 && m_hover == 2, false);
+        p.end();
+        m_sprite->image = img;
+        m_sprite->source = img.rect();
+        shell().stage().touch();
+    }
+
+    std::function<void(int)> m_result;
+    bool m_cancel;
+    QSize m_size;
+    QPoint m_origin;
+    QString m_caption, m_text;
+    QRect m_ok, m_cancelRect;
+    SpritePtr m_sprite;
+    int m_hover = 0, m_pressed = 0;
+};
+
+} // namespace
+
+void showSystemMessage(Shell &shell, const QString &caption, const QString &text, bool withCancel, std::function<void(int)> result, const QSize &size)
+{
+    shell.openDialog(std::make_unique<SystemDialog>(shell, caption, text, withCancel, std::move(result), size));
 }
 
 void showAbout(Shell &shell, std::function<void()> onClosed)

@@ -153,7 +153,7 @@ int minGoal(int mode) { return mode == 1 ? 100 : 25; }
 void setHelp(State &s, int stringId)
 {
     const QString text = stringId ? s.shell->str(stringId) : QString();
-    QFont f = Fonts::font(Fonts::Arial);
+    QFont f = Fonts::font(Fonts::Dialog); // the help strip uses font slot 2
     s.help->image = renderText(text, QSize(450, 30), f, Qt::black, Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap);
     s.help->source = s.help->image.rect();
     s.shell->stage().touch();

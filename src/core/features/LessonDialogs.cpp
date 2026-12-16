@@ -29,6 +29,7 @@ struct Chooser {
     int startId = 1139;
     std::function<void(int)> onStart;      // chosen index
     std::function<void()> onOpenOther;
+    std::function<void()> onCancel;
 };
 
 void setHelp(Chooser &c, int stringId)
@@ -72,6 +73,8 @@ void finish(const std::shared_ptr<Chooser> &c)
         if (id == 2) {
             c->list.reset();
             c->dlg->close(2);
+            if (c->onCancel)
+                c->onCancel();
         } else if (id == 1169) {
             c->list.reset();
             c->dlg->close(0);
@@ -107,6 +110,8 @@ void finish(const std::shared_ptr<Chooser> &c)
         if (e->key() == Qt::Key_Escape) {
             c->list.reset();
             c->dlg->close(2);
+            if (c->onCancel)
+                c->onCancel();
             return true;
         }
         if ((e->key() == Qt::Key_Return || e->key() == Qt::Key_Enter) && c->list && c->list->currentRow() >= 0) {
@@ -166,7 +171,7 @@ void openHistoryDialog(Shell &shell, std::function<void(const LessonRecord &)> o
     finish(c);
 }
 
-void openCustomDialog(Shell &shell, bool speedTest, std::function<void(const LessonRecord &)> onChosen)
+void openCustomDialog(Shell &shell, bool speedTest, std::function<void(const LessonRecord &)> onChosen, std::function<void()> onCancel)
 {
     Session *se = shell.session();
     if (!se)
@@ -184,6 +189,7 @@ void openCustomDialog(Shell &shell, bool speedTest, std::function<void(const Les
     }
     c->describe = [](const LessonRecord &r) { return r.description + QStringLiteral("\n\n") + r.text; };
     c->onStart = [c, onChosen](int row) { onChosen(c->items[row]); };
+    c->onCancel = std::move(onCancel);
     c->onOpenOther = [&shell, mode, onChosen]() {
         const QString ext = customExtension(mode);
         const QString path = shell.chooseFile(shell.str(40), QStringLiteral("*.") + ext, false);

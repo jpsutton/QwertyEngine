@@ -103,7 +103,7 @@ void LessonRunner::begin(LessonItem &item, const Options &options)
         Assets &a = m_shell.assets();
         auto make = [&](int id, const QPoint &pos) {
             const QByteArray data = a.data(QStringLiteral("anim.res"), id);
-            auto h = std::make_unique<AnimSprite>(m_shell.stage(), data, pos, 40);
+            auto h = std::make_unique<AnimSprite>(m_shell.stage(), data, pos, 15); // under the menu bar (z 20)
             h->setVisible(true);
             return h;
         };
@@ -124,6 +124,8 @@ void LessonRunner::begin(LessonItem &item, const Options &options)
     }
     m_running = true;
     m_blink.start();
+    if (options.speedTick && m_speedGauge)
+        showSpeedCounter(0);
     m_cue = -1;
     if (!item.cues.isEmpty() && (item.flag(6) || item.dictationLetter > 0)) {
         m_cue = 0;
@@ -420,6 +422,8 @@ void LessonRunner::tick()
         return;
     // The counter refreshes on the countdown's one-second tick, so only in timed lessons
     // (round-3 report: blank during an untimed lesson, the final value shown at its end).
+    if (m_o.speedTick && m_speedGauge && m_typing.started())
+        showSpeedCounter(liveAdjustedSpeed());
     if (m_o.timeLimit > 0 && m_typing.started()) {
         if (m_speedGauge && m_item->windowType >= 2 && !m_o.placement)
             showSpeedCounter(liveAdjustedSpeed());

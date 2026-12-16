@@ -13,6 +13,7 @@ using namespace gamekit;
 namespace {
 
 const QColor kBlack(0, 0, 0);
+constexpr int kRestX = 264; // where the bug parade rests after its walk-in
 
 // =============================================================== Chameleon Picnic
 class Chameleon : public GameBase
@@ -44,7 +45,7 @@ protected:
         m_placards->passThrough = true;
         sh.stage().add(m_placards);
         m_walkSteps = 8;
-        m_walkTimer.setInterval(100);
+        m_walkTimer.setInterval(50);
         connect(&m_walkTimer, &QTimer::timeout, this, [this]() { walk(); });
         m_walkTimer.start();
         drawPlacards();
@@ -66,8 +67,12 @@ protected:
             effect(QStringLiteral("chaml.res"), QStringLiteral("BUGZAP"));
             m_tongue->setVisible(true);
             m_tongue->restart();
-            m_hops = 4;
-            m_parade->setPos(m_parade->x() + 36, m_parade->y());
+            // The hop is relative to the parade's rest position, so fast typing never makes it drift:
+            // jump +36, step back at once, then three more steps (spec 06p1 §3.2, round-4 CH1).
+            if (m_walkSteps <= 0) {
+                m_parade->setPos(kRestX + 36 - 9, m_parade->y());
+                m_hops = 3;
+            }
             drawPlacards();
         } else {
             effect(QStringLiteral("chaml.res"), QStringLiteral("BUGJMP"));
@@ -115,10 +120,13 @@ private:
     void walk()
     {
         if (m_walkSteps > 0) {
-            m_parade->setPos(m_parade->x() - 42, m_parade->y());
-            --m_walkSteps;
-        } else if (m_hops > 0) {
-            m_parade->setPos(m_parade->x() - 9, m_parade->y());
+            // The walk-in takes a step every 100 ms; the timer runs at 50 ms for the hop.
+            if ((m_walkTick++ & 1) == 0) {
+                m_parade->setPos(m_parade->x() - 42, m_parade->y());
+                --m_walkSteps;
+            }
+        } else if (m_hops > 0 && m_parade->x() > kRestX) {
+            m_parade->setPos(qMax(double(kRestX), m_parade->x() - 9), m_parade->y());
             --m_hops;
         }
         drawPlacards();
@@ -147,7 +155,7 @@ private:
     SpritePtr m_placards;
     Bitmap m_sheet;
     QTimer m_walkTimer;
-    int m_walkSteps = 0, m_hops = 0;
+    int m_walkSteps = 0, m_hops = 0, m_walkTick = 0;
 };
 
 // ===================================================================== Road Race
@@ -175,13 +183,14 @@ protected:
         m_sign = add(anim(2459), GameObj::Kind::Loop, 4, R, QPoint(309, 114), false);
         m_sign->setRestartDelay(15000);
         m_accuracy = add(anim(2451), GameObj::Kind::Gauge, 0, 100, QPoint(505, 349), false);
-        m_speedGauge = add(anim(2457), GameObj::Kind::Gauge, 0, 100, QPoint(25, 351));
+        m_speedGauge = add(anim(2457), GameObj::Kind::Gauge, 0, 100, QPoint(25, 351), false); // drawn from the first key
         static const int splatIds[3] = {2452, 2453, 2454};
         m_splats = std::make_unique<Splats>(sh, m_objects, std::vector<int>(splatIds, splatIds + 3), 24, QRect(20, 20, 530, 210), 20, 1, 100);
         m_timed = item().option(4);
         if (m_timed) {
             const int limit = item().rec.timeLimit ? item().rec.timeLimit : gameTimeLimit(int(m_text.size()), mode(), m_gk);
             startTimer(limit);
+            showCountdown(QPoint(278, 420), QColor(255, 255, 255), QColor(0, 0, 0));
         }
         refresh();
     }
@@ -196,6 +205,7 @@ protected:
                 o->start();
             m_sign->setVisible(true);
             m_sign->start();
+            m_speedGauge->setVisible(true);
         }
         if (!correct) {
             effectId(QStringLiteral("race.res"), 3368);
@@ -213,10 +223,31 @@ protected:
         (void)ev;
     }
 
+    // Pause hides and stops the pace car, the loops and the gauges; resuming restores them (spec 06p1 §5.3).
+    void onPaused(bool paused) override
+    {
+        m_pace->setVisible(!paused);
+        if (m_started) {
+            for (GameObj *o : m_scenery) {
+                if (paused)
+                    o->stop();
+                else
+                    o->start();
+            }
+            m_sign->setVisible(!paused);
+            if (paused)
+                m_sign->stop();
+            else
+                m_sign->start();
+        }
+    }
+
     void runEnd(int outcome) override
     {
         for (GameObj *o : m_scenery)
             o->stop();
+        m_sign->stop();
+        m_sign->setVisible(false);
         shell().stopMusic();
         const bool fail = outcome == 3 || outcome == 4;
         QString movie = QStringLiteral("REWARD.FLC");
@@ -315,7 +346,6 @@ protected:
                 m_counted = 0;
                 if (m_junk && m_junk->visible()) {
                     m_shot->setPath(280, 180, m_junk->x(), m_junk->y(), 6);
-                    m_shot->setVelocity((m_junk->x() - 280) / 60.0, (m_junk->y() - 180) / 60.0);
                     m_shot->setVisible(true);
                     m_shot->start();
                 }
@@ -365,6 +395,7 @@ protected:
 
     void runEnd(int outcome) override
     {
+        m_line->setVisible(false); // the typing box is hidden at the end (spec 06p1 §6.3)
         shell().stopMusic();
         const bool win = outcome == 5;
         GameObj *film = add(contentFlc(shell(), win ? QStringLiteral("SPACRWRD.FLC") : QStringLiteral("SPACFAIL.FLC")),
@@ -397,7 +428,6 @@ private:
         const int p = randomInt(1, 13) - 1;
         auto o = std::make_unique<GameObj>(shell(), anim(kinds[k]), GameObj::Kind::Mover, 5, m_junkRate);
         o->setPos(sx[p], sy[p]);
-        o->setVelocity((280.0 - sx[p]) / 60.0 * 2, (180.0 - sy[p]) / 60.0 * 2);
         o->setPath(sx[p], sy[p], 280, 180, 6);
         o->setVisible(m_started);
         if (m_started)
@@ -461,6 +491,7 @@ protected:
         if (m_timed) {
             const int limit = item().rec.timeLimit ? item().rec.timeLimit : gameTimeLimit(int(m_text.size()), mode(), m_gk > 0 ? m_gk : 20);
             startTimer(limit);
+            showCountdown(QPoint(305, 26), QColor(0, 255, 0), QColor(0, 0, 0));
         }
         pickCreature();
         m_creatureTimer.setInterval(4000);
@@ -519,7 +550,7 @@ protected:
         // The modal result movie (552x240 at (46,97)), then two seconds, then the end dialog.
         const QString movie = shell().install().contentFile(win ? QStringLiteral("subrward.smk") : QStringLiteral("subfail.smk"));
         auto after = [this, outcome]() { QTimer::singleShot(2000, this, [this, outcome]() { showSubEnd(outcome); }); };
-        if (!shell().playMovie(movie, QPoint(46, 97), false, after))
+        if (!shell().playMovie(movie, QPoint(46, 97), false, after, true))
             after();
     }
 

@@ -195,7 +195,7 @@ void Shell::runAction(const QString &name)
             navigate(QStringLiteral("mvVCR.fsc"));
             return;
         }
-        showMessage(str(65), {1, 2}, [this](int result) {
+        dialogs::showSystemMessage(*this, QStringLiteral("Please Read This Important Information"), str(65), true, [this](int result) {
             if (result == 1) {
                 m_disclaimerAccepted = true;
                 navigate(QStringLiteral("mvVCR.fsc"));
@@ -244,7 +244,7 @@ void Shell::idle()
     m_audio.tick();
     if (m_movie) {
         m_movie->update();
-        if (!m_movie->playing())
+        if (!m_movie->playing() && !m_movie->holding())
             m_movie.reset();
     }
     if (m_feature && !m_dialog)
@@ -297,7 +297,7 @@ void Shell::movieFinished()
     m_transitionDone = true;
 }
 
-bool Shell::playMovie(const QString &path, const QPoint &pos, bool skippable, std::function<void()> done)
+bool Shell::playMovie(const QString &path, const QPoint &pos, bool skippable, std::function<void()> done, bool holdLast)
 {
     m_movie = std::make_unique<Movie>(m_stage, m_audio, [this]() { return now(); });
     const bool sound = m_prefs.effects && m_install.digitalAudio();
@@ -305,6 +305,7 @@ bool Shell::playMovie(const QString &path, const QPoint &pos, bool skippable, st
         m_movie.reset();
         return false;
     }
+    m_movie->setHoldLast(holdLast);
     m_movieActive = true;
     m_movieSkippable = skippable;
     m_movieDone = std::move(done);
@@ -423,6 +424,8 @@ void Shell::destroyFeature()
 
 void Shell::destroyScreen(bool keepBackground)
 {
+    if (m_movie && !m_movie->playing())
+        m_movie.reset(); // a held last frame goes with the screen
     clearHover();
     destroyFeature();
     m_featurePartScreen = false;
