@@ -9,7 +9,7 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 mkdir -p "${1:?out dir}"
 out=$(realpath "$1")
-pacman -Syu --noconfirm --needed base-devel cmake ninja qt6-base git >/dev/null
+pacman -Syu --noconfirm --needed base-devel cmake ninja qt6-base qt6-multimedia-ffmpeg git >/dev/null
 # makepkg refuses to run as root.
 id builder >/dev/null 2>&1 || useradd -m builder
 chown -R builder "$root"
