@@ -48,6 +48,7 @@ struct W {
     bool limitsInit = false, goalsInit = false;
     std::unique_ptr<ListBox> list;
     int descText = -1, helpText = -1, sourceLabel = -1;
+    int hoverHelp = 0; // the help string the pointer is on (page 1): leaving it blanks the panel
     std::function<void(const QString &)> done;
 };
 
@@ -414,6 +415,8 @@ void showPage(const std::shared_ptr<W> &sp, std::shared_ptr<Pages> pages)
     d->addButton(1265, QPoint(420, 384));
     d->setButtonEnabled(1259, w.page > 0);
     d->clearFocus(); // the focus follows the pointer: no button is focused by default
+    w.hoverHelp = 0;
+    sh.scheduleHoverRefresh(); // buttons of the new page under a resting pointer react at once (WZ-N)
 }
 
 } // namespace
@@ -568,6 +571,15 @@ void openCustomWizard(Shell &shell, const CustomFile *editing, std::function<voi
                 help = h.second;
         if (st.page == 0 && st.list && st.list->rect().contains(p))
             help = 7501;
+        if (st.page == 0) {
+            // The panel opens with STR 41225 and only changes when the pointer moves onto a control, and back
+            // to blank when it leaves it (round-8 LD6b).
+            if (help != st.hoverHelp) {
+                st.hoverHelp = help;
+                setHelp(st, help);
+            }
+            return false;
+        }
         setHelp(st, help);
         return false;
     };

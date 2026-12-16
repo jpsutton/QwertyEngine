@@ -17,7 +17,7 @@ LessonRunner::LessonRunner(Shell &shell, Session &session, QObject *parent) : QO
         static bool on = true;
         on = !on;
         if (m_window && m_running)
-            m_window->setCaretOn(on);
+            m_window->setCaretOn(on && !m_shell.dialogOpen()); // no caret while a box has the focus
     });
 }
 
@@ -472,6 +472,8 @@ void LessonRunner::pauseWithText(int endButtonId, const QString &text, std::func
         return;
     m_timer.stop();
     m_pauseStart = m_shell.now();
+    if (m_window)
+        m_window->setCaretOn(false);
     m_shell.showMessage(text, {1274, 1275, endButtonId}, [this, onChoice](int id) {
         if (id == 1274 || id == 2)
             resumeAfterPause(m_shell.now() - m_pauseStart);

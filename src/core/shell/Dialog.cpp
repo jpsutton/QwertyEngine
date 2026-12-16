@@ -791,7 +791,7 @@ private:
         p.setPen(Qt::white);
         p.drawText(QRect(8, 3, m_size.width() - 16, 18), Qt::AlignLeft | Qt::AlignVCenter, m_caption);
         p.drawImage(QPoint(0, 0), QImage());
-        const QRect textArea(20, 34, m_size.width() - 40, m_size.height() - 34 - 50);
+        const QRect textArea(20, m_template ? 35 : 34, m_size.width() - 40, m_size.height() - 34 - 50);
         p.drawImage(textArea.topLeft(),
                     renderText(m_text, textArea.size(), m_template ? disclaimerFont() : Fonts::font(Fonts::Arial), Qt::black,
                                    (m_template ? Qt::AlignHCenter : Qt::AlignLeft) | Qt::AlignTop | Qt::TextWordWrap));
