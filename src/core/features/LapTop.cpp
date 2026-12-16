@@ -2,6 +2,7 @@
 #include "features/LapTop.h"
 
 #include "features/LessonRunner.h"
+#include "features/Progress.h"
 #include "lessons/CFormat.h"
 #include "lessons/Scoring.h"
 #include "session/Session.h"
@@ -559,7 +560,16 @@ private:
             sh.playVoiceId(e.voiceId);
         updateButtons(false);
         if (e.goalAchieved) {
-            sh.showMessage(e.text, {1}, {});
+            // DLG 132: the message with Ok and Print Certificate (spec 05 §7.8).
+            const QString goalText = e.text;
+            auto handler = std::make_shared<std::function<void(int)>>();
+            *handler = [this, goalText, handler](int id) {
+                if (id == 7514) {
+                    printCertificate(shell(), true);
+                    shell().showMessage(goalText, {1, 7514}, *handler);
+                }
+            };
+            sh.showMessage(goalText, {1, 7514}, *handler);
         }
         if (e.tooManyFailures) {
             course().tooManyFailures = false;

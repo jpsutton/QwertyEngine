@@ -3,6 +3,7 @@
 #include "features/Areas.h"
 
 #include "features/LessonRunner.h"
+#include "features/Progress.h"
 #include "features/TypingWindow.h"
 #include "gfx/AnimSprite.h"
 #include "lessons/CFormat.h"
@@ -480,6 +481,8 @@ private:
         const int ms = int(r.elapsedMs);
         const QString text = formatC(sh.str(17), {e.grossSpeed, e.adjustedSpeed, ms / 60000, (ms % 60000) / 1000});
         sh.playVoice(QStringLiteral("STCong0%1").arg(m_session.rng().range(1, 3)));
+        m_lastAccuracy = accuracyPercent(r.keystrokes, r.errors);
+        m_lastAdjusted = e.adjustedSpeed;
         showEnd(text);
     }
 
@@ -487,7 +490,7 @@ private:
     {
         shell().showMessage(text, {7514, 7518}, [this, text](int id) {
             if (id == 7514) {
-                // Printing the certificate belongs to the progress/certificate work (spec 05 §7.7).
+                printCertificate(shell(), false, m_lastAccuracy, m_lastAdjusted);
                 showEnd(text);
                 return;
             }
@@ -500,6 +503,7 @@ private:
     LessonItem m_item;
     SpritePtr m_keyboard;
     bool m_typing = false;
+    int m_lastAccuracy = -1, m_lastAdjusted = -1;
 };
 
 // ================================================================== Keys & Fingers

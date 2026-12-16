@@ -19,7 +19,7 @@ namespace qe {
 
 namespace {
 
-const QPoint kPage(8, 35); // page origin inside the 523x431 board (the wizard's page origin)
+const QPoint kPage(10, 35); // page origin inside the 523x431 board (spec 05 §7.5 measured the sheet at (10,35))
 constexpr int kTyping = 0, kAudio = 1, kUser = 2;
 
 struct RadioSpec {
@@ -62,52 +62,9 @@ struct Entry {
 
 struct State;
 
-// The dialog: forwards the pointer and keys to the music list box.
-class SettingsDialog : public GraphicDialog
-{
-public:
-    SettingsDialog(Shell &shell, int board) : GraphicDialog(shell, board) {}
-    std::function<bool(const QPoint &, Qt::MouseButton)> pressHook;
-    std::function<bool(const QPoint &)> releaseHook;
-    std::function<bool(const QPoint &)> moveHook;
-    std::function<bool(QKeyEvent *)> keyHook;
-    std::function<void()> removeHook;
-
-    void mousePress(const QPoint &p, Qt::MouseButton b) override
-    {
-        if (pressHook && pressHook(p, b))
-            return;
-        GraphicDialog::mousePress(p, b);
-    }
-    void mouseRelease(const QPoint &p, Qt::MouseButton b) override
-    {
-        if (releaseHook && releaseHook(p))
-            return;
-        GraphicDialog::mouseRelease(p, b);
-    }
-    void mouseMove(const QPoint &p) override
-    {
-        if (moveHook && moveHook(p))
-            return;
-        GraphicDialog::mouseMove(p);
-    }
-    void keyPress(QKeyEvent *e) override
-    {
-        if (keyHook && keyHook(e))
-            return;
-        GraphicDialog::keyPress(e);
-    }
-    void remove() override
-    {
-        if (removeHook)
-            removeHook();
-        GraphicDialog::remove();
-    }
-};
-
 struct State {
     Shell *shell = nullptr;
-    SettingsDialog *dlg = nullptr;
+    GraphicDialog *dlg = nullptr;
     int tab = kTyping;
     bool visited[3] = {false, false, false};
     int value[GroupCount] = {};
@@ -272,7 +229,7 @@ bool validateGoal(State &s)
 void showTab(const std::shared_ptr<State> &sp)
 {
     State &s = *sp;
-    SettingsDialog *d = s.dlg;
+    GraphicDialog *d = s.dlg;
     Shell &sh = *s.shell;
     s.visited[s.tab] = true;
     d->clearPage();
@@ -361,7 +318,7 @@ void openSettings(Shell &shell, int firstTab)
     load(*s);
     loadMusic(*s);
 
-    auto *d = new SettingsDialog(shell, 11501);
+    auto *d = new GraphicDialog(shell, 11501);
     s->dlg = d;
     d->setOrigin(QPoint(57, 22));
     d->setCloseOnButton(false);
@@ -467,7 +424,7 @@ void openSettings(Shell &shell, int firstTab)
             setHelp(*s, 7429);
         return false;
     };
-    d->keyHook = [s](QKeyEvent *e) {
+    d->setOnKey([s](QKeyEvent *e) {
         State &st = *s;
         if (e->key() == Qt::Key_Escape) {
             st.shell->stage().remove(st.help);
@@ -482,7 +439,7 @@ void openSettings(Shell &shell, int firstTab)
             return true;
         }
         return st.list && st.list->keyPress(e);
-    };
+    });
     d->removeHook = [s]() {
         s->list.reset();
         if (s->help)

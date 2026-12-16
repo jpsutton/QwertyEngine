@@ -103,6 +103,13 @@ public:
     QRect buttonRect(int id) const;
     int frameOf(int id) const;
 
+    // Optional hooks, offered the pointer events and the removal first (a hook that returns
+    // true has handled the event); features use them for custom widgets on the board.
+    std::function<bool(const QPoint &, Qt::MouseButton)> pressHook;
+    std::function<bool(const QPoint &)> releaseHook;
+    std::function<bool(const QPoint &)> moveHook;
+    std::function<void()> removeHook;
+
     void open();   // hands the dialog to the shell
     void close(int result);
 

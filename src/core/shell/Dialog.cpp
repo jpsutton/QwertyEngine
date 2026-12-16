@@ -41,6 +41,8 @@ GraphicDialog::~GraphicDialog()
 
 void GraphicDialog::remove()
 {
+    if (removeHook)
+        removeHook();
     m_edits.clear();
     Stage &st = shell().stage();
     if (m_board)
@@ -367,6 +369,8 @@ void GraphicDialog::close(int result)
 
 void GraphicDialog::mouseMove(const QPoint &p)
 {
+    if (moveHook && moveHook(p))
+        return;
     const int over = buttonAt(p);
     const int overId = over >= 0 ? m_buttons[size_t(over)].id : 0;
     if (overId != m_lastHover) {
@@ -387,6 +391,8 @@ void GraphicDialog::mouseMove(const QPoint &p)
 
 void GraphicDialog::mousePress(const QPoint &p, Qt::MouseButton b)
 {
+    if (pressHook && pressHook(p, b))
+        return;
     if (b != Qt::LeftButton)
         return;
     for (const auto &ed : m_edits) {
@@ -408,6 +414,8 @@ void GraphicDialog::mousePress(const QPoint &p, Qt::MouseButton b)
 
 void GraphicDialog::mouseRelease(const QPoint &p, Qt::MouseButton b)
 {
+    if (releaseHook && releaseHook(p))
+        return;
     if (b != Qt::LeftButton)
         return;
     const int i = buttonAt(p);
