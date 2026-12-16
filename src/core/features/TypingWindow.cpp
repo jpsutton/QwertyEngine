@@ -225,22 +225,22 @@ QImage renderKeyGuide(const KeyGuideTexts &t, QChar key, bool fingerWording, boo
     }
 
     const KeyMap &map = KeyMap::get(keyboard);
+    // The key label string (spec 04 §6.4): two spaces + the character + two spaces for a printable
+    // character, "Enter" / "Space" for CR and space, " Tab " / " Backspace " for those keys.
     QString label;
     if (key == QLatin1Char('\r') || key == QLatin1Char('\n'))
         label = entry(17);
     else if (key == QLatin1Char(' '))
         label = entry(16);
+    else if (key == QLatin1Char('\t'))
+        label = t.str59;
+    else if (key == QChar(8))
+        label = t.str61;
     else
-        label = QString(key);
+        label = QStringLiteral("  ") + QString(key) + QStringLiteral("  ");
 
     const KeyInfo *info = map.find(key.unicode());
-    if (key == QLatin1Char('\t') || key == QChar(8)) {
-        const QString s = key == QLatin1Char('\t') ? (fingerWording ? t.str60 : t.str59) : (fingerWording ? t.str62 : t.str61);
-        drawCentred(W / 2, lineTop(0), s, Qt::black);
-        p.end();
-        return img;
-    }
-    if (!info && !t.str41253.isEmpty()) {
+    if (!info && key != QLatin1Char('\t') && key != QChar(8) && !t.str41253.isEmpty()) {
         // A character without a standard key location: two fixed lines.
         drawCentred(W / 2, lineTop(0), t.str41253, Qt::black);
         drawCentred(W / 2, lineTop(1), t.str41254, Qt::black);
@@ -248,12 +248,16 @@ QImage renderKeyGuide(const KeyGuideTexts &t, QChar key, bool fingerWording, boo
         return img;
     }
 
-    // The sentence: part 1 ("Press the <key> key." or the Keys & Fingers wording) followed by part 2
+    // The sentence: part 1 + label + exe 41258 + punctuation + part 1b, one more space, then part 2
     // (the finger and hand, and the Shift key when the character needs it).
     const QString lead = entry(fingerWording ? 2 : 1);
-    const QString tail = fingerWording ? (QStringLiteral(", ") + t.str16) : (QStringLiteral(". ") + t.str15);
+    const QString tail = fingerWording ? (QStringLiteral(", ") + t.str16) : (QStringLiteral(".  ") + t.str15);
     QString part2;
-    if (info) {
+    if (key == QLatin1Char('\t')) {
+        part2 = t.str60;
+    } else if (key == QChar(8)) {
+        part2 = t.str62;
+    } else if (info) {
         const int f = info->finger;
         const int fingerIndex = 9 + (f >= 5 ? 9 - f : f);
         part2 = entry(fingerIndex) + entry(4) + entry(info->hand ? 15 : 14) + entry(5);
@@ -261,31 +265,31 @@ QImage renderKeyGuide(const KeyGuideTexts &t, QChar key, bool fingerWording, boo
             part2 += entry(6) + entry(15 - info->hand) + entry(7);
         part2 += entry(8);
     }
-    QString sentence = lead + label + t.str41258 + tail;
-    if (!part2.isEmpty() && !sentence.endsWith(QLatin1Char(' ')) && !part2.startsWith(QLatin1Char(' ')))
-        sentence += QLatin1Char(' ');
-    sentence += part2;
+    const QString sentence = lead + label + t.str41258 + tail + QLatin1Char(' ') + part2;
 
-    // Tokens: the key label (at its known position) is one token without a trailing space, the
-    // rest is cut after each space.
+    // Tokens, cut repeatedly from the remaining text R: the label string itself (then exactly 5
+    // characters are skipped, whatever the label length), else the text up to the next space plus that
+    // space (a lone space is a token), else all of R plus one appended space.
     struct Token {
         QString text;
         bool label;
     };
     QList<Token> tokens;
-    const int labelStart = int(lead.size()), labelEnd = labelStart + int(label.size());
-    for (int pos = 0; pos < sentence.size();) {
-        if (pos == labelStart && !label.isEmpty()) {
+    QString R = sentence;
+    while (!R.isEmpty()) {
+        if (!label.isEmpty() && R.startsWith(label)) {
             tokens.push_back({label, true});
-            pos = labelEnd;
+            R.remove(0, 5);
             continue;
         }
-        int end = int(sentence.indexOf(QLatin1Char(' '), pos));
-        end = end < 0 ? int(sentence.size()) : end + 1;
-        if (pos < labelStart && end > labelStart)
-            end = labelStart; // the label follows without a space
-        tokens.push_back({sentence.mid(pos, end - pos), false});
-        pos = end;
+        const int sp = int(R.indexOf(QLatin1Char(' ')));
+        if (sp >= 0) {
+            tokens.push_back({R.left(sp + 1), false});
+            R.remove(0, sp + 1);
+        } else {
+            tokens.push_back({R + QLatin1Char(' '), false});
+            R.clear();
+        }
     }
 
     // Line 0 is drawn token by token with a step of A per character (words look spread out).
@@ -298,13 +302,14 @@ QImage renderKeyGuide(const KeyGuideTexts &t, QChar key, bool fingerWording, boo
         drawAt(x, lineTop(0), tk.text, tk.label ? QColor(0, 0, 255) : QColor(0, 0, 0));
         x += A * int(tk.text.size());
     }
-    // Lines 1.. : accumulate, then draw centred.
+    // Lines 1.. : accumulate; once the pending text (including the token just added) reaches the
+    // limit, or the text ends, it is drawn centred, trailing space included.
     QString acc;
     int line = 1;
     for (; next < tokens.size(); ++next) {
         acc += tokens[next].text;
         if (m + A * int(acc.size()) >= W - m || next + 1 == tokens.size()) {
-            drawCentred(W / 2 + 1 + m, lineTop(line), acc.trimmed(), Qt::black);
+            drawCentred(W / 2 + 1 + m, lineTop(line), acc, Qt::black);
             acc.clear();
             ++line;
         }

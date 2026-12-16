@@ -283,9 +283,16 @@ void LessonRunner::updateDisplay()
 
 int LessonRunner::liveAdjustedSpeed() const
 {
+    return m_liveSpeed;
+}
+
+void LessonRunner::updateLiveSpeed(qint64 t)
+{
+    // Spec 04 §9.1: computed on every key, before the key is judged, from the position (characters
+    // advanced) and the errors so far; the counter shows it at its next one-second tick.
     const int mode = m_item ? m_item->rec.mode : 0;
-    const quint32 gross = typingSpeed(mode, quint32(m_typing.position()), m_typing.elapsedMs());
-    return int(adjustedSpeed(gross, accuracyFraction(quint32(m_typing.position()), m_typing.errors())));
+    const quint32 gross = typingSpeed(mode, quint32(m_typing.position()), m_typing.elapsedAt(t));
+    m_liveSpeed = int(adjustedSpeed(gross, accuracyFraction(quint32(m_typing.position()), m_typing.errors())));
 }
 
 LessonResult LessonRunner::result(LessonResult::End end) const
@@ -362,6 +369,7 @@ bool LessonRunner::keyPress(QKeyEvent *e)
     // In an INTRO lesson a wrong key shows "Try again."
     if (onBeforeKey && onBeforeKey(m_typing))
         return true;
+    updateLiveSpeed(t);
     const TypingSession::Outcome out = m_typing.key(k, t);
     if (!out.accepted)
         return true;

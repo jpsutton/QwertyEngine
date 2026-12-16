@@ -36,6 +36,11 @@ that depends on one. See [docs/clean-room.md](docs/clean-room.md).
 | 27 | `spec/05-users-settings-progress-4.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `d99bb2dbd093f756…`; replaces spec 05-3: settings tab frames, positions and overlaps |
 | 28 | `spec/06-games-part1-1.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `79b74b53f3f438a4…`; replaces spec 06p1: Chameleon end paths, speed gauge, game caret, Check-Out timer and price box, no-redraw rule, standard result text |
 | 29 | `spec/06-games-part2-2.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `2bb185a9cc20e00a…`; replaces spec 06p2-1: Far Off Adventures text extension, arrival movie and strip hiding, penguin riding offsets |
+| 30 | `spec/03-ui-framework-and-scripts-4.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `cf095accef4186be…`; replaces spec 03-3: list focus look (§8.6) |
+| 31 | `spec/04-lessons-and-typing-engine-5.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `17d1ebe5eaa5c1b7…`; replaces spec 04-4: key guide tokenizer (§6.4), live speed (§9.1/§13.3) |
+| 32 | `spec/06-games-part1-2.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `da464ad5fde82ab8…`; replaces spec 06p1-1: Chameleon win wait (§3.4) |
+| 33 | `spec/06-games-part2-3.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `a03f59f5cb38ed3c…`; replaces spec 06p2-2: no-sync multiplier, immediate iceberg spawn, Creature Lab gauge and end sequence |
+| 34 | `spec/07-audio-video-rendering-2.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `6a958ada6a07e16b…`; replaces spec 07-1: partial movie palettes (§3.2), dialog boards use their own colour table (§4.3) |
 
 ## Design decisions
 

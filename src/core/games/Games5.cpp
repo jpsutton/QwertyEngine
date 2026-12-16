@@ -387,9 +387,11 @@ private:
             m_expected = double(m_gt) + m_period;
         }
         // Altitude.
-        if (m_sync != Sync::None && m_gt >= m_nextChange) {
-            const double setting = m_sync == Sync::In ? m_tune.inSync : m_sync == Sync::Out ? m_tune.outSync : m_tune.noSync;
-            const double d = -setting;
+        if (m_sync != Sync::None && m_gt > m_nextChange) {
+            // The half-steps are integers (spec 06p2 §4.5): NoSync is scaled by the integer multiplier 2.
+            const double d = m_sync == Sync::In ? std::trunc(-m_tune.inSync)
+                           : m_sync == Sync::Out ? std::trunc(-m_tune.outSync)
+                                                 : std::trunc(-m_tune.noSync * 2.0);
             const double y1 = m_my + d;
             const double y2 = qMin(y1, double(kAltLo));
             const double y3 = y2 + d;

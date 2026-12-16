@@ -70,7 +70,7 @@ SpritePtr makeBitmapSprite(const Bitmap &bitmap, const Palette &screen, bool tra
 
 void reconvertSprite(Sprite &sprite, const Palette &screen)
 {
-    if (!sprite.origin)
+    if (!sprite.origin || sprite.fixedColours)
         return;
     const Bitmap &bitmap = *sprite.origin;
     const Palette own = paletteOf(bitmap.image);

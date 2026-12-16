@@ -19,7 +19,9 @@ GraphicDialog::GraphicDialog(Shell &shell, int boardBitmapId) : Dialog(shell)
 {
     const Bitmap board = shell.assets().mavis(boardBitmapId);
     if (!board.isNull()) {
-        m_board = makeBitmapSprite(board, shell.stage().palette(), false);
+        // Boards are drawn in the bitmap's own colours, never remapped to the screen palette (spec 07 §4.3).
+        m_board = makeBitmapSprite(board, paletteOf(board.image), false);
+        m_board->fixedColours = true;
         m_boardSize = board.image.size();
     } else {
         m_board = std::make_shared<Sprite>();
@@ -127,7 +129,8 @@ void GraphicDialog::setBoard(int bitmapId)
         return;
     Stage &st = shell().stage();
     st.remove(m_board);
-    m_board = makeBitmapSprite(board, st.palette(), false);
+    m_board = makeBitmapSprite(board, paletteOf(board.image), false);
+    m_board->fixedColours = true;
     m_boardSize = board.image.size();
     m_board->pos = m_origin;
     m_board->z = kZBoard;
