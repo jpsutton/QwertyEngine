@@ -12,12 +12,18 @@ name is used here only to describe compatibility.
 
 ## Usage
 
+On the first run a window asks for the game files. Drop the game's disc image (`.iso`) or the
+folder where the game is installed onto it, or use its buttons. A disc image is read directly: only the
+files the engine needs are copied from it into the application data folder (the installer and other
+programs on the disc are left out). The choice is remembered, so the window appears only once.
+
 ```bash
-qwertyengine --run-dir <path to the installed game's Run folder> [--user-dir <folder for user records>]
+qwertyengine [--run-dir <Run folder, game folder or disc image>] [--user-dir <folder for user records>]
+qwertyengine --setup    # show the first-run window again to choose other game files
 ```
 
 The engine reads the courseware (containers, scripts, sounds, movies) from your
-own installation at run time and ships none of it. User records are kept in a
+own copy at run time and ships none of it. User records are kept in a
 folder of your choice (by default the platform's application data location).
 
 Status: every feature in the specification has an implementation: login and

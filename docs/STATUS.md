@@ -24,7 +24,10 @@ the specifications in `spec/`; see `docs/clean-room.md` and `PROVENANCE.md`.
   runner (typing window, hands, meters), typing window and key guide.
 - `src/core/games`: game framework (`Game.*`: `GameObj`, `SingleLineWindow`,
   `GameBase`) and the games.
-- `src/app`: the Qt Widgets window (`StageView`) and `main.cpp`.
+- `src/core/res/IsoImage.*`, `GameImport.*`: ISO 9660 reader (Joliet, Rock Ridge, raw 2352-byte sectors) and the
+  import of the needed game files from a disc image. Tested on synthetic images only (`tests/tst_iso.cpp`); the
+  dirty side has not run it on the real disc image yet.
+- `src/app`: the Qt Widgets window (`StageView`), the first-run window (`FirstRunWindow`) and `main.cpp`.
 - `src/tools/qe_verify.cpp`: checks an install against `spec/02-resource-catalog.tsv`.
 
 ## Tests
