@@ -95,7 +95,7 @@ public:
 
     void setButtonEnabled(int id, bool enabled);
     void setFocusButton(int id);
-    void loseFocus() override { clearFocus(); }
+    void loseFocus() override; // focus and hover frames go while a box is open over this dialog
     void clearFocus(); // no button has the keyboard focus (all frame 0 until one is hovered or clicked)
     int focusedButton() const;
     void setCancelResult(int id) { m_cancelResult = id; }
