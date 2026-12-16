@@ -51,6 +51,13 @@ void LessonRunner::clear()
     }
 }
 
+void LessonRunner::hideSpeedCounter()
+{
+    for (const SpritePtr &s : std::as_const(m_speed))
+        m_shell.stage().remove(s);
+    m_speed.clear();
+}
+
 void LessonRunner::createHands(const LessonItem &item)
 {
     if (!item.option(8))
@@ -318,11 +325,21 @@ int LessonRunner::liveAdjustedSpeed() const
     return m_liveSpeed;
 }
 
+void LessonRunner::startClockNow()
+{
+    if (m_typing.started())
+        return;
+    m_typing.startClock(m_shell.now());
+    m_timer.start();  // the one-second tick runs from the first key (spec 04 §6.6)
+    updateCountdown(); // and the first value shows at once
+}
+
 void LessonRunner::updateLiveSpeed(qint64 t)
 {
     // Spec 04 §9.1: computed on every key, before the key is judged, from the position (characters
     // advanced) and the errors so far; the counter shows it at its next one-second tick.
     const int mode = m_item ? m_item->rec.mode : 0;
+    m_liveStats = {quint32(m_typing.position()), m_typing.elapsedAt(t), m_typing.keystrokes(), m_typing.errors()};
     const quint32 gross = typingSpeed(mode, quint32(m_typing.position()), m_typing.elapsedAt(t));
     m_liveSpeed = int(adjustedSpeed(gross, accuracyFraction(quint32(m_typing.position()), m_typing.errors())));
 }
@@ -385,7 +402,7 @@ bool LessonRunner::keyPress(QKeyEvent *e)
         return false; // pause is handled by the screen
     if (e->modifiers() & (Qt::AltModifier | Qt::ControlModifier)) {
         if (e->key() != Qt::Key_Escape && !e->text().isEmpty() && e->text()[0] != QChar(0))
-            m_typing.startClock(m_shell.now()); // Ctrl+R and friends start the clock too
+            startClockNow(); // Ctrl+R and friends start the clock too
         if ((e->modifiers() & Qt::ControlModifier) && e->key() == Qt::Key_R)
             playCue();
         return true; // other Alt and Ctrl combinations are ignored
@@ -399,21 +416,20 @@ bool LessonRunner::keyPress(QKeyEvent *e)
         k = e->text()[0].unicode();
     else {
         if (e->key() == Qt::Key_Tab)
-            m_typing.startClock(m_shell.now()); // Tab counts as a first keystroke, then is dropped
+            startClockNow(); // Tab counts as a first keystroke, then is dropped
         return e->key() == Qt::Key_Tab;         // Tab is swallowed while typing
     }
     const qint64 t = m_shell.now();
     const bool intro = m_item->windowType == 0;
     // In an INTRO lesson a wrong key shows "Try again."
+    if (!m_typing.started())
+        startClockNow(); // the placement checkpoint hook reads the first-key time
     if (onBeforeKey && onBeforeKey(m_typing))
         return true;
-    const bool firstKey = !m_typing.started();
     updateLiveSpeed(t);
     const TypingSession::Outcome out = m_typing.key(k, t);
     if (!out.accepted)
         return true;
-    if (firstKey)
-        m_timer.start(); // the one-second tick runs from the first key (round-7 LD13d)
     if (out.error) {
         m_shell.playEffect(3577);
         m_tryAgain = intro;
@@ -506,8 +522,10 @@ void LessonRunner::pauseWithText(int endButtonId, const QString &text, std::func
 void LessonRunner::resumeAfterPause(qint64 pausedMs)
 {
     m_typing.shiftTimes(pausedMs);
-    if (m_running)
+    if (m_running) {
         m_timer.start();
+        updateCountdown(); // the reloaded value shows at once
+    }
 }
 
 } // namespace qe

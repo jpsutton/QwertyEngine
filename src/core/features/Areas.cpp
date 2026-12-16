@@ -277,9 +277,12 @@ public:
             return;
         const int mode = m_item.rec.mode;
         const TypingSession &t = m_runner.typing();
-        const quint32 keys = t.keystrokes();
-        const quint32 correct = keys > t.errors() ? keys - t.errors() : 0;
-        const Numbers n = numbersFor(mode, quint32(t.position()), t.elapsedMs(), keys, t.errors());
+        // The pause box shows the live meters, which lag one keystroke (round 9b PR-L).
+        const LessonRunner::LiveStats ls = m_runner.liveStats();
+        const quint32 keys = ls.keystrokes;
+        const quint32 correct = keys > ls.errors ? keys - ls.errors : 0;
+        const Numbers n = numbersFor(mode, ls.chars, ls.ms, keys, ls.errors);
+        (void)t;
         const int acc = keys ? qBound(0, int(double(correct) / double(keys) * 100.0), 100) : 0;
         const QString text = formatC(shell().str(mode == 1 ? 32 : 23), {qMax(0, n.gross), qMax(0, n.adjusted), acc});
         m_runner.pauseWithText(1148, text, [this](int id) {
@@ -359,6 +362,12 @@ private:
                 e.board = t[1].toInt();
             m_entries.push_back(e);
         }
+        m_lastListText = text;
+        m_lastListMain = main;
+        // The list box shows its rows sorted: keep the entries in the same order so a row opens its own entry.
+        std::stable_sort(m_entries.begin(), m_entries.end(), [](const Entry &x, const Entry &y) {
+            return x.name.compare(y.name, Qt::CaseInsensitive) < 0;
+        });
         if (ListBox *l = shell().listBox(12143)) {
             QStringList names;
             for (const Entry &e : m_entries)
@@ -458,8 +467,7 @@ private:
             t->setVisible(v);
         for (int id : {12140, 12141, 12142})
             sh.setControl(id, v ? ButtonOp::Show : ButtonOp::Hide);
-        if (m_board)
-            m_board->visible = v;
+        // The category board stays drawn behind the typing window (round 9b PR-B).
         sh.stage().touch();
     }
 
@@ -503,13 +511,19 @@ private:
         m_typing = false;
         setAreaState(shell(), false);
         setPickerVisible(true);
+        if (!m_lastListText.isEmpty()) {
+            parseList(m_lastListText, m_lastListMain); // the list is reloaded: top, first row selected
+            setCaption(QString());
+        }
         if (ListBox *l = shell().listBox(12143))
             l->setFocused(true); // the list has the focus again (round-7 PR10)
     }
 
     void practiceEnded(const LessonResult &r)
     {
-        m_runner.finishDisplay(true, false);
+        // Practice: the hands keep the pose of the last character and the counter goes blank (round 9b PR-H).
+        m_runner.finishDisplay(false, false);
+        m_runner.hideSpeedCounter();
         m_typing = false;
         setAreaState(shell(), false);
         const int mode = m_item.rec.mode;
@@ -534,6 +548,8 @@ private:
     std::vector<Entry> m_entries;
     bool m_inMain = true;
     bool m_typing = false;
+    QString m_lastListText;
+    bool m_lastListMain = true;
 };
 
 // ================================================================== Speed Test area
@@ -653,7 +669,10 @@ private:
     void testEnded(const LessonResult &r)
     {
         Shell &sh = shell();
+        // Speed test: no hands and a blank counter at the end panel (round 9b ST-E).
         m_runner.finishDisplay(true, false);
+        m_runner.removeHands();
+        m_runner.hideSpeedCounter();
         m_typing = false;
         setAreaState(sh, false);
         const Evaluation e = evaluateLesson(m_session, m_item, r); // recorded as kind 2

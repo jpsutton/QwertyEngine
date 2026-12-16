@@ -149,9 +149,8 @@ void TypingWindow::update(int position, const QString &typedRow, QChar pendingWr
         const Line &line = m_lines[m_first + v];
         const int top = v * rows * ch;
         const int textRow = top;
-        int typedRowY = m_o.overstrike ? top : top + (m_o.hiddenText ? 0 : ch);
-        if (m_o.hiddenText)
-            typedRowY = top;
+        // Hidden text keeps the (empty) text row above each typed row (round 9b DIC-R).
+        const int typedRowY = m_o.overstrike ? top : top + ch;
         for (int i = line.start; i < line.end; ++i) {
             const int col = i - line.start;
             if (!m_o.hiddenText)
