@@ -50,7 +50,7 @@ public:
     {
         Shell &sh = shell();
         sh.setBackground(11001);
-        sh.setElement(QStringLiteral("IDC_PAUSE"), ButtonOp::Enable);
+        sh.setElement(QStringLiteral("IDC_PAUSE"), ButtonOp::Disable);
         sh.setElement(QStringLiteral("IDC_GOTO"), ButtonOp::Enable);
         drawKeyboard();
         createPanel();
@@ -67,6 +67,13 @@ public:
     void shutdown() override
     {
         m_runner.clear();
+        // Nothing of the lesson screen may stay on the stage (e.g. under the login screen).
+        for (SpritePtr *sp : {&m_keyboard, &m_panelBoard, &m_panelText}) {
+            if (*sp) {
+                shell().stage().remove(*sp);
+                sp->reset();
+            }
+        }
         m_tour.stop();
         if (m_session.loggedIn())
             m_session.save();
@@ -282,6 +289,7 @@ private:
 
     void showEntryPanel()
     {
+        m_showingResult = false;
         m_state = State::Idle;
         showPanel(descriptionText());
     }
@@ -326,6 +334,10 @@ private:
         }
         m_tourRows.append({3770, 12031, 5721});
         m_tourRow = 0;
+        m_tourSaved.clear();
+        for (const TourRow &r : std::as_const(m_tourRows))
+            if (r.control)
+                m_tourSaved[r.control] = shell().controlEnabled(r.control);
         m_tourStart = shell().now();
         shell().playVoiceId(m_tourRows[0].voice);
         connect(&m_tour, &QTimer::timeout, this, &LapTopFeature::tourTick, Qt::UniqueConnection);
@@ -342,7 +354,7 @@ private:
         if (sh.now() - m_tourStart < m_tourRows[m_tourRow].ms)
             return;
         if (m_tourRows[m_tourRow].control)
-            sh.setControl(m_tourRows[m_tourRow].control, ButtonOp::Enable);
+            restoreTourControl(m_tourRows[m_tourRow].control);
         if (++m_tourRow >= m_tourRows.size()) {
             endTour();
             return;
@@ -351,8 +363,17 @@ private:
         const int prev = m_tourRows[m_tourRow - 1].voice;
         if (m_tourRows[m_tourRow].voice != prev)
             sh.playVoiceId(m_tourRows[m_tourRow].voice);
-        if (m_tourRows[m_tourRow].control)
+        if (m_tourRows[m_tourRow].control) {
+            // Shown enabled and highlighted during its row, even when it is disabled otherwise.
+            sh.setControl(m_tourRows[m_tourRow].control, ButtonOp::Enable);
             sh.setControl(m_tourRows[m_tourRow].control, ButtonOp::Highlight);
+        }
+    }
+
+    void restoreTourControl(int id)
+    {
+        const bool was = m_tourSaved.value(id, true);
+        shell().setControl(id, was ? ButtonOp::Enable : ButtonOp::Disable);
     }
 
     void endTour()
@@ -363,7 +384,7 @@ private:
         shell().fadeVoice(500);
         for (const TourRow &r : std::as_const(m_tourRows)) {
             if (r.control)
-                shell().setControl(r.control, ButtonOp::Enable);
+                restoreTourControl(r.control);
         }
     }
 
@@ -388,6 +409,9 @@ private:
             if (designer)
                 enable(1178, false);
         }
+        // Menu states (spec 08 §5.2): typing disables Go To and enables Pause.
+        sh.setElement(QStringLiteral("IDC_PAUSE"), running ? ButtonOp::Enable : ButtonOp::Disable);
+        sh.setElement(QStringLiteral("IDC_GOTO"), running ? ButtonOp::Disable : ButtonOp::Enable);
         sh.setControl(12031, running ? ButtonOp::Hide : ButtonOp::Show);
         sh.setControl(1164, running ? ButtonOp::Show : ButtonOp::Hide);
         sh.setControl(1161, running ? ButtonOp::Hide : ButtonOp::Show);
@@ -401,6 +425,13 @@ private:
     {
         if (m_state == State::Typing)
             return;
+        if (m_showingResult) {
+            // The first press after a result only shows the next lesson's description.
+            m_showingResult = false;
+            m_runner.clear();
+            showEntryPanel();
+            return;
+        }
         Shell &sh = shell();
         if (m_item.gameLesson >= 4 && m_item.gameLesson != 11) {
             static const QHash<int, QString> scripts = {
@@ -441,6 +472,7 @@ private:
         m_state = State::Typing;
         LessonRunner::Options o;
         o.placement = m_placement;
+        o.pie = !m_placement;
         o.appMode = sh.appMode();
         o.timeLimit = itembuilder::timeLimitSeconds(m_session, m_item);
         o.errorLimit = m_item.fromCourse ? 231 : m_item.rec.maxErrors;
@@ -450,7 +482,7 @@ private:
         m_runner.begin(m_item, o);
         updateButtons(false);
         if (!m_item.flag(19))
-            emit sh.warpCursorRequested(QPoint(o.windowRect.right() - 5, o.windowRect.bottom() - 5));
+            emit sh.warpCursorRequested(QPoint(o.windowRect.right() - 4, o.windowRect.bottom() - 4));
     }
 
     void startOver()
@@ -515,7 +547,8 @@ private:
             s.startTime = t.firstTime();
         }
         const QList<int> &cps = m_item.checkpoints;
-        if (m_checkpointIndex >= cps.size() || t.position() < cps[m_checkpointIndex])
+        // The checkpoint is evaluated by the keystroke after the one that reached it.
+        if (m_checkpointIndex >= cps.size() || t.position() <= cps[m_checkpointIndex])
             return;
         ++m_checkpointIndex;
         const quint32 keys = t.keystrokes() - s.keys;
@@ -549,6 +582,7 @@ private:
         const int mode = m_session.mode();
         const QStringList msgs = splitList(m_session.lessonObject(mode == 1 ? 9301 : 9300));
         showPanel(index < msgs.size() ? msgs[index] : QString());
+        m_showingResult = true;
         static const int typingVoice[8] = {3287, 3288, 3288, 3289, 3292, 3294, 3290, 3295};
         static const int tenVoice[8] = {3287, 3288, 3288, 3290, 3291, 3291, 3291, 3295};
         shell().playVoiceId((mode == 1 ? tenVoice : typingVoice)[index]);
@@ -562,14 +596,14 @@ private:
     // ---- the end of a lesson
     void finishNow(LessonResult::End end)
     {
-        m_runner.clear();
-        lessonEnded(m_runner.result(end));
+        const LessonResult r = m_runner.result(end);
+        lessonEnded(r);
     }
 
     void lessonEnded(const LessonResult &r)
     {
         Shell &sh = shell();
-        m_runner.clear();
+        m_runner.finishDisplay(r.end != LessonResult::End::Quit);
         m_state = State::Idle;
         m_completedThis = r.end == LessonResult::End::Completed;
         if (m_placement && r.end == LessonResult::End::Completed) {
@@ -578,6 +612,8 @@ private:
         }
         const Evaluation e = evaluateLesson(m_session, m_item, r);
         m_session.save();
+        if (!m_placement && m_item.windowType >= 2 && r.end == LessonResult::End::Completed)
+            m_runner.showSpeedCounter(e.adjustedSpeed); // the final value appears at the end
         if (sh.appMode() == 3) {
             designerEnd(r, e);
             return;
@@ -592,6 +628,7 @@ private:
             showEntryPanel();
         } else {
             showPanel(e.text.isEmpty() ? descriptionText() : e.text);
+            m_showingResult = !e.text.isEmpty() && r.end != LessonResult::End::Quit;
         }
         if (e.voiceId && sh.prefs().voice)
             sh.playVoiceId(e.voiceId);
@@ -677,11 +714,13 @@ private:
     bool m_generated = false;
     bool m_completedThis = false;
     bool m_secondPress = false;
+    bool m_showingResult = false;
     Section m_sections;
     int m_checkpointIndex = 0;
     SpritePtr m_keyboard, m_panelBoard, m_panelText;
     QTimer m_tour;
     QList<TourRow> m_tourRows;
+    QHash<int, bool> m_tourSaved;
     int m_tourRow = 0;
     qint64 m_tourStart = 0;
 };

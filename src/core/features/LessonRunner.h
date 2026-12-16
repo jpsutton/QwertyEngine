@@ -42,6 +42,8 @@ public:
     void begin(LessonItem &item, const Options &options);
     // Remove everything the runner shows.
     void clear();
+    // See LessonRunner::finishDisplay: keep the meters and hands, drop the typing window.
+    void finishDisplay(bool resetHands);
     bool running() const { return m_running; }
 
     // Keyboard input from the shell; returns true when the key was used.
@@ -93,7 +95,7 @@ private:
     std::unique_ptr<AnimSprite> m_pie;
     QList<SpritePtr> m_countdown, m_speed;
     SpritePtr m_colon;
-    QTimer m_timer;
+    QTimer m_timer, m_blink;
     bool m_running = false;
     bool m_tryAgain = false;
     int m_cue = -1;                    // index of the dictation cue played last

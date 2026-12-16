@@ -42,6 +42,8 @@ public:
     void update(int position, const QString &typedRow, QChar pendingWrong);
     void setVisible(bool v);
     void clearDisplay();
+    // The caret blinks: the runner toggles it.
+    void setCaretOn(bool on);
 
     int charsPerLine() const;
     int visibleLines() const;
@@ -53,6 +55,10 @@ public:
 
 private:
     int cursorLine(int position) const;
+    bool m_caretOn = true, m_blinkRedraw = false;
+    int m_lastPosition = 0;
+    QString m_lastTyped;
+    QChar m_lastPending;
 
     Stage &m_stage;
     Options m_o;

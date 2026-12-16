@@ -379,6 +379,7 @@ void Shell::destroyFeature()
 
 void Shell::destroyScreen(bool keepBackground)
 {
+    m_focusControl = nullptr;
     clearHover();
     destroyFeature();
     m_featurePartScreen = false;
@@ -945,6 +946,16 @@ void Shell::hidePopup(Hot &h)
 void Shell::enterHot(Hot *h)
 {
     m_hovered = h;
+    // A control-panel button keeps the focus frame after the pointer left it, until another one
+    // is entered (spec round-3 report G4).
+    if (m_focusControl && m_focusControl != h) {
+        Hot *old = m_focusControl;
+        m_focusControl = nullptr;
+        if (!old->disabled && old->state == Hot::State::Hover) {
+            old->state = Hot::State::Normal;
+            refreshHot(*old);
+        }
+    }
     if (!h || h->disabled)
         return;
     if (h->highlight && h->state == Hot::State::Normal) {
@@ -964,7 +975,11 @@ void Shell::leaveHot(Hot *h)
 {
     if (!h)
         return;
-    if (!h->disabled && h->state != Hot::State::Normal) {
+    if (h->kind == Hot::Kind::Control && m_feature)
+        m_feature->controlHover(0);
+    if (h->kind == Hot::Kind::Control && !h->disabled && h->state == Hot::State::Hover) {
+        m_focusControl = h; // keeps its focus frame
+    } else if (!h->disabled && h->state != Hot::State::Normal) {
         h->state = Hot::State::Normal;
         refreshHot(*h);
     }

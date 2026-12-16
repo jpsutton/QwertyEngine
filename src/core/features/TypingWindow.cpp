@@ -111,6 +111,11 @@ void TypingWindow::clearDisplay()
 
 void TypingWindow::update(int position, const QString &typedRow, QChar pendingWrong)
 {
+    m_lastPosition = position;
+    m_lastTyped = typedRow;
+    m_lastPending = pendingWrong;
+    if (!m_blinkRedraw)
+        m_caretOn = true; // a keystroke restarts the blink
     const int visible = visibleLines();
     const int cur = cursorLine(position);
     // Scroll by one line when the cursor reaches the last visible line.
@@ -136,7 +141,7 @@ void TypingWindow::update(int position, const QString &typedRow, QChar pendingWr
         if (c == QLatin1Char(' ') || c.isNull())
             return;
         p.setPen(color);
-        p.drawText(QRect(col * cw, y, cw, ch), Qt::AlignCenter, QString(shown(c)));
+        p.drawText(QRect((col + 1) * cw, y, cw, ch), Qt::AlignCenter, QString(shown(c))); // one cell of margin
     };
 
     for (int v = 0; v < visible && m_first + v < m_lines.size(); ++v) {
@@ -156,17 +161,28 @@ void TypingWindow::update(int position, const QString &typedRow, QChar pendingWr
             } else if (i == position && !pendingWrong.isNull()) {
                 drawCell(col, typedRowY, pendingWrong, red);
             }
-            if (i == position && m_o.showCaret) {
-                p.fillRect(col * cw, typedRowY + ch - 4, cw, 4, black);
+            if (i == position && m_o.showCaret && m_caretOn) {
+                p.fillRect((col + 1) * cw, typedRowY + ch - 1, cw, 4, black);
             }
         }
         if (position == m_text.size() && m_first + v == m_lines.size() - 1 && m_o.showCaret) {
             const int col = line.end - line.start;
-            p.fillRect(col * cw, typedRowY + ch - 4, cw, 4, black);
+            if (m_caretOn)
+                p.fillRect((col + 1) * cw, typedRowY + ch - 1, cw, 4, black);
         }
     }
     p.end();
     m_stage.touch();
+}
+
+void TypingWindow::setCaretOn(bool on)
+{
+    if (on == m_caretOn)
+        return;
+    m_caretOn = on;
+    m_blinkRedraw = true;
+    update(m_lastPosition, m_lastTyped, m_lastPending);
+    m_blinkRedraw = false;
 }
 
 void TypingWindow::setVisible(bool v)
@@ -201,7 +217,7 @@ QImage renderKeyGuide(const KeyGuideTexts &t, QChar key, bool fingerWording, boo
 
     if (tryAgain) {
         const QString msg = entry(0);
-        drawRun((size.width() - int(msg.size()) * cw) / 2, 40, msg, QColor(255, 0, 0));
+        drawRun((size.width() - int(msg.size()) * cw) / 2, 56, msg, QColor(255, 0, 0));
     }
 
     const KeyMap &map = KeyMap::get(keyboard);
@@ -221,16 +237,41 @@ QImage renderKeyGuide(const KeyGuideTexts &t, QChar key, bool fingerWording, boo
         return img;
     }
 
+    // The lesson window (412 x 278): two lines 16 px apart, the block a little above the middle;
+    // the first line is justified over 354 px starting at x 15 (extra width goes into the gaps).
+    const bool lessonWindow = size.width() >= 400 && size.height() > 100;
+    const int y1 = lessonWindow ? (size.height() - 2 * ch) / 2 - 4 : 100;
     // Part 1: "Press the <key> key." (lesson wording) or the Keys & Fingers wording.
     const QString lead = entry(fingerWording ? 2 : 1);
     const QString tail = fingerWording ? (QStringLiteral(", ") + t.str16) : (QStringLiteral(". ") + t.str15);
     const int total1 = int(lead.size() + label.size() + t.str41258.size() + tail.size());
     int x = qMax(0, (size.width() - total1 * cw) / 2);
-    const int y1 = 100;
-    x = drawRun(x, y1, lead, Qt::black);
-    x = drawRun(x, y1, label, QColor(0, 0, 255));
-    x = drawRun(x, y1, t.str41258, Qt::black);
-    drawRun(x, y1, tail, Qt::black);
+    if (lessonWindow) {
+        const QString all = lead + label + t.str41258 + tail;
+        const int spaces = int(all.count(QLatin1Char(' ')));
+        const int natural = int(all.size()) * cw;
+        const int width = 354;
+        const int extra = (spaces > 0 && natural < width) ? width - natural : 0;
+        int gapLeft = extra, spacesLeft = spaces;
+        int cx = 15;
+        const int labelStart = int(lead.size()), labelEnd = labelStart + int(label.size());
+        for (int i = 0; i < all.size(); ++i) {
+            p.setPen(i >= labelStart && i < labelEnd ? QColor(0, 0, 255) : Qt::black);
+            p.drawText(QRect(cx, y1, cw, ch), Qt::AlignCenter, QString(all[i]));
+            cx += cw;
+            if (all[i] == QLatin1Char(' ') && spacesLeft > 0) {
+                const int add = gapLeft / spacesLeft;
+                cx += add;
+                gapLeft -= add;
+                --spacesLeft;
+            }
+        }
+    } else {
+        x = drawRun(x, y1, lead, Qt::black);
+        x = drawRun(x, y1, label, QColor(0, 0, 255));
+        x = drawRun(x, y1, t.str41258, Qt::black);
+        drawRun(x, y1, tail, Qt::black);
+    }
 
     // Part 2: the finger and hand, and the Shift key when the character needs it.
     if (info) {
@@ -240,7 +281,7 @@ QImage renderKeyGuide(const KeyGuideTexts &t, QChar key, bool fingerWording, boo
         if (info->shift && key != QLatin1Char('`'))
             part2 += entry(6) + entry(15 - info->hand) + entry(7);
         part2 += entry(8);
-        drawRun(qMax(0, (size.width() - int(part2.size()) * cw) / 2), y1 + ch * 2, part2, Qt::black);
+        drawRun(qMax(0, (size.width() - int(part2.size()) * cw) / 2), y1 + ch, part2, Qt::black);
     }
     p.end();
     return img;

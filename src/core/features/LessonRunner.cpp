@@ -12,6 +12,13 @@ LessonRunner::LessonRunner(Shell &shell, Session &session, QObject *parent) : QO
 {
     m_timer.setInterval(1000);
     connect(&m_timer, &QTimer::timeout, this, &LessonRunner::tick);
+    m_blink.setInterval(330);
+    connect(&m_blink, &QTimer::timeout, this, [this]() {
+        static bool on = true;
+        on = !on;
+        if (m_window && m_running)
+            m_window->setCaretOn(on);
+    });
 }
 
 LessonRunner::~LessonRunner()
@@ -22,6 +29,7 @@ LessonRunner::~LessonRunner()
 void LessonRunner::clear()
 {
     m_timer.stop();
+    m_blink.stop();
     m_running = false;
     m_window.reset();
     if (m_guide) {
@@ -91,7 +99,7 @@ void LessonRunner::begin(LessonItem &item, const Options &options)
     m_typing.start(cfg);
 
     // Guide hands (spec 04 §6.3).
-    if (item.option(8) && !intro) {
+    if (item.option(8)) {
         Assets &a = m_shell.assets();
         auto make = [&](int id, const QPoint &pos) {
             const QByteArray data = a.data(QStringLiteral("anim.res"), id);
@@ -115,6 +123,7 @@ void LessonRunner::begin(LessonItem &item, const Options &options)
         m_pie->setVisible(true);
     }
     m_running = true;
+    m_blink.start();
     m_cue = -1;
     if (!item.cues.isEmpty() && (item.flag(6) || item.dictationLetter > 0)) {
         m_cue = 0;
@@ -123,8 +132,6 @@ void LessonRunner::begin(LessonItem &item, const Options &options)
     updateDisplay();
     updateHands();
     updateCountdown();
-    if (m_speedGauge && item.windowType >= 2)
-        showSpeedCounter(0);
     m_timer.start();
 }
 
@@ -292,6 +299,27 @@ LessonResult LessonRunner::result(LessonResult::End end) const
     return r;
 }
 
+// After the lesson: the typing window goes away (the Mavis panel takes its place); the pie,
+// the counters and the hands stay, the hands at rest after a completed lesson.
+void LessonRunner::finishDisplay(bool resetHands)
+{
+    m_timer.stop();
+    m_blink.stop();
+    m_running = false;
+    m_window.reset();
+    if (m_guide) {
+        m_shell.stage().remove(m_guide);
+        m_guide.reset();
+    }
+    if (resetHands) {
+        if (m_leftHand)
+            m_leftHand->setFrame(0);
+        if (m_rightHand)
+            m_rightHand->setFrame(0);
+    }
+    m_shell.stage().touch();
+}
+
 void LessonRunner::finish(LessonResult::End end)
 {
     if (!m_running)
@@ -339,8 +367,6 @@ bool LessonRunner::keyPress(QKeyEvent *e)
     updateHands();
     updatePie();
     advanceCue();
-    if (m_speedGauge && m_item->windowType >= 2)
-        showSpeedCounter(liveAdjustedSpeed());
     updateCountdown();
     if (onKey)
         onKey(m_typing);
@@ -386,9 +412,11 @@ void LessonRunner::tick()
 {
     if (!m_running)
         return;
-    if (m_speedGauge && m_item->windowType >= 2)
-        showSpeedCounter(liveAdjustedSpeed());
+    // The counter refreshes on the countdown's one-second tick, so only in timed lessons
+    // (round-3 report: blank during an untimed lesson, the final value shown at its end).
     if (m_o.timeLimit > 0 && m_typing.started()) {
+        if (m_speedGauge && m_item->windowType >= 2 && !m_o.placement)
+            showSpeedCounter(liveAdjustedSpeed());
         updateCountdown();
         if (m_typing.elapsedMs() / 1000 >= quint32(m_o.timeLimit))
             finish(LessonResult::End::TimeExpired);
