@@ -6,6 +6,8 @@
 #include "shell/Shell.h"
 #include "shell/Text.h"
 
+#include <QFontMetrics>
+
 #include <memory>
 
 namespace qe {
@@ -129,7 +131,9 @@ bool leavePage(const std::shared_ptr<State> &s)
     if (s->page == 5) {
         const int min = minGoal(s->age, s->mode);
         if (s->goal < min) {
-            shell.showMessage(QStringLiteral("Please enter a goal speed of at least %1").arg(min));
+            QString msg = shell.install().exeText("Please enter a goal speed of at least",
+                                                  QStringLiteral("Please enter a goal speed of at least %d"));
+            shell.showMessage(msg.replace(QStringLiteral("%d"), QString::number(min)), {1});
             return false;
         }
     }
@@ -156,7 +160,16 @@ void showPage(const std::shared_ptr<State> &s)
         }
     }
 
-    auto hint = [&](int stringId) { d->addText(pageRect(31, 278, 430, 43), shell.str(stringId), sans, Qt::black); };
+    // Text panel 1027 (spec 05-1 §5.3): serif slot 2, black, each wrapped line centred, the
+    // block centred vertically; a block taller than the panel starts at the top and is clipped.
+    auto hint = [&](int stringId) {
+        const QFont serif = Fonts::font(Fonts::Dialog);
+        const QString text = shell.str(stringId);
+        const QRect area = pageRect(31, 278, 430, 43);
+        const QRect measured = QFontMetrics(serif).boundingRect(QRect(0, 0, area.width(), 10000), Qt::AlignHCenter | Qt::TextWordWrap, text);
+        const int v = measured.height() > area.height() ? Qt::AlignTop : Qt::AlignVCenter;
+        d->addText(area, text, serif, Qt::black, Qt::AlignHCenter | v | Qt::TextWordWrap);
+    };
     auto choice = [&](int promptId, int helpId, const QList<int> &optionIds, int *value, int radioBase) {
         d->addText(pageRect(216, 46, 216, 109), shell.str(promptId), large, Qt::black, Qt::AlignHCenter | Qt::AlignVCenter | Qt::TextWordWrap);
         static const int radioIds[3] = {1326, 1327, 1328};
@@ -172,7 +185,7 @@ void showPage(const std::shared_ptr<State> &s)
 
     switch (page) {
     case 0:
-        d->addText(pageRect(31, 200, 430, 90), shell.str(41327), sans, Qt::black);
+        hint(41327);
         break;
     case 1: {
         d->addText(pageRect(222, 47, 192, 128), shell.str(41317), large, Qt::black, Qt::AlignHCenter | Qt::AlignVCenter | Qt::TextWordWrap);
@@ -224,7 +237,7 @@ void showPage(const std::shared_ptr<State> &s)
         break;
     }
     case 6:
-        d->addText(pageRect(31, 200, 430, 90), shell.str(41328), sans, Qt::black);
+        hint(41328);
         break;
     }
 
