@@ -22,6 +22,7 @@ that depends on one. See [docs/clean-room.md](docs/clean-room.md).
 | 13 | `spec/01-containers-and-formats-1.md` | 2026-12-15 | dirty-side session 438b6248 | sha256 `2edf2f61117c38f4…`; replaces spec 01: adds "Encoder quirks the decoder must tolerate" (raw-copy chunk size, odd-width delta overrun), found by test round 1 |
 | 14 | `spec/03-ui-framework-and-scripts-1.md` | 2026-12-15 | dirty-side session 438b6248 | sha256 `dda35a978f1bbcfd…`; replaces spec 03: adds "Line structure" and "Positional arguments" to §5.3, answering my questions after test round 2 |
 | 15 | `spec/05-users-settings-progress-1.md` | 2026-12-15 | dirty-side session 438b6248 | sha256 `3f855d517a7b952a…`; replaces spec 05: registration text panel 1027, format strings §7.9, summary composition; answers my questions |
+| 16 | `spec/04-lessons-and-typing-engine-1.md` | 2026-12-15 | dirty-side session 438b6248 | sha256 `f45b52242a2d1e80…`; replaces spec 04: §9.7 format strings, guide-hand frame base corrected (0-based, use table value directly), §8.2/§9.3/§13.2 corrections, from test round 3 |
 
 ## Design decisions
 

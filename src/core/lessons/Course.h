@@ -71,6 +71,9 @@ public:
     bool promotedIntermediate = false;
     bool promotedAdvanced = false;
     bool tooManyFailures = false;
+    // "The last progression step was not a failed quiz": set at the start of every application of
+    // afterLesson, cleared by the quiz-fail branch (spec 04 §9.3). Initially set.
+    bool lastStepWasNotFailedQuiz = true;
 
 private:
     void startDetour(int chapter);
