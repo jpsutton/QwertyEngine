@@ -51,6 +51,37 @@ void LessonRunner::clear()
     }
 }
 
+void LessonRunner::createHands(const LessonItem &item)
+{
+    if (!item.option(8))
+        return;
+    const int mode = item.rec.mode;
+    m_keyboard = mode == 1 ? KeyMap::Keypad : (m_session.user().user.keyboardStyle ? KeyMap::Natural : KeyMap::Standard);
+    Assets &a = m_shell.assets();
+    auto make = [&](int id, const QPoint &pos) {
+        const QByteArray data = a.data(QStringLiteral("anim.res"), id);
+        auto h = std::make_unique<AnimSprite>(m_shell.stage(), data, pos, 15); // under the menu bar (z 20)
+        h->setVisible(true);
+        return h;
+    };
+    m_leftHand.reset();
+    m_rightHand.reset();
+    if (mode == 1) {
+        m_rightHand = make(2506, QPoint(286, 329));
+    } else if (m_keyboard == KeyMap::Natural) {
+        m_leftHand = make(2507, QPoint(40, 310));
+        m_rightHand = make(2508, QPoint(213, 310));
+    } else {
+        m_leftHand = make(2504, QPoint(109, 310));
+        m_rightHand = make(2505, QPoint(230, 310));
+    }
+}
+
+void LessonRunner::showRestHands(const LessonItem &item)
+{
+    createHands(item); // at rest: frame 0, no key highlighted (dictation waiting for the second Start)
+}
+
 void LessonRunner::begin(LessonItem &item, const Options &options)
 {
     clear();
@@ -103,24 +134,7 @@ void LessonRunner::begin(LessonItem &item, const Options &options)
     m_typing.start(cfg);
 
     // Guide hands (spec 04 §6.3).
-    if (item.option(8)) {
-        Assets &a = m_shell.assets();
-        auto make = [&](int id, const QPoint &pos) {
-            const QByteArray data = a.data(QStringLiteral("anim.res"), id);
-            auto h = std::make_unique<AnimSprite>(m_shell.stage(), data, pos, 15); // under the menu bar (z 20)
-            h->setVisible(true);
-            return h;
-        };
-        if (mode == 1) {
-            m_rightHand = make(2506, QPoint(286, 329));
-        } else if (m_keyboard == KeyMap::Natural) {
-            m_leftHand = make(2507, QPoint(40, 310));
-            m_rightHand = make(2508, QPoint(213, 310));
-        } else {
-            m_leftHand = make(2504, QPoint(109, 310));
-            m_rightHand = make(2505, QPoint(230, 310));
-        }
-    }
+    createHands(item);
     if (options.pie && !intro && item.windowType >= 2) {
         const QByteArray data = m_shell.assets().data(QStringLiteral("anim.res"), 2492);
         m_pie = std::make_unique<AnimSprite>(m_shell.stage(), data, QPoint(574, 79), 40);
