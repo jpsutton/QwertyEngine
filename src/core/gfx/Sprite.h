@@ -30,6 +30,7 @@ public:
     std::shared_ptr<const Bitmap> origin;
     bool originTransparent = true;
     int originKey = -2; // see makeBitmapSprite
+    bool fixedColours = false; // dialog boards keep their own colour table (spec 07 §4.3)
 
     QRect rect() const { return QRect(pos, source.size()); }
     // True when stage point `p` lies on a visible, non-transparent pixel.

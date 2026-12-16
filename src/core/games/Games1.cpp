@@ -90,6 +90,17 @@ protected:
     {
         if (m_tongue && m_tongue->visible() && !m_tongue->started())
             m_tongue->setVisible(false);
+        if (m_winWait == 1 && m_lastFlower && m_lastFlower->frame() >= m_lastFlower->frameCount() - 1) {
+            // A busy wait in the original: nothing on screen changes and no input is processed for 2 s
+            // (spec 06p1 §3.4); the sound already playing continues.
+            m_winWait = 2;
+            for (auto &o : m_objects)
+                o->pause();
+            QTimer::singleShot(2000, this, [this]() {
+                shell().stopAllSounds(0);
+                showEndDialog(resultText());
+            });
+        }
     }
 
     void runEnd(int outcome) override
@@ -117,11 +128,10 @@ protected:
         for (const auto &f : flowers) {
             GameObj *o = add(anim(f[0]), GameObj::Kind::OneShot, 0, 10, QPoint(f[1], f[2]));
             o->restart();
+            m_lastFlower = o;
         }
         playOnce(QStringLiteral("CHWIN.WAV"));
-        QTimer::singleShot(4500, this, [this]() {
-            QTimer::singleShot(2000, this, [this]() { showEndDialog(resultText()); });
-        });
+        m_winWait = 1; // the 2 s wait starts when the last flower reaches its last frame (update())
     }
 
 private:
@@ -163,7 +173,8 @@ private:
     SpritePtr m_placards;
     Bitmap m_sheet;
     QTimer m_walkTimer;
-    int m_walkSteps = 0, m_hops = 0, m_walkTick = 0, m_placardPos = 0;
+    int m_walkSteps = 0, m_hops = 0, m_walkTick = 0, m_placardPos = 0, m_winWait = 0;
+    GameObj *m_lastFlower = nullptr;
 };
 
 // ===================================================================== Road Race

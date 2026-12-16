@@ -52,6 +52,8 @@ public:
 
     // Time from the first to the last keystroke, minus paused time (ms).
     quint32 elapsedMs() const;
+    // Milliseconds from the first keystroke up to time `t` (0 before the first key).
+    quint32 elapsedAt(qint64 t) const { return m_started && t > m_first ? quint32(t - m_first) : 0; }
     // The pause moved both times forward (spec 04 §10.2).
     void shiftTimes(qint64 pausedMs);
     qint64 firstTime() const { return m_first; }

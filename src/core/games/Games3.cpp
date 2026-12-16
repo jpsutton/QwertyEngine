@@ -51,8 +51,9 @@ protected:
         for (const QString &w : std::as_const(m_queue))
             chars += int(w.size());
         const int budget = mode() == 0 ? int(int((chars / 5.0) * 60 / g) * 1.75) : int(chars * 60 / g) * 2;
-        m_gauge = add(lab(1100), GameObj::Kind::Single, 0, 100, QPoint(593, 45));
-        m_gaugeStep = qMax(1, int(budget / 20.0 + 0.5));
+        // Hidden until its first step: the background's empty tube shows (spec 06p2 §5.2).
+        m_gauge = add(lab(1100), GameObj::Kind::Single, 0, 100, QPoint(593, 45), false);
+        m_gaugeStep = qMax(1, budget / 20); // truncated, not rounded
         m_budget = budget;
         // Creatures and their rows.
         static const int iconCreature[10] = {0, 6, 7, 8, 1, 5, 2, 3, 9, 4};
@@ -152,12 +153,13 @@ protected:
             return;
         ++m_elapsed;
         if (m_elapsed % m_gaugeStep == 0) {
-            const int f = m_gauge->frame() + 1;
-            if (f >= m_gauge->frameCount()) {
+            // Frame k first shows at t0 + (k + 1) x step; one step after frame 19 the time is out.
+            if (m_gaugeNext > m_gauge->frameCount() - 1) {
                 forceEnd(3);
                 return;
             }
-            m_gauge->setFrame(f);
+            m_gauge->setFrame(m_gaugeNext++);
+            m_gauge->setVisible(true);
         }
     }
 
@@ -185,11 +187,19 @@ protected:
             st.glyphs.reset();
         }
         m_selected = -1;
+        // The swirls and capsules go too, so the background's own art shows; the gauge stays frozen.
+        for (int r = 0; r < 5; ++r) {
+            if (m_swirl[r])
+                m_swirl[r]->setVisible(false);
+            if (m_capsule[r])
+                m_capsule[r]->setVisible(false);
+        }
         if (outcome == 3 || outcome == 4) {
             playOnce(QStringLiteral("Dnafail.wav"));
             GameObj *film = add(contentFlc(shell(), QStringLiteral("DNAfail.flc")), GameObj::Kind::OneShot, 200, 100, QPoint(0, 0));
+            film->setHideWhenDone(true);
             film->restart();
-            QTimer::singleShot(film->anim().frameCount() * film->anim().frameDelayMs() + 2000, this, [this, outcome]() {
+            QTimer::singleShot((film->anim().frameCount() - 1) * film->anim().frameDelayMs() + 2000, this, [this, outcome]() {
                 const QString text = outcome == 4 ? shell().str(7303) : shell().str(7300);
                 resultText();
                 showEndDialog(text);
@@ -197,8 +207,9 @@ protected:
             return;
         }
         GameObj *film = add(contentFlc(shell(), QStringLiteral("DNASUCD.FLC")), GameObj::Kind::OneShot, 200, 100, QPoint(0, 0));
+        film->setHideWhenDone(true);
         film->restart();
-        const int wait = film->anim().frameCount() * film->anim().frameDelayMs();
+        const int wait = (film->anim().frameCount() - 1) * film->anim().frameDelayMs();
         QTimer::singleShot(wait, this, [this]() {
             // The 8 s run from the moment the assembled creature has finished playing (spec 06p2 §5.6).
             const int built = assemble();
@@ -327,7 +338,7 @@ private:
                                 GameObj::Kind::OneShot, 150, 100, QPoint(0, 0));
             film->restart();
             effectId(QStringLiteral("CreatLab.res"), 3000 + 100 * slotCreature[0]);
-            return film->anim().frameCount() * film->anim().frameDelayMs();
+            return (film->anim().frameCount() - 1) * film->anim().frameDelayMs();
         }
         int longest = 0;
         for (int i = 0; i < 9; ++i) {
@@ -341,7 +352,7 @@ private:
                 continue;
             GameObj *part = add(flc, GameObj::Kind::OneShot, 100 - i, 100, QPoint(px, py));
             part->restart();
-            longest = qMax(longest, part->anim().frameCount() * part->anim().frameDelayMs());
+            longest = qMax(longest, (part->anim().frameCount() - 1) * part->anim().frameDelayMs());
         }
         effectId(QStringLiteral("CreatLab.res"), 3001 + 100 * w[4]);
         return longest;
@@ -351,7 +362,7 @@ private:
     QStringList m_queue;
     QString m_target;
     int m_perRound = 1, m_taken = 0, m_round = 0, m_roundDone = 0, m_completedTotal = 0, m_selected = -1, m_typedInWord = 0;
-    int m_strandBase = 0, m_budget = 0, m_gaugeStep = 1, m_elapsed = 0;
+    int m_strandBase = 0, m_budget = 0, m_gaugeStep = 1, m_elapsed = 0, m_gaugeNext = 0;
     int m_rowIcon[5] = {}, m_rowCreature[5] = {}, m_creatureColour[10] = {}, m_votes[10] = {}, m_winners[5] = {};
     bool m_timerStarted = false, m_lastWord = false;
     GameObj *m_gauge = nullptr, *m_swirl[5] = {}, *m_capsule[5] = {};

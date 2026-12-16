@@ -296,18 +296,21 @@ private:
         int y = laneA ? 175 : 230;
         const int z = laneA ? 180 - 2 * m_laneB : 220 - 2 * m_laneA;
         (laneA ? m_laneA : m_laneB)++;
-        y = qMax(y, 165);
         double x = 550;
-        if (m_lastSpawned >= 0 && m_bergs[size_t(m_lastSpawned)].alive) {
-            const double px = m_bergs[size_t(m_lastSpawned)].plate->x();
+        // Spacing against the live iceberg of the previous word (spec 06p2 §3.5): only while it is
+        // still at x > 450 (immediate spawns see it after its word-complete nudge).
+        const int prev = word > 0 ? findBerg(word - 1) : -1;
+        if (prev >= 0) {
+            const double px = m_bergs[size_t(prev)].plate->x();
             if (550 - px < 100) {
                 x = px + 100;
-                int d = int(std::abs(m_vx * m_vy));
+                int d = std::abs(int(m_vx * m_vy)); // product in floating point, truncated toward 0
                 if (d == 0)
-                    d = 1;
+                    d = 1; // the original would divide by zero here
                 y -= int((x - 550) / d);
             }
         }
+        y = qMax(y, 165);
         Berg b;
         b.plate = add(pg(2389 + type), GameObj::Kind::Mover, z, 80, QPoint(int(x), y));
         b.plate->setPath(x, y, 280, 180, 6);

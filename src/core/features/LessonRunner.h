@@ -72,6 +72,8 @@ public:
     void replayCue() { playCue(); }
     // Live adjusted speed from (position, errors) and the elapsed time.
     int liveAdjustedSpeed() const;
+    void updateLiveSpeed(qint64 t);
+    int m_liveSpeed = 0;
     // Used by the placement test: restart the live meters' section.
     void showSpeedCounter(int value);
 
