@@ -34,9 +34,11 @@ KeyMap::Kind keyboardKind(const Session &session)
     return session.user().user.keyboardStyle ? KeyMap::Natural : KeyMap::Standard;
 }
 
-SpritePtr drawKeyboardPicture(Shell &sh, Session &session)
+SpritePtr drawKeyboardPicture(Shell &sh, Session &session, int mode = -1)
 {
-    const int id = session.mode() == 1 ? 2491 : (session.user().user.keyboardStyle ? 2490 : 2489);
+    if (mode < 0)
+        mode = session.mode();
+    const int id = mode == 1 ? 2491 : (session.user().user.keyboardStyle ? 2490 : 2489);
     const Bitmap bm = sh.assets().mavis(id);
     if (bm.isNull())
         return nullptr;
@@ -48,17 +50,20 @@ SpritePtr drawKeyboardPicture(Shell &sh, Session &session)
     return s;
 }
 
-// Leave an area: back to the entry the user came from (the media center when unknown).
+// Leave an area: back to the screen loaded before it (the classroom when unknown).
 void leaveArea(Shell &sh)
 {
-    const QStringList &h = sh.history();
-    sh.navigate(h.size() >= 2 ? h[h.size() - 2] : QStringLiteral("mvMedCtr.fsc"));
+    const QString before = sh.screenBefore();
+    sh.navigate(before.isEmpty() ? QStringLiteral("mvClsRm.fsc") : before);
 }
 
 // Spec 04 §5.6: keep what can be typed, trim, a trailing '@' becomes CR.
 QString filterImported(const QByteArray &raw, int mode, bool *truncated = nullptr)
 {
     QByteArray bytes = raw;
+    const int nul = bytes.indexOf('\0'); // the text ends at the first NUL
+    if (nul >= 0)
+        bytes.truncate(nul);
     if (bytes.size() > 36000) {
         bytes.truncate(36000);
         if (truncated)
@@ -392,7 +397,7 @@ public:
     void start() override
     {
         Shell &sh = shell();
-        sh.setBackground(11001);
+        sh.setBackground(11026);
         sh.applyCommonFeatureState();
         m_keyboard = drawKeyboardPicture(sh, m_session);
         m_runner.onEnd = [this](const LessonResult &r) { testEnded(r); };
@@ -471,6 +476,9 @@ private:
             const QString raw = gen.entries(list, 1);
             m_item = itembuilder::speedTest(m_session, TextGenerator::postProcess(raw, false, false).text, QStringLiteral("Speed Test"));
         }
+        // The keyboard strip follows the test's mode (the built-in test is always typing).
+        shell().stage().remove(m_keyboard);
+        m_keyboard = drawKeyboardPicture(shell(), m_session, m_item.rec.mode);
         LessonRunner::Options o;
         o.windowRect = kAreaWindow;
         o.pie = false;

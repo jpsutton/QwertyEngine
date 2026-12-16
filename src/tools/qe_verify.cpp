@@ -12,6 +12,8 @@
 #include "res/Dib.h"
 #include "res/FileUtil.h"
 #include "res/Flc.h"
+#include "res/Crc32.h"
+#include "res/Smacker.h"
 #include "res/PeResources.h"
 #include "res/ResourceManager.h"
 #include "res/Wav.h"
@@ -223,8 +225,34 @@ int main(int argc, char *argv[])
             const QDir dir(content);
             for (const QString &name : dir.entryList(QDir::Files)) {
                 const QString lower = name.toLower();
-                if (lower.endsWith(QLatin1String(".smk")))
+                if (lower.endsWith(QLatin1String(".smk"))) {
                     ++smkCount;
+                    // Decode the whole movie and report what came out (numbers only).
+                    QFile mf(dir.filePath(name));
+                    qe::SmackerFile smk;
+                    QString smkError;
+                    if (!mf.open(QIODevice::ReadOnly) || !smk.open(mf.readAll(), &smkError)) {
+                        problem(QStringLiteral("Content/%1: %2").arg(name, smkError));
+                        continue;
+                    }
+                    int frames = 0, paletteChanges = 0;
+                    while (smk.nextFrame()) {
+                        ++frames;
+                        if (smk.paletteChanged())
+                            ++paletteChanges;
+                    }
+                    out << "  smk " << name << ": " << smk.width() << "x" << smk.height() << ", " << smk.frameCount() << " frames at "
+                        << smk.frameMs() << " ms, decoded " << frames << ", palette changes " << paletteChanges << ", last picture crc "
+                        << QString::number(qe::crc32(smk.pixels()), 16);
+                    for (int t = 0; t < 7; ++t) {
+                        if (!smk.hasAudio(t))
+                            continue;
+                        const qe::SmackerFile::Audio a = smk.audio(t);
+                        out << ", audio" << t << " " << a.rate << " Hz " << a.channels << " ch " << a.bits << " bit " << a.pcm.size() << " bytes";
+                    }
+                    out << "\n";
+                    continue;
+                }
                 if (!lower.endsWith(QLatin1String(".flc")))
                     continue;
                 ++flcCount;

@@ -10,6 +10,8 @@ namespace qe {
 void Stage::setPalette(const Palette &p)
 {
     m_palette = p;
+    for (const SpritePtr &sprite : m_sprites)
+        reconvertSprite(*sprite, m_palette);
     ++m_paletteVersion;
     ++m_generation;
 }

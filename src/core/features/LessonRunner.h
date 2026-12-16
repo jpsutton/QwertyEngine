@@ -42,6 +42,8 @@ public:
     void begin(LessonItem &item, const Options &options);
     // Remove everything the runner shows.
     void clear();
+    // See LessonRunner::finishDisplay: keep the meters and hands, drop the typing window.
+    void finishDisplay(bool resetHands);
     bool running() const { return m_running; }
 
     // Keyboard input from the shell; returns true when the key was used.
@@ -63,6 +65,8 @@ public:
     TypingSession &typing() { return m_typing; }
     const LessonItem &item() const { return *m_item; }
     LessonResult result(LessonResult::End end) const;
+    // Replays the current dictation cue (Ctrl+R, button 1161).
+    void replayCue() { playCue(); }
     // Live adjusted speed from (position, errors) and the elapsed time.
     int liveAdjustedSpeed() const;
     // Used by the placement test: restart the live meters' section.
@@ -75,6 +79,9 @@ private:
     void updatePie();
     void updateCountdown();
     void tick();
+    // Dictation (spec 04 §5.5): cue k plays Sound.res base + k.
+    void playCue();
+    void advanceCue();
     void drawDigits(QList<SpritePtr> &sprites, const QString &digits, const QPoint &origin, bool hideLeadingZeros);
 
     Shell &m_shell;
@@ -88,9 +95,10 @@ private:
     std::unique_ptr<AnimSprite> m_pie;
     QList<SpritePtr> m_countdown, m_speed;
     SpritePtr m_colon;
-    QTimer m_timer;
+    QTimer m_timer, m_blink;
     bool m_running = false;
     bool m_tryAgain = false;
+    int m_cue = -1;                    // index of the dictation cue played last
     bool m_speedGauge = true;
     int m_pieCounter = 0;
     qint64 m_pauseStart = 0;

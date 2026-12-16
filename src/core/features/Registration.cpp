@@ -28,6 +28,7 @@ struct State {
     GraphicDialog *dlg = nullptr;
     Shell *shell = nullptr;
     QString placeholder;
+    std::function<void()> nameChanged;
     bool closed = false;
 };
 
@@ -86,6 +87,8 @@ void finish(const std::shared_ptr<State> &s)
     // The goal is stored for the chosen mode; the other mode gets its age default.
     r.user.mode[size_t(mode)].userGoal = quint16(goal);
     r.user.mode[size_t(1 - mode)].userGoal = quint16(minGoal(r.user.ageGroup, 1 - mode));
+    r.user.fullName = s->name.trimmed();
+    session.refreshRequirements();
     s->closed = true;
     s->dlg->close(1);
     s->done(true);
@@ -156,7 +159,7 @@ void showPage(const std::shared_ptr<State> &s)
         const Bitmap bm = shell.assets().mavis(pic);
         if (!bm.isNull()) {
             const SpritePtr sp = makeBitmapSprite(bm, shell.stage().palette());
-            d->addImage(sp->image, QPoint(50, 40) + kOrigin);
+            d->addImage(sp->image, QPoint(52, 40) + kOrigin);
         }
     }
 
@@ -171,13 +174,13 @@ void showPage(const std::shared_ptr<State> &s)
         d->addText(area, text, serif, Qt::black, Qt::AlignHCenter | v | Qt::TextWordWrap);
     };
     auto choice = [&](int promptId, int helpId, const QList<int> &optionIds, int *value, int radioBase) {
-        d->addText(pageRect(216, 46, 216, 109), shell.str(promptId), large, Qt::black, Qt::AlignHCenter | Qt::AlignVCenter | Qt::TextWordWrap);
+        d->addText(pageRect(216, 46, 216, 109), shell.str(promptId), large, Qt::black, Qt::AlignHCenter | Qt::AlignTop | Qt::TextWordWrap);
         static const int radioIds[3] = {1326, 1327, 1328};
         static const int ys[3] = {166, 187, 206};
         for (int i = 0; i < optionIds.size(); ++i) {
-            d->addRadio(radioIds[i], QPoint(287, ys[i]) + kOrigin);
+            d->addRadio(radioIds[i], QPoint(289, ys[i]) + kOrigin);
             d->setChecked(radioIds[i], *value == i);
-            d->addText(pageRect(317, ys[i], 141, 21), shell.str(optionIds[i]), sans, Qt::black, Qt::AlignLeft | Qt::AlignVCenter);
+            d->addText(pageRect(317, ys[i] - 4, 141, 21), shell.str(optionIds[i]), sans, Qt::black, Qt::AlignLeft | Qt::AlignVCenter);
         }
         hint(helpId);
         (void)radioBase;
@@ -188,20 +191,31 @@ void showPage(const std::shared_ptr<State> &s)
         hint(41327);
         break;
     case 1: {
-        d->addText(pageRect(222, 47, 192, 128), shell.str(41317), large, Qt::black, Qt::AlignHCenter | Qt::AlignVCenter | Qt::TextWordWrap);
-        EditBox *e = d->addEdit(1026, pageRect(222, 187, 192, 29));
+        d->addText(pageRect(222, 47, 192, 128), shell.str(41317), large, Qt::black, Qt::AlignHCenter | Qt::AlignTop | Qt::TextWordWrap);
+        EditBox *e = d->addEdit(1026, pageRect(224, 187, 192, 29));
         e->setFont(large);
         e->setCentered(true);
         e->setMaxLength(60);
         e->setText(s->name.isEmpty() ? s->placeholder : s->name, true);
         d->setFocusEdit(1026);
         e->onChanged = [s]() {
-            s->name = s->dlg->edit(1026)->text();
-            // NEXT and USE DEFAULTS follow the text.
+            EditBox *box = s->dlg->edit(1026);
+            QString text = box->text();
+            // The first key replaces the placeholder (it was inserted in front of it).
+            if (text.size() > s->placeholder.size() && text.endsWith(s->placeholder)) {
+                text.chop(s->placeholder.size());
+                box->onChanged = nullptr;
+                box->setText(text);
+                box->onChanged = s->nameChanged;
+            }
+            s->name = text;
+            // NEXT follows the text; USE DEFAULTS, once enabled, stays enabled.
             const bool ok = pageComplete(*s);
             s->dlg->setButtonEnabled(1317, ok);
-            s->dlg->setButtonEnabled(1316, ok);
+            if (ok)
+                s->dlg->setButtonEnabled(1316, true);
         };
+        s->nameChanged = e->onChanged;
         hint(41320);
         break;
     }
@@ -218,8 +232,8 @@ void showPage(const std::shared_ptr<State> &s)
         const int mode = s->mode < 0 ? 0 : s->mode;
         const int age = s->age < 0 ? 2 : s->age;
         d->addText(pageRect(219, 47, 207, 114), shell.str(mode == 1 ? 63529 : 63528), large, Qt::black,
-                   Qt::AlignHCenter | Qt::AlignVCenter | Qt::TextWordWrap);
-        EditBox *e = d->addEdit(1026, pageRect(294, 176, 65, 28));
+                   Qt::AlignHCenter | Qt::AlignTop | Qt::TextWordWrap);
+        EditBox *e = d->addEdit(1026, pageRect(296, 176, 65, 28));
         e->setFont(large);
         e->setCentered(true);
         e->setMaxLength(4);

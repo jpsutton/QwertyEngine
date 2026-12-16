@@ -12,6 +12,12 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets)
+# AVI playback (the video viewer and the ergonomics videos) needs Qt Multimedia with an
+# FFmpeg backend. It is optional: without it those videos are simply unavailable.
+option(QWERTYENGINE_AVI "Play AVI videos with Qt Multimedia when it is installed" ON)
+if(QWERTYENGINE_AVI)
+    find_package(Qt6 6.8 QUIET OPTIONAL_COMPONENTS Multimedia)
+endif()
 
 qt_standard_project_setup()
 

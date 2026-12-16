@@ -91,7 +91,9 @@ int main(int argc, char *argv[])
                               : install.str(36).section(QLatin1Char('\n'), 0, 0));
     auto *view = new qe::StageView(shell);
     window.setCentralWidget(view);
-    window.resize(644, 484);
+    // The client area is the 640x480 stage drawn 1:1 (spec 03 §4); the original's 644x484 is its outer size.
+    view->setMinimumSize(640, 480);
+    window.resize(640, 480);
     QObject::connect(&shell, &qe::Shell::quitRequested, &app, &QApplication::quit);
     QObject::connect(&shell, &qe::Shell::minimizeRequested, &window, &QWidget::showMinimized);
     window.show();

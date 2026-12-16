@@ -516,7 +516,16 @@ protected:
             m_shark->setFrame(m_shark->frameCount() - 1);
             m_distance->setFrame(m_distance->frameCount() - 1);
         }
-        QTimer::singleShot(2000, this, [this, outcome]() {
+        // The modal result movie (552x240 at (46,97)), then two seconds, then the end dialog.
+        const QString movie = shell().install().contentFile(win ? QStringLiteral("subrward.smk") : QStringLiteral("subfail.smk"));
+        auto after = [this, outcome]() { QTimer::singleShot(2000, this, [this, outcome]() { showSubEnd(outcome); }); };
+        if (!shell().playMovie(movie, QPoint(46, 97), false, after))
+            after();
+    }
+
+    void showSubEnd(int outcome)
+    {
+        {
             QString text;
             if (m_eaten)
                 text = shell().str(58);
@@ -526,7 +535,7 @@ protected:
                 text = shell().str(57);
             const QString result = resultText();
             showEndDialog(text.isEmpty() ? result : text);
-        });
+        }
     }
 
 private:

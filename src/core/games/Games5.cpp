@@ -135,15 +135,23 @@ protected:
             cls = -10;
         } else if (t <= m_expected + kSlack) {
             s = Sync::In;
-            ++m_inSync;
         } else {
             s = Sync::Out;
             cls = 10;
         }
         m_expected = t + m_period;
-        setSync(s);
-
-        m_typedRow.push_back({QChar(typed), correct, cls});
+        ++m_keys;
+        // The result is passed on only from the warm-up keystroke on (spec 06p2 §4.5); a tile
+        // gets the class stored by the previous keystroke (spec 06p2 §4.6).
+        m_typedRow.push_back({QChar(typed), correct, m_prevClass});
+        if (m_keys >= kCharsBeforeAdjust) {
+            if (!m_warm)
+                warmUp();
+            if (s == Sync::In)
+                ++m_inSync;
+            setSync(s);
+            m_prevClass = cls;
+        }
 
         // Course.
         if (correct) {
@@ -151,7 +159,7 @@ protected:
                 m_course += m_tune.correct;
             if (m_turbulence) {
                 m_turbulence = false;
-                showMachine();
+                refreshMachine();
             }
         } else {
             effectId(QStringLiteral("fly.res"), 3283);
@@ -162,7 +170,7 @@ protected:
             }
             m_course += m_tune.incorrect;
             m_turbulence = true;
-            showMachine();
+            refreshMachine();
             if (m_gt - m_lastWrongSound >= 2000 || m_lastWrongSound < 0) {
                 m_lastWrongSound = m_gt;
                 effectId(QStringLiteral("fly.res"), 4402);
@@ -192,7 +200,7 @@ protected:
 
         stepTimed();
         runScheduled();
-        if (m_flight && !m_ending)
+        if (m_flight && !m_losing)
             flightStep(dt);
         updateSights();
     }
@@ -200,14 +208,19 @@ protected:
     void runEnd(int outcome) override
     {
         m_ending = true;
-        m_beatRunning = false;
-        if (outcome == 4)
+        if (outcome == 4) {
+            m_losing = true;
+            m_beatRunning = false;
             return crashSequence();
+        }
+        // The text was finished (or the game stopped): input stops and the flight goes on to the
+        // normal landing (spec 06p2 §4.7 step 8). No dialog yet.
         m_endRequested = true;
         if (m_approachArrived)
             doLanding();
-        else if (!m_approachStarted)
-            startApproach();
+        else if (!m_approachStarted && !m_warm)
+            startApproach(); // the game timers never started
+
     }
 
 private:
@@ -287,6 +300,13 @@ private:
         m_machineShown = true;
         if (m_launch)
             m_launch->setVisible(false);
+        refreshMachine();
+    }
+
+    void refreshMachine()
+    {
+        if (!m_machineShown)
+            return;
         m_machN->setVisible(!m_turbulence && !m_machineHidden);
         m_machT->setVisible(m_turbulence && !m_machineHidden);
         m_machN->setPos(m_mx, m_my);
@@ -300,11 +320,12 @@ private:
         m_machT->setVisible(false);
     }
 
+    // The first keystroke: the beat detector, the typing strip and the cloud timer start; the machine
+    // still appears only when the launch animation ends.
     void startFlight()
     {
         m_flight = true;
         m_flightStart = m_gt;
-        showMachine();
         m_alt->setVisible(true);
         m_alt->setFrame(kAltUnits / 2 + 1);
         m_compass->setVisible(true);
@@ -315,9 +336,14 @@ private:
             m_hist.push_back(m_gt - qint64(i * m_period));
         m_expected = double(m_gt);
         m_beatRunning = true;
-        m_nextTick = m_gt + 1000;
         m_nextCloud = m_gt + 20000;
-        // Game length.
+    }
+
+    // The warm-up keystroke (the 8th): the one-second tick and the sight / landing timers start.
+    void warmUp()
+    {
+        m_warm = true;
+        m_nextTick = m_gt + 1000;
         int L = m_secInGames;
         if (L <= 0 && m_builderLimit > 0)
             L = m_builderLimit;
@@ -325,14 +351,14 @@ private:
         const int stopProg = mode() == 1 ? 140 : 50;
         for (int k = 1; k <= 3; ++k) {
             after(len * k / 4, [this, k, stopProg]() {
-                if (m_ending)
+                if (m_ending || m_losing)
                     return;
                 if (int(speed()) <= stopProg || m_sunStopped)
                     spawnSight(k - 1);
             });
         }
         after(len, [this]() {
-            if (!m_ending && !m_approachStarted)
+            if (!m_losing && !m_approachStarted)
                 startApproach();
         });
     }
@@ -348,7 +374,7 @@ private:
     void flightStep(qint64 dt)
     {
         // Missed beat.
-        if (m_beatRunning && double(m_gt) > m_expected + kSlack) {
+        if (m_warm && m_beatRunning && double(m_gt) > m_expected + kSlack) {
             setSync(Sync::Missed);
             m_expected = double(m_gt) + m_period;
         }
@@ -376,7 +402,7 @@ private:
         }
         m_jitter = 0;
         // One-second tick.
-        if (m_gt >= m_nextTick) {
+        if (m_warm && !m_endRequested && m_gt >= m_nextTick) {
             m_nextTick += 1000;
             const int alt = currentAltitude();
             m_alt->setFrame(qBound(0, alt, m_alt->frameCount() - 1));
@@ -444,17 +470,19 @@ private:
         if (m_stripHidden)
             return;
         Shell &sh = shell();
-        const int p = typing().position();
-        const int s = p > 5 ? p - 5 : 0;
+        const int keys = int(m_typedRow.size());
+        const int s = qMax(0, keys - 5);
         auto tileId = [](QChar c, int base) { return base + (c.unicode() >= 32 && c.unicode() <= 126 ? c.unicode() : 32); };
-        for (int i = 0; i < 12 && s + i < m_text.size(); ++i) {
-            auto g = std::make_unique<AnimSprite>(sh.stage(), tile(tileId(m_text[s + i], 4000)), QPoint(132 + i * 29, 364), 30);
+        // Upper row: 13 tiles of the text from position s (spec 06p2 §4.6).
+        for (int k = 0; k < 13 && s + k < m_text.size(); ++k) {
+            auto g = std::make_unique<AnimSprite>(sh.stage(), tile(tileId(m_text[s + k], 4000)), QPoint(132 + k * 29, 364), 30);
             g->setVisible(true);
             m_strip.push_back(std::move(g));
         }
-        for (int i = s; i < p && i < int(m_typedRow.size()); ++i) {
-            const Typed &t = m_typedRow[size_t(i)];
-            auto g = std::make_unique<AnimSprite>(sh.stage(), tile(tileId(t.c, t.ok ? 4000 : 4200)), QPoint(132 + (i - s) * 29, 364 + 45 + t.cls), 30);
+        // Lower row: keystrokes s .. s+4 under the upper tiles of the same positions.
+        for (int k = 0; k < 5 && s + k < keys; ++k) {
+            const Typed &t = m_typedRow[size_t(s + k)];
+            auto g = std::make_unique<AnimSprite>(sh.stage(), tile(tileId(t.c, t.ok ? 4000 : 4200)), QPoint(132 + k * 29, 409 + t.cls), 30);
             g->setVisible(true);
             m_strip.push_back(std::move(g));
         }
@@ -526,8 +554,11 @@ private:
                 m->setVisible(false);
                 shell().stopMusic();
                 playOnce(QString::fromLatin1(kDest[m_dest].music));
-                // The arrival movie (Smacker) is not played yet; give the music a moment instead.
-                after(3000, [this]() { finish(false); });
+                // The arrival movie (a key or click skips it), then the end dialog.
+                static const char *movies[3] = {"Nshd.smk", "Shgl.smk", "Elot.smk"};
+                const QString file = shell().install().contentFile(QString::fromLatin1(movies[m_dest]));
+                if (!shell().playMovie(file, QPoint(0, 0), true, [this]() { finish(false); }))
+                    after(3000, [this]() { finish(false); });
             });
         });
     }
@@ -591,6 +622,8 @@ private:
     bool m_machineShown = false, m_machineHidden = false, m_turbulence = false, m_sunStopped = false;
     bool m_flight = false, m_ending = false, m_crashed = false, m_endRequested = false, m_approachStarted = false, m_approachArrived = false;
     bool m_landing = false, m_stripHidden = false, m_beatRunning = false, m_compassSet = false;
+    bool m_warm = false, m_losing = false;
+    int m_keys = 0, m_prevClass = 0;
     int m_loseKind = 0, m_compassN = 0, m_realKeys = 0, m_inSync = 0;
     qint64 m_last = 0, m_gt = 0, m_flightStart = 0, m_nextTick = 0, m_nextCloud = 0, m_nextChange = 0, m_jitter = 0, m_lastWrongSound = -1;
     double m_course = 0, m_period = 1000, m_expected = 0;

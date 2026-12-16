@@ -240,6 +240,11 @@ void Shell::idle()
     if (!m_graveyard.empty())
         m_graveyard.clear();
     m_audio.tick();
+    if (m_movie) {
+        m_movie->update();
+        if (!m_movie->playing())
+            m_movie.reset();
+    }
     if (m_feature && !m_dialog)
         m_feature->idle();
     if (m_transitionDone) {
@@ -280,14 +285,49 @@ void Shell::setApplicationActive(bool active)
         m_dialog->applicationActivated(active);
     if (m_feature)
         m_feature->applicationActivated(active);
-    if (!active && m_movieActive)
-        movieFinished(); // deactivation ends a skippable movie
+    if (!active && m_movieActive && m_movieSkippable)
+        endMovie(); // deactivation ends a skippable movie
 }
 
 void Shell::movieFinished()
 {
     m_movieActive = false;
     m_transitionDone = true;
+}
+
+bool Shell::playMovie(const QString &path, const QPoint &pos, bool skippable, std::function<void()> done)
+{
+    m_movie = std::make_unique<Movie>(m_stage, m_audio, [this]() { return now(); });
+    const bool sound = m_prefs.effects && m_install.digitalAudio();
+    if (path.isEmpty() || !m_movie->open(path, pos, sound)) {
+        m_movie.reset();
+        return false;
+    }
+    m_movieActive = true;
+    m_movieSkippable = skippable;
+    m_movieDone = std::move(done);
+    fadeVoice(0);
+    m_movie->start([this]() {
+        m_movieActive = false;
+        auto d = std::move(m_movieDone);
+        m_movieDone = nullptr;
+        if (d)
+            d();
+    });
+    return true;
+}
+
+void Shell::endMovie()
+{
+    if (!m_movieActive)
+        return;
+    if (m_movie)
+        m_movie->stop();
+    m_movieActive = false;
+    auto d = std::move(m_movieDone);
+    m_movieDone = nullptr;
+    if (d)
+        d();
 }
 
 // ------------------------------------------------------------- script loading
@@ -302,9 +342,11 @@ bool Shell::loadScript(const QString &fileName, bool chainedFromScreen)
         return false;
     switch (s.type) {
     case ScreenScript::Type::Screen:
+        m_loadedScripts.append(fileName);
         buildScreen(s);
         return true;
     case ScreenScript::Type::Transition:
+        m_loadedScripts.append(fileName);
         buildTransition(s);
         return true;
     case ScreenScript::Type::Extension:
@@ -379,6 +421,7 @@ void Shell::destroyFeature()
 
 void Shell::destroyScreen(bool keepBackground)
 {
+    m_focusControl = nullptr;
     clearHover();
     destroyFeature();
     m_featurePartScreen = false;
@@ -676,15 +719,8 @@ void Shell::buildTransition(const ScreenScript &s)
     m_transitionDone = false;
     const QString movie = !s.smacker.isEmpty() ? s.smacker : s.flic;
     const QString path = m_install.contentFile(movie);
-    bool started = false;
-    if (!path.isEmpty() && m_moviePlayer) {
-        m_movieActive = true;
-        started = m_moviePlayer(path, QPoint(0, 0), true);
-        if (!started)
-            m_movieActive = false;
-    }
     // A movie that cannot be opened counts as finished (spec 07 §3.2).
-    if (!started)
+    if (!playMovie(path, QPoint(0, 0), true, [this]() { movieFinished(); }))
         movieFinished();
 }
 
@@ -945,6 +981,16 @@ void Shell::hidePopup(Hot &h)
 void Shell::enterHot(Hot *h)
 {
     m_hovered = h;
+    // A control-panel button keeps the focus frame after the pointer left it, until another one
+    // is entered (spec round-3 report G4).
+    if (m_focusControl && m_focusControl != h) {
+        Hot *old = m_focusControl;
+        m_focusControl = nullptr;
+        if (!old->disabled && old->state == Hot::State::Hover) {
+            old->state = Hot::State::Normal;
+            refreshHot(*old);
+        }
+    }
     if (!h || h->disabled)
         return;
     if (h->highlight && h->state == Hot::State::Normal) {
@@ -964,7 +1010,11 @@ void Shell::leaveHot(Hot *h)
 {
     if (!h)
         return;
-    if (!h->disabled && h->state != Hot::State::Normal) {
+    if (h->kind == Hot::Kind::Control && m_feature)
+        m_feature->controlHover(0);
+    if (h->kind == Hot::Kind::Control && !h->disabled && h->state == Hot::State::Hover) {
+        m_focusControl = h; // keeps its focus frame
+    } else if (!h->disabled && h->state != Hot::State::Normal) {
         h->state = Hot::State::Normal;
         refreshHot(*h);
     }
@@ -1097,6 +1147,11 @@ void Shell::pressHot(Hot *h)
 
 void Shell::mousePress(const QPoint &p, Qt::MouseButton b)
 {
+    if (m_movieActive) {
+        if (m_movieSkippable && b == Qt::LeftButton)
+            endMovie();
+        return;
+    }
     if (m_dialog) {
         m_dialog->mousePress(p, b);
         return;
@@ -1247,6 +1302,11 @@ void Shell::focusHot(Hot *h)
 
 void Shell::keyPress(QKeyEvent *e)
 {
+    if (m_movieActive) {
+        if (m_movieSkippable)
+            endMovie();
+        return;
+    }
     if (m_dialog) {
         m_dialog->keyPress(e);
         return;
@@ -1458,8 +1518,10 @@ void Shell::showMessage(const QString &text, const std::vector<int> &buttons, st
 
 void Shell::openDialog(std::unique_ptr<Dialog> dialog)
 {
+    // A dialog opened over another one (a Mavis-says box over the registration wizard) stacks
+    // on top; the one underneath stays visible but gets no input.
     if (m_dialog)
-        closeDialog();
+        m_dialogStack.push_back(std::move(m_dialog));
     // The screen underneath stops reacting while the dialog is up.
     if (m_hovered)
         leaveHot(m_hovered);
@@ -1467,12 +1529,27 @@ void Shell::openDialog(std::unique_ptr<Dialog> dialog)
     m_dialog = std::move(dialog);
 }
 
-void Shell::closeDialog()
+void Shell::closeDialog(Dialog *which)
 {
     if (!m_dialog)
         return;
-    m_dialog->remove();
-    m_graveyard.push_back(std::move(m_dialog));
+    if (!which || which == m_dialog.get()) {
+        m_dialog->remove();
+        m_graveyard.push_back(std::move(m_dialog));
+        if (!m_dialogStack.empty()) {
+            m_dialog = std::move(m_dialogStack.back());
+            m_dialogStack.pop_back();
+        }
+    } else {
+        for (size_t i = 0; i < m_dialogStack.size(); ++i) {
+            if (m_dialogStack[i].get() == which) {
+                which->remove();
+                m_graveyard.push_back(std::move(m_dialogStack[i]));
+                m_dialogStack.erase(m_dialogStack.begin() + long(i));
+                break;
+            }
+        }
+    }
     m_stage.touch();
 }
 

@@ -23,6 +23,9 @@ that depends on one. See [docs/clean-room.md](docs/clean-room.md).
 | 14 | `spec/03-ui-framework-and-scripts-1.md` | 2026-12-15 | dirty-side session 438b6248 | sha256 `dda35a978f1bbcfd…`; replaces spec 03: adds "Line structure" and "Positional arguments" to §5.3, answering my questions after test round 2 |
 | 15 | `spec/05-users-settings-progress-1.md` | 2026-12-15 | dirty-side session 438b6248 | sha256 `3f855d517a7b952a…`; replaces spec 05: registration text panel 1027, format strings §7.9, summary composition; answers my questions |
 | 16 | `spec/04-lessons-and-typing-engine-1.md` | 2026-12-15 | dirty-side session 438b6248 | sha256 `f45b52242a2d1e80…`; replaces spec 04: §9.7 format strings, guide-hand frame base corrected (0-based, use table value directly), §8.2/§9.3/§13.2 corrections, from test round 3 |
+| 17 | `spec/06-games-part2-1.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `868f1162cab4c81d…`; replaces spec 06p2: Penguin glyph placement/readout/spawn timing, Far Off Adventures launch sequence, timers from the 8th keystroke, lower-row tiles, early-finish flow; answers my round-4 questions |
+| 18 | `spec/04-lessons-and-typing-engine-2.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `1ec905ba88045600…`; replaces spec 04-1: §13 Practice / Speed Test answers (title typed, text filter, speed test background and keyboard, leaving) |
+| 19 | `spec/08-hub-screens-1.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `de56f1c4efc316b5…`; replaces spec 08: §4 Keys & Fingers key-guide rect confirmed, 10-key Enter label |
 
 ## Design decisions
 
@@ -34,3 +37,7 @@ that depends on one. See [docs/clean-room.md](docs/clean-room.md).
 | 2026-12-15 | Rendering: one 32-bit compositor; sprites keep the original's palette rules (nearest-colour conversion, key = first stored pixel) as precomputed ARGB | Spec 07 §4.2, §4.3 |
 | 2026-12-15 | Test round 2 (`qe-verify`): all 34 scripts parse with nothing left over, all 467 sounds incl. MP3-in-WAVE decode, loose files decode. BUTTON arguments are taken by position as the original does | Spec 03-1 §5.3, test round 2 log |
 | 2026-12-15 | Audio: miniaudio (public domain) for decoding and mixing; clips are decoded to PCM, music decoded whole; lengths come from the decoded data, never from WAVE headers | Spec 07 §1.1, test round 2 |
+| 2026-12-16 | Smacker (SMK2/SMK4) decoding is written in this project from the publicly documented format (container header, Huffman trees with cache, block types, palette and audio coding); no other decoder's source was copied. The dirty side checks the output against an independent decoder on the real movies and reports in words | Spec 07 §3.2, 99 §C; public format description |
+| 2026-12-16 | AVI (Indeo 3 + IMA ADPCM) playback is delegated to Qt Multimedia's FFmpeg backend when it is installed (optional build dependency); without it the video viewer and the ergonomics videos are unavailable, as spec 99 §C allows | Spec 99 §C |
+| 2026-12-16 | Certificates and progress prints are exported as PDF instead of printed | Spec 05 §7.6, 99 §C |
+| 2026-12-16 | Dialogs stack (a Mavis-says box over the registration wizard keeps the wizard visible); control-panel buttons keep their focus frame after the pointer leaves; bitmap sprites are converted again when the screen palette changes | Round 3 report (G4, G5, G6, W1) |

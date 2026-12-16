@@ -54,7 +54,21 @@ SpritePtr makeBitmapSprite(const Bitmap &bitmap, const Palette &screen, bool tra
     s->image = colorize(bitmap.image, use, screen, key, true);
     s->source = s->image.rect();
     s->opaque = !transparent;
+    s->origin = std::make_shared<Bitmap>(bitmap);
+    s->originTransparent = transparent;
     return s;
+}
+
+void reconvertSprite(Sprite &sprite, const Palette &screen)
+{
+    if (!sprite.origin)
+        return;
+    const Bitmap &bitmap = *sprite.origin;
+    const Palette own = paletteOf(bitmap.image);
+    const Translation table = nearestTranslation(own, screen);
+    const Translation *use = isIdentity(table) ? nullptr : &table;
+    const int key = sprite.originTransparent ? (use ? table[size_t(bitmap.keyIndex)] : bitmap.keyIndex) : -1;
+    sprite.image = colorize(bitmap.image, use, screen, key, true);
 }
 
 QImage remapFrame(const QImage &indexedFrame, const Translation &translation, const Palette &screen)

@@ -7,6 +7,7 @@
 #include "shell/Dialog.h"
 #include "shell/Feature.h"
 #include "shell/GameInstall.h"
+#include "shell/Movie.h"
 #include "shell/ScreenScript.h"
 
 #include <QElapsedTimer>
@@ -136,6 +137,9 @@ public:
     // Current screen: name of the SCREEN or TRANSITION script (e.g. "MAIN").
     const QString &screenName() const { return m_screenName; }
     const QStringList &history() const { return m_history; }
+    // The script loaded before the current one (the original keeps an unbounded list of every
+    // screen script it loaded, separate from the click history), or empty.
+    QString screenBefore() const { return m_loadedScripts.size() >= 2 ? m_loadedScripts[m_loadedScripts.size() - 2] : QString(); }
     QString currentHistoryEntry() const { return m_history.isEmpty() ? QString() : m_history.last(); }
     int appMode() const { return m_appMode; }
     void setAppMode(int mode) { m_appMode = mode; }
@@ -178,7 +182,7 @@ public:
 
     // Dialogs.
     void openDialog(std::unique_ptr<Dialog> dialog);
-    void closeDialog();
+    void closeDialog(Dialog *which = nullptr);
     bool dialogOpen() const { return m_dialog != nullptr; }
 
     // Sound (spec 07 §2): every call honours the user's switches.
@@ -216,6 +220,12 @@ public:
         m_moviePlayer = std::move(player);
     }
     bool movieActive() const { return m_movieActive; }
+    // Play a Smacker or FLC movie over the screen with its top-left at `pos` (spec 07 §3.2).
+    // `done` runs when it ended or was skipped; false when the file cannot be played (the caller
+    // then goes on as if it had finished). A skippable movie ends on a key, a click or when the
+    // application is deactivated.
+    bool playMovie(const QString &path, const QPoint &pos, bool skippable, std::function<void()> done);
+    void endMovie();
 
     // Shut the application down.
     void quit();
@@ -293,6 +303,8 @@ private:
     bool m_featurePartScreen = false;
     QStringList m_history;
     QStringList m_visited;
+    QStringList m_loadedScripts;
+    Hot *m_focusControl = nullptr; // the control-panel button that last had the pointer
     int m_appMode = 0;
     int m_helpStringId = 0;
     int m_helpBoard = 13107;
@@ -315,12 +327,16 @@ private:
     bool m_active = true;
 
     // Dialogs.
-    std::unique_ptr<Dialog> m_dialog;
+    std::unique_ptr<Dialog> m_dialog;                    // the top dialog
+    std::vector<std::unique_ptr<Dialog>> m_dialogStack;  // dialogs buried under it
     std::vector<std::unique_ptr<Dialog>> m_graveyard;
 
     // Transitions and deferred navigation.
     QString m_transitionResult;
     bool m_movieActive = false;
+    bool m_movieSkippable = true;
+    std::unique_ptr<Movie> m_movie;
+    std::function<void()> m_movieDone;
     bool m_transitionDone = false;
     QStringList m_pendingNavigation;
     std::function<bool(const QString &, const QPoint &, bool)> m_moviePlayer;
