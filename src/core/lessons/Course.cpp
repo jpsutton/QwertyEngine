@@ -45,6 +45,7 @@ Course::Course(const Curriculum &curriculum, UserRecord &user, Rand &rng)
 void Course::initialise()
 {
     setPlacementPending(script().chapter == 0 && level() == 0);
+    m_user.script.gameDrift = 0; // every course initialisation resets it (spec 05 §3.4)
 }
 
 const CurriculumRecord &Course::current()

@@ -383,10 +383,11 @@ bool LessonRunner::keyPress(QKeyEvent *e)
         k = 13;
     else if (!e->text().isEmpty() && e->text()[0].isPrint())
         k = e->text()[0].unicode();
-    else
+    else {
         if (e->key() == Qt::Key_Tab)
             m_typing.startClock(m_shell.now()); // Tab counts as a first keystroke, then is dropped
-        return e->key() == Qt::Key_Tab; // Tab is swallowed while typing
+        return e->key() == Qt::Key_Tab;         // Tab is swallowed while typing
+    }
     const qint64 t = m_shell.now();
     const bool intro = m_item->windowType == 0;
     // In an INTRO lesson a wrong key shows "Try again."

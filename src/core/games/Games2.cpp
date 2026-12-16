@@ -75,7 +75,11 @@ protected:
         spawn();
     }
 
-    bool onKeyBefore(ushort typed, QChar) override { return m_open && typed != 8; }
+    bool onKeyBefore(ushort typed, QChar expected) override
+    {
+        m_expBefore = expected;
+        return m_open && typed != 8;
+    }
 
     void onKeyAfter(ushort typed, bool correct) override
     {
@@ -84,9 +88,10 @@ protected:
         if (!correct)
             m_wordErrors = true;
         drawBox();
-        // The word is finished when the next expected character is the separator.
+        // The price is finished by the keystroke typed where the separator was expected (spec 06p1 §4.2
+        // step 5), or when the text ends.
         const QChar next = typing().expected();
-        if (next.isNull() || next == QLatin1Char(' '))
+        if (next.isNull() || (m_expBefore == QLatin1Char(' ') && next != QLatin1Char(' ')))
             finishWord();
     }
 
@@ -103,6 +108,14 @@ protected:
             m_wordErrors = true;
             while (!typing().expected().isNull() && typing().expected() != QLatin1Char(' ')) {
                 const auto out = typing().key(ushort(typing().expected() == QLatin1Char('0') ? '1' : '0'), now());
+                if (out.end == TypingSession::End::TooManyErrors) {
+                    forceEnd(4);
+                    return;
+                }
+            }
+            if (typing().expected() == QLatin1Char(' ')) {
+                // The separator is typed too, as the original does when the time runs out.
+                const auto out = typing().key(' ', now());
                 if (out.end == TypingSession::End::TooManyErrors) {
                     forceEnd(4);
                     return;
@@ -236,9 +249,6 @@ private:
         m_open = false;
         m_box->setVisible(false);
         m_gapStart = now(); // the gap until the next price box does not count for the speed (spec 04 §9.1)
-        // Step over the separator.
-        if (!typing().expected().isNull())
-            typing().key(' ', now());
         if (!m_wordErrors) {
             m_item->setVelocity(-10, 0.5);
             m_item->setPath(m_item->x(), m_item->y(), 48, m_y + 65, 6);
@@ -264,6 +274,7 @@ private:
             forceEnd(5);
     }
 
+    QChar m_expBefore;
     qint64 m_caretToggle = 0, m_gapStart = 0;
     bool m_caretState = true;
     bool m_savedPlacement = false;
