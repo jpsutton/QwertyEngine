@@ -75,6 +75,7 @@ protected:
             m_capsule[r] = add(lab(1300 + r), GameObj::Kind::Single, 5, 100, QPoint(548, roundY[r]));
             m_swirl[r]->setFrame(0);
             m_capsule[r]->setFrame(0);
+            m_capsule[r]->setVisible(r == 0); // a capsule appears when its round starts
         }
         m_capsule[0]->setFrame(1);
         m_strandBase = randomInt(0, 4);
@@ -287,8 +288,10 @@ private:
             v = 0;
         m_roundDone = 0;
         ++m_round;
-        if (m_round < 5)
+        if (m_round < 5) {
+            m_capsule[m_round]->setVisible(true);
             m_capsule[m_round]->setFrame(1);
+        }
     }
 
     void assemble()

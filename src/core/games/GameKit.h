@@ -58,10 +58,12 @@ public:
                     x = rng.range(m_box.left(), m_box.right());
                     y = rng.range(m_box.top(), m_box.bottom());
                 } while (m_rejectK >= 0 && !(x <= m_rejectK || y < m_rejectK) && ++guard < 100);
+                // The splat plays once and holds its last frame; the first FLCs carry a bogus frame
+                // time, so the last frame is shown at once instead of waiting for it.
                 m_splats[i]->setPos(x, y);
-                m_splats[i]->setFrame(0);
+                m_splats[i]->setFrame(m_splats[i]->frameCount() - 1);
                 m_splats[i]->setVisible(true);
-                m_splats[i]->start();
+                m_splats[i]->stop();
             }
         }
     }

@@ -52,8 +52,8 @@ protected:
         m_water->start();
         m_rock = add(pg(2398), GameObj::Kind::Loop, 2, 50, QPoint(0, 275));
         m_rock->start();
+        // The idle penguin stays on frame 0 on the far shore until it jumps.
         setPenguin(2394, QPoint(470, 51), GameObj::Kind::OneShot, 350, 100);
-        m_peng->restart();
 
         // Speed label ("WPM" / "KPM") and number.
         const QString label = sh.str(mode() == 1 ? 63 : 54);

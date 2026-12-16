@@ -252,13 +252,49 @@ void SingleLineWindow::setVisible(bool v)
     m_stage.touch();
 }
 
+void SingleLineWindow::setCaretOn(bool on)
+{
+    if (on == m_caretOn)
+        return;
+    m_caretOn = on;
+    m_blinkRedraw = true;
+    update(m_lastText, m_lastTyped, m_lastRestart, m_lastShowCaret);
+    m_blinkRedraw = false;
+}
+
 void SingleLineWindow::update(const QString &text, const QString &typedRow, bool restartColour, bool showCaret)
 {
+    m_lastText = text;
+    m_lastTyped = typedRow;
+    m_lastRestart = restartColour;
+    m_lastShowCaret = showCaret;
+    if (!m_blinkRedraw)
+        m_caretOn = true; // a keystroke restarts the blink
     QImage &img = m_sprite->image;
     img.fill(m_c[4]);
     QPainter p(&img);
     p.setFont(Fonts::font(Fonts::TypingSmall));
     const int cw = 8, lh = 16;
+    if (m_oneWord) {
+        // Row 0 holds the word, row 1 what was typed; both start one cell in (spec 06p1 §1.8).
+        const int typedLen = int(typedRow.size());
+        auto put = [&](int x, int y, QChar c, const QColor &col) {
+            if (c == QLatin1Char(' '))
+                return;
+            p.setPen(col);
+            p.drawText(QRect(x, y, cw, lh), Qt::AlignCenter, QString(c));
+        };
+        const int rowY = m_overstrike ? 0 : lh;
+        for (int i = 0; i < text.size(); ++i)
+            put(cw * (i + 1), 0, text[i], m_c[restartColour ? 1 : 0]);
+        for (int i = 0; i < typedLen; ++i)
+            put(cw * (i + 1), rowY, typedRow[i], m_c[i < text.size() && typedRow[i] == text[i] ? 2 : 3]);
+        if (showCaret && m_caretOn)
+            p.fillRect(cw * (typedLen + 1), rowY + lh - lh / 10, cw, 4, Qt::white);
+        p.end();
+        m_stage.touch();
+        return;
+    }
     const int C = m_rect.width() / cw - 2;
     const int typed = int(typedRow.size());
     const int X = m_rect.width() / 2;
@@ -286,8 +322,10 @@ void SingleLineWindow::update(const QString &text, const QString &typedRow, bool
             c = QChar(0xB6);
         glyph(x0 + (i - s) * cw, typedY, c, m_c[right ? 2 : 3]);
     }
-    if (showCaret)
-        p.fillRect(X - cw, typedY + lh - 4, cw, 4, Qt::white);
+    // The caret sits under the next character: X before the first key (the first character is
+    // shifted one cell then), X - cw afterwards; its top is the typed row's cell bottom row.
+    if (showCaret && m_caretOn)
+        p.fillRect(typed == 0 ? X : X - cw, typedY + lh - lh / 10, cw, 4, Qt::white);
     p.end();
     m_stage.touch();
 }
@@ -304,6 +342,7 @@ GameBase::GameBase(Shell &shell, int gameId, const QString &script) : Feature(sh
             return;
         if (m_countdown && m_remaining > 0)
             --m_remaining;
+        drawCountdown();
         onSecond();
         if (m_countdown && m_remaining == 0) {
             m_countdown = false;
@@ -406,6 +445,10 @@ void GameBase::shutdown()
     m_updateTimer.stop();
     m_secondTimer.stop();
     m_running = false;
+    if (m_countdownSprite) {
+        shell().stage().remove(m_countdownSprite);
+        m_countdownSprite.reset();
+    }
     m_objects.clear();
     delete m_line;
     m_line = nullptr;
@@ -416,6 +459,46 @@ void GameBase::startTimer(int seconds)
 {
     m_countdown = seconds > 0;
     m_remaining = seconds > 0 ? seconds : -1;
+    drawCountdown();
+}
+
+void GameBase::showCountdown(const QPoint &pos, const QColor &foreground, const QColor &background)
+{
+    m_cdPos = pos;
+    m_cdFg = foreground;
+    m_cdBg = background;
+    drawCountdown();
+}
+
+void GameBase::drawCountdown()
+{
+    if (!m_cdFg.isValid())
+        return; // no display requested
+    if (m_remaining < 0) {
+        if (m_countdownSprite)
+            m_countdownSprite->visible = false;
+        return;
+    }
+    const QString text = QStringLiteral("%1:%2").arg(m_remaining / 60, 2, 10, QLatin1Char('0')).arg(m_remaining % 60, 2, 10, QLatin1Char('0'));
+    QFont f = Fonts::font(Fonts::Arial);
+    QImage img(QSize(40, 14), QImage::Format_ARGB32_Premultiplied);
+    img.fill(m_cdBg);
+    QPainter p(&img);
+    p.setFont(f);
+    p.setPen(m_cdFg);
+    p.drawText(QRect(0, 0, 40, 14), Qt::AlignCenter, text);
+    p.end();
+    if (!m_countdownSprite) {
+        m_countdownSprite = std::make_shared<Sprite>();
+        m_countdownSprite->pos = m_cdPos;
+        m_countdownSprite->z = 70;
+        m_countdownSprite->passThrough = true;
+        shell().stage().add(m_countdownSprite);
+    }
+    m_countdownSprite->image = img;
+    m_countdownSprite->source = img.rect();
+    m_countdownSprite->visible = true;
+    shell().stage().touch();
 }
 
 void GameBase::stopTimer()
@@ -428,6 +511,11 @@ void GameBase::tick()
     if (m_paused)
         return;
     const qint64 t = now();
+    if (m_line && t - m_caretToggle >= 530) {
+        m_caretToggle = t;
+        m_caretState = !m_caretState;
+        m_line->setCaretOn(m_caretState);
+    }
     update(t);
     for (auto &o : m_objects)
         o->update(t);
@@ -450,9 +538,10 @@ bool GameBase::keyPress(QKeyEvent *e)
         k = e->text()[0].unicode();
     else
         return true;
-    const QChar want = m_typing.expected();
-    if (!onKeyBefore(k, want))
+    // The hook may change the target text (Creature Lab), so the expected character is read after it.
+    if (!onKeyBefore(k, m_typing.expected()))
         return true;
+    const QChar want = m_typing.expected();
     const bool correct = k != 8 && QChar(k) == want;
     const TypingSession::Outcome out = m_typing.key(k, now());
     if (!out.accepted)
