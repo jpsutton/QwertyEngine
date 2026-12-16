@@ -22,7 +22,7 @@ include(cmake/QwertyEngineDeploy.cmake)
 add_subdirectory(src/core)
 add_subdirectory(src/tools)
 
-qt_add_executable(qwertyengine src/app/main.cpp)
+qt_add_executable(qwertyengine src/app/main.cpp src/app/StageView.cpp src/app/StageView.h)
 target_link_libraries(qwertyengine PRIVATE qwertyengine_core Qt6::Widgets)
 
 set_target_properties(qwertyengine PROPERTIES

@@ -16,11 +16,15 @@ qt_add_library(qwertyengine_core STATIC
     shell/Controls.cpp
     shell/Dialog.cpp
     shell/Feature.cpp
+    shell/Features.cpp
     shell/GameInstall.cpp
     shell/ScreenScript.cpp
     shell/Shell.cpp
     shell/Text.cpp
     res/Crc32.cpp
+    users/Archive.cpp
+    users/UserRecord.cpp
+    users/UserStore.cpp
     res/Dib.cpp
     res/FileUtil.cpp
     res/Flc.cpp
