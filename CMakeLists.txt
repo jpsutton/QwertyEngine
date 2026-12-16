@@ -20,6 +20,7 @@ include(CTest)
 include(cmake/QwertyEngineDeploy.cmake)
 
 add_subdirectory(src/core)
+add_subdirectory(src/tools)
 
 qt_add_executable(qwertyengine src/app/main.cpp)
 target_link_libraries(qwertyengine PRIVATE qwertyengine_core Qt6::Widgets)
