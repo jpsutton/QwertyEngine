@@ -10,11 +10,27 @@ endorsed by its publisher. You need your own legally obtained copy of the
 original to use its content. "Mavis Beacon" is a trademark of its owner; the
 name is used here only to describe compatibility.
 
-Status: project skeleton. The engine does not load any courseware yet.
+## Usage
+
+```bash
+qwertyengine --run-dir <path to the installed game's Run folder> [--user-dir <folder for user records>]
+```
+
+The engine reads the courseware (containers, scripts, sounds, movies) from your
+own installation at run time and ships none of it. User records are kept in a
+folder of your choice (by default the platform's application data location).
+
+Status: every feature in the specification has an implementation: login and
+registration, the classroom, the lesson screen with placement test, key guide and
+typing windows, practice, speed test, keys and fingers, the eight games, the
+custom lesson designer, settings, progress reports and certificates (PDF),
+ergonomics, credits, movies (Smacker and FLC) and the video viewer. It is
+checked against the original installation by a separate review team; see
+[docs/STATUS.md](docs/STATUS.md) for what is simplified.
 
 ## Building
 
-Needs CMake 3.21+, a C++20 compiler and Qt 6.8 or newer (Core, Gui, Widgets, Test).
+Needs CMake 3.21+, a C++20 compiler and Qt 6.8 or newer (Core, Gui, Widgets, Test). Qt Multimedia with an FFmpeg backend is optional: it adds AVI playback for the video viewer and the ergonomics videos.
 
 ```bash
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
