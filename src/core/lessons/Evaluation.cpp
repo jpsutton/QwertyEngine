@@ -15,9 +15,19 @@ void addToRecent(Session &session, const LessonItem &item, int copies)
 {
     if (item.isReplay() || item.windowType == 11 || item.option(15))
         return;
+    // The entry is a fresh object (spec 04 §16.1 "Recent-list entries"): tag and field 18 take the object's
+    // defaults, the content source is the curriculum marker, the time limit 2048 / 0 by window type.
+    LessonRecord entry = item.rec;
+    entry.tag = "Mavis100";
+    entry.trailer = 46;
+    entry.timeLimit = item.windowType >= 3 ? 2048 : 0;
+    entry.sourceId = item.recentSource;
+    // The single-line game typing window clears L6 on the item when it is set up (Check-Out Time excepted).
+    if (item.gameLesson >= 4 && item.gameLesson != 8 && item.gameLesson != 11)
+        entry.optionFlags[6] = 0;
     QList<LessonRecord> &recent = session.user().recent;
     for (int i = 0; i < copies; ++i)
-        recent.prepend(item.rec);
+        recent.prepend(entry);
     while (recent.size() > 10)
         recent.removeLast();
 }
@@ -131,18 +141,29 @@ Evaluation evaluateLesson(Session &session, LessonItem &item, const LessonResult
         addToRecent(session, item, (e.outcome == 3 || e.outcome == 4) ? 2 : 1);
 
     // Any lesson end on the lesson screen in course mode clears the placement flag.
-    if (courseMode && !game)
+    // The placement test's own end keeps the flag until its record has been saved (spec 04 §7.1).
+    if (courseMode && !game && !placementEnd)
         course.setPlacementPending(false);
 
     if (quit)
         return e;
+    // A course game ended by time / too many errors still advances the course for Chameleon Picnic (window type 4,
+    // any ending) and Flying Machine (type 5, F19/F20 clear); other games do not (spec 04 §9.2).
+    const bool failedAdvance = (e.outcome == 3 || e.outcome == 4) && courseMode && item.fromCourse && !item.isCustom() && !item.isReplay()
+        && (item.windowType == 4 || (item.windowType == 5 && !item.flag(19) && !item.flag(20)));
+    auto advanceAfterFailedGame = [&]() {
+        if (failedAdvance)
+            course.afterLesson(item.def, e.accuracyTrunc, e.grossSpeed, session.keyStats(mode).last);
+    };
     if (e.outcome == 3) {
         mu.lessonGoal = quint16(qMax(int(mu.lessonGoal * 0.9), course.requiredSpeed()));
         e.text = promptText(session, 7300);
+        advanceAfterFailedGame();
         return e;
     }
     if (e.outcome == 4) {
         e.text = promptText(session, 7303);
+        advanceAfterFailedGame();
         return e;
     }
     if (placementEnd) {

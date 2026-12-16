@@ -266,6 +266,7 @@ private:
 
     // Hot handling.
     Hot *hotAt(const QPoint &p) const;
+    bool overTransparentButton(const QPoint &p) const;
     Hot *hotForSprite(const Sprite *s) const;
     void refreshHot(Hot &h);
     void enterHot(Hot *h);
@@ -325,6 +326,7 @@ private:
     // Input state.
     Hot *m_hovered = nullptr;
     Hot *m_pressed = nullptr;
+    Hot *m_spaceHot = nullptr; // the push button held down with Space
     Hot *m_openMenu = nullptr;
     Hot *m_focus = nullptr;
     int m_menuReveal = 0;

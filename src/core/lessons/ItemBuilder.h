@@ -27,6 +27,7 @@ struct LessonItem {
     int dictationLetter = 0;
     int exercise = 0;
     int gameLesson = 0;           // window type >= 4 launches a game
+    quint16 recentSource = 0x1026; // content source stored in the recent-list entry (spec 04 §16.1): 0x1027/0x1028 after INTRO/DRILL auto-advance
 
     bool flag(int i) const { return rec.definitionFlags[size_t(i)] != 0; }
     void setFlag(int i, bool v) { rec.definitionFlags[size_t(i)] = v ? 1 : 0; }
