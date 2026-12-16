@@ -73,7 +73,12 @@ protected:
                 m_parade->setPos(kRestX + 36 - 9, m_parade->y());
                 m_hops = 3;
             }
-            drawPlacards();
+            // The placards are refreshed at the tongue's middle frame, not at the key (spec 06p1 §3.2/§3.4).
+            const int half = qMax(1, m_tongue->anim().frameCount() / 2) * m_tongue->anim().frameDelayMs();
+            QTimer::singleShot(half, this, [this]() {
+                m_placardPos = typing().position();
+                drawPlacards();
+            });
         } else {
             effect(QStringLiteral("chaml.res"), QStringLiteral("BUGJMP"));
             m_jump->setVisible(true);
@@ -97,10 +102,9 @@ protected:
             showEndDialog(resultText().isEmpty() ? shell().str(7303) : resultText());
             return;
         }
-        // Completed: the bug is hidden and the last correct key left the placards empty.
+        // Completed: the bug is hidden at once; the placards go empty at the tongue's middle frame
+        // (the refresh scheduled by the last correct key).
         m_parade->setVisible(false);
-        if (m_placards)
-            m_placards->visible = false;
         static const int ids[24] = {2366, 2363, 2364, 2363, 2366, 2363, 2368, 2369, 2368, 2369, 2368, 2369,
                                     2374, 2375, 2374, 2375, 2378, 2379, 2382, 2383, 2382, 2383, 2382, 2383};
         static const int xs[24] = {15, 56, 15, 57, 15, 57, 124, 187, 124, 187, 117, 182, 5, 57, 4, 57, 4, 56, 111, 150, 110, 148, 111, 148};
@@ -143,7 +147,7 @@ private:
         if (!m_sheet.isNull()) {
             const SpritePtr sheet = makeBitmapSprite(m_sheet, shell().stage().palette(), false);
             QPainter p(&img);
-            const QString rest = m_text.mid(typing().position(), 9);
+            const QString rest = m_text.mid(m_placardPos, 9);
             for (int i = 0; i < rest.size(); ++i) {
                 const int idx = qBound(0, rest[i].unicode() - 32, 95);
                 p.drawImage(i * 38, 0, sheet->image, (idx % 16) * 21, (idx / 16) * 23, 21, 23);
@@ -159,7 +163,7 @@ private:
     SpritePtr m_placards;
     Bitmap m_sheet;
     QTimer m_walkTimer;
-    int m_walkSteps = 0, m_hops = 0, m_walkTick = 0;
+    int m_walkSteps = 0, m_hops = 0, m_walkTick = 0, m_placardPos = 0;
 };
 
 // ===================================================================== Road Race
@@ -194,7 +198,7 @@ protected:
         if (m_timed) {
             const int limit = item().rec.timeLimit ? item().rec.timeLimit : gameTimeLimit(int(m_text.size()), mode(), m_gk);
             startTimer(limit);
-            showCountdown(QPoint(278, 420), QColor(255, 255, 255), QColor(0, 0, 0));
+            showCountdown(QPoint(278, 420), 0xCE, 0xEB);
         }
         refresh();
     }
@@ -226,10 +230,9 @@ protected:
         (void)ev;
     }
 
-    // Pause hides and stops the pace car, the loops and the gauges; resuming restores them (spec 06p1 §5.3).
+    // Pause stops the loops and the sign; the pace car stays drawn, frozen (round-5 report RR6).
     void onPaused(bool paused) override
     {
-        m_pace->setVisible(!paused);
         if (m_started) {
             for (GameObj *o : m_scenery) {
                 if (paused)
@@ -251,8 +254,11 @@ protected:
             o->stop();
         m_sign->stop();
         m_sign->setVisible(false);
+        m_sign->pause(); // a looping sprite would otherwise restart itself behind the end box (RR5)
         shell().stopMusic();
         const bool fail = outcome == 3 || outcome == 4;
+        if (fail)
+            hideCountdown();
         QString movie = QStringLiteral("REWARD.FLC");
         QPoint pos(0, 19);
         if (fail) {
@@ -261,7 +267,7 @@ protected:
             m_pace->setVisible(false);
         }
         GameObj *film = add(contentFlc(shell(), movie), GameObj::Kind::OneShot, 5, 100, pos);
-        film->setHideWhenDone(fail);
+        film->setHideWhenDone(false); // the fail movie's last frame stays behind the end box (RR7)
         film->restart();
         QTimer::singleShot(qMax(1000, film->anim().frameCount() * film->anim().frameDelayMs()) + 2000, this, [this, outcome]() {
             const QString extra = outcome == 4 ? shell().str(7303) : outcome == 3 ? shell().str(7300) : QString();
@@ -494,7 +500,7 @@ protected:
         if (m_timed) {
             const int limit = item().rec.timeLimit ? item().rec.timeLimit : gameTimeLimit(int(m_text.size()), mode(), m_gk > 0 ? m_gk : 20);
             startTimer(limit);
-            showCountdown(QPoint(305, 26), QColor(0, 255, 0), QColor(0, 0, 0));
+            showCountdown(QPoint(305, 26), 0x3E, 0xEB);
         }
         pickCreature();
         m_creatureTimer.setInterval(4000);
@@ -547,6 +553,7 @@ protected:
         const bool win = outcome == 5 && !m_eaten;
         playOnce(win ? QStringLiteral("SUWIN.wav") : QStringLiteral("SULOSE.wav"));
         if (!win) {
+            hideCountdown(); // blank after a failure, still shown behind the success box
             m_shark->setFrame(m_shark->frameCount() - 1);
             m_distance->setFrame(m_distance->frameCount() - 1);
         }

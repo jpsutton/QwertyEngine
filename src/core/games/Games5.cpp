@@ -588,8 +588,7 @@ private:
 
     void crashSequence()
     {
-        m_stripHidden = true;
-        m_strip.clear();
+        // The typing strip is stopped, not hidden: it stays frozen behind the crash box (spec 06p2 §4.8).
         if (m_cliff)
             m_cliff->setVisible(false);
         hideMachine();

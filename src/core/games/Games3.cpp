@@ -177,6 +177,14 @@ protected:
     void runEnd(int outcome) override
     {
         shell().stopMusic();
+        // All remaining strands and their words are gone while the end movies play and behind the
+        // end box (round-5 report CL4).
+        for (Strand &st : m_strands) {
+            st.active = false;
+            st.sprite.reset();
+            st.glyphs.reset();
+        }
+        m_selected = -1;
         if (outcome == 3 || outcome == 4) {
             playOnce(QStringLiteral("Dnafail.wav"));
             GameObj *film = add(contentFlc(shell(), QStringLiteral("DNAfail.flc")), GameObj::Kind::OneShot, 200, 100, QPoint(0, 0));
@@ -192,8 +200,9 @@ protected:
         film->restart();
         const int wait = film->anim().frameCount() * film->anim().frameDelayMs();
         QTimer::singleShot(wait, this, [this]() {
-            assemble();
-            QTimer::singleShot(8000, this, [this]() { showEndDialog(resultText()); });
+            // The 8 s run from the moment the assembled creature has finished playing (spec 06p2 §5.6).
+            const int built = assemble();
+            QTimer::singleShot(built + 8000, this, [this]() { showEndDialog(resultText()); });
         });
     }
 
@@ -294,7 +303,7 @@ private:
         }
     }
 
-    void assemble()
+    int assemble() // returns how long the creature takes to finish, in ms
     {
         static const int pos[10][9][2] = {
             {{234, 11}, {188, 232}, {-1, -1}, {94, 222}, {122, 201}, {188, 232}, {-1, -1}, {94, 222}, {23, 209}},
@@ -318,8 +327,9 @@ private:
                                 GameObj::Kind::OneShot, 150, 100, QPoint(0, 0));
             film->restart();
             effectId(QStringLiteral("CreatLab.res"), 3000 + 100 * slotCreature[0]);
-            return;
+            return film->anim().frameCount() * film->anim().frameDelayMs();
         }
+        int longest = 0;
         for (int i = 0; i < 9; ++i) {
             const int c = slotCreature[i];
             const int bodyC = w[2];
@@ -331,8 +341,10 @@ private:
                 continue;
             GameObj *part = add(flc, GameObj::Kind::OneShot, 100 - i, 100, QPoint(px, py));
             part->restart();
+            longest = qMax(longest, part->anim().frameCount() * part->anim().frameDelayMs());
         }
         effectId(QStringLiteral("CreatLab.res"), 3001 + 100 * w[4]);
+        return longest;
     }
 
     std::vector<Strand> m_strands;

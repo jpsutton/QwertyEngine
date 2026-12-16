@@ -104,8 +104,14 @@ protected:
         }
     }
 
-    void update(qint64) override
+    void update(qint64 t) override
     {
+        // The price box's caret blinks at the system caret rate (round-5 report CO1b).
+        if (m_box && t - m_caretToggle >= 530) {
+            m_caretToggle = t;
+            m_caretState = !m_caretState;
+            m_box->setCaretOn(m_caretState);
+        }
         if (!m_item || m_ending)
             return;
         // Arrival at the scanner.
@@ -241,6 +247,8 @@ private:
             forceEnd(5);
     }
 
+    qint64 m_caretToggle = 0;
+    bool m_caretState = true;
     int m_savedMode = 0, m_scannerRate = 100, m_itemRate = 120, m_seconds = 5, m_last = -1, m_scanX = 380, m_left = 0, m_y = 200;
     int m_splatId = 0;
     QPoint m_splatPos;

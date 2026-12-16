@@ -465,9 +465,26 @@ void GameBase::shutdown()
 
 void GameBase::startTimer(int seconds)
 {
-    m_countdown = seconds > 0;
-    m_remaining = seconds > 0 ? seconds : -1;
+    // The clock starts at the player's first keystroke; until then nothing is shown (spec 06p1 §1.5).
+    m_pendingSeconds = seconds;
+    m_countdown = false;
+    m_remaining = -1;
     drawCountdown();
+}
+
+void GameBase::showCountdown(const QPoint &pos, int foregroundIndex, int backgroundIndex)
+{
+    m_cdFgIdx = foregroundIndex;
+    m_cdBgIdx = backgroundIndex;
+    showCountdown(pos, QColor(Qt::white), QColor(Qt::black));
+}
+
+void GameBase::hideCountdown()
+{
+    m_cdFg = QColor();
+    if (m_countdownSprite)
+        m_countdownSprite->visible = false;
+    shell().stage().touch();
 }
 
 void GameBase::showCountdown(const QPoint &pos, const QColor &foreground, const QColor &background)
@@ -482,6 +499,11 @@ void GameBase::drawCountdown()
 {
     if (!m_cdFg.isValid())
         return; // no display requested
+    if (m_cdFgIdx >= 0) {
+        const Palette &pal = shell().stage().palette();
+        m_cdFg = QColor(pal[size_t(m_cdFgIdx)]);
+        m_cdBg = QColor(pal[size_t(m_cdBgIdx)]);
+    }
     if (m_remaining < 0) {
         if (m_countdownSprite)
             m_countdownSprite->visible = false;
@@ -549,6 +571,12 @@ bool GameBase::keyPress(QKeyEvent *e)
     // The hook may change the target text (Creature Lab), so the expected character is read after it.
     if (!onKeyBefore(k, m_typing.expected()))
         return true;
+    if (m_pendingSeconds > 0) {
+        m_countdown = true;
+        m_remaining = m_pendingSeconds;
+        m_pendingSeconds = 0;
+        drawCountdown();
+    }
     const QChar want = m_typing.expected();
     const bool correct = k != 8 && QChar(k) == want;
     const TypingSession::Outcome out = m_typing.key(k, now());

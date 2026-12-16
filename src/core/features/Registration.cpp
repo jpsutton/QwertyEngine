@@ -28,7 +28,7 @@ struct State {
     GraphicDialog *dlg = nullptr;
     Shell *shell = nullptr;
     QString placeholder;
-    std::function<void()> nameChanged;
+    bool inNameChange = false; // guards the name edit's change callback against re-entry
     bool closed = false;
 };
 
@@ -199,14 +199,17 @@ void showPage(const std::shared_ptr<State> &s)
         e->setText(s->name.isEmpty() ? s->placeholder : s->name, true);
         d->setFocusEdit(1026);
         e->onChanged = [s]() {
+            if (s->inNameChange)
+                return;
             EditBox *box = s->dlg->edit(1026);
             QString text = box->text();
-            // The first key replaces the placeholder (it was inserted in front of it).
+            // The first key replaces the placeholder (it was inserted in front of it). The callback
+            // must not be replaced from inside itself, so a guard flag stops the re-entrant call.
             if (text.size() > s->placeholder.size() && text.endsWith(s->placeholder)) {
                 text.chop(s->placeholder.size());
-                box->onChanged = nullptr;
+                s->inNameChange = true;
                 box->setText(text);
-                box->onChanged = s->nameChanged;
+                s->inNameChange = false;
             }
             s->name = text;
             // NEXT follows the text; USE DEFAULTS, once enabled, stays enabled.
@@ -215,7 +218,6 @@ void showPage(const std::shared_ptr<State> &s)
             if (ok)
                 s->dlg->setButtonEnabled(1316, true);
         };
-        s->nameChanged = e->onChanged;
         hint(41320);
         break;
     }

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "TestUtil.h"
+#include "features/Registration.h"
 #include "res/FileUtil.h"
+#include "session/Session.h"
 #include "shell/Shell.h"
 
 #include <QDir>
@@ -360,6 +362,25 @@ private slots:
         QCOMPARE(first, 2);
         QVERIFY(!m_shell->dialogOpen());
         m_shell->idle(); // the closed dialogs are destroyed here
+    }
+
+    void typingInTheRegistrationNameEditSurvivesTheFirstKey()
+    {
+        // Regression (round 5, X1): the first key replaced the placeholder by swapping the edit's own
+        // change callback from inside that callback, which destroyed the running closure.
+        Session session(m_install);
+        m_shell->setSession(&session);
+        m_shell->navigate(QStringLiteral("mvTest.fsc"));
+        qe::runRegistration(*m_shell, [](bool) {});
+        QKeyEvent enter(QEvent::KeyPress, Qt::Key_Return, Qt::NoModifier);
+        m_shell->keyPress(&enter); // to the name page, if the first page is complete
+        for (const char *t : {"a", "b", "c"}) {
+            QKeyEvent key(QEvent::KeyPress, t[0] - 'a' + Qt::Key_A, Qt::NoModifier, QString::fromLatin1(t));
+            m_shell->keyPress(&key);
+        }
+        QVERIFY(m_shell->dialogOpen());
+        m_shell->idle();
+        m_shell.reset();
     }
 
     void escapeClosesAMessageBoxWithResultTwo()
