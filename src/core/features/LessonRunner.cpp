@@ -386,10 +386,13 @@ bool LessonRunner::keyPress(QKeyEvent *e)
     // In an INTRO lesson a wrong key shows "Try again."
     if (onBeforeKey && onBeforeKey(m_typing))
         return true;
+    const bool firstKey = !m_typing.started();
     updateLiveSpeed(t);
     const TypingSession::Outcome out = m_typing.key(k, t);
     if (!out.accepted)
         return true;
+    if (firstKey)
+        m_timer.start(); // the one-second tick runs from the first key (round-7 LD13d)
     if (out.error) {
         m_shell.playEffect(3577);
         m_tryAgain = intro;

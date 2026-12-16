@@ -180,8 +180,9 @@ LessonItem custom(Session &session, const LessonRecord &record, bool replay)
     item.rec.mode = record.mode;
     const int tIntro = item.windowType == 0 ? 1 : 0;
     combineOptions(session, item, tIntro, 1, item.windowType >= 4 ? 1 : 0);
-    if (replay)
-        item.rec.optionFlags[15] = record.optionFlags[15];
+    // A replayed item keeps its stored L15; a custom lesson started from the designer is always L15 = 1 (so it
+    // never reaches the recent list, spec 05 §6.2).
+    item.rec.optionFlags[15] = replay ? record.optionFlags[15] : 1;
     // A stored item keeps its text; a dictation item keeps its cue map: `d` and two digits
     // mark where clip n starts (spec 05 §6.2).
     item.cues.clear();

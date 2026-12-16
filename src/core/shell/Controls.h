@@ -18,6 +18,7 @@ namespace qe {
 // field. Each draws itself into one sprite on the stage.
 class ListBox
 {
+    int m_clientH = -1;
 public:
     // `rect` is the control's position and width; its height is forced to
     // 2 * arrow-frame height + track-frame height (spec 03 §8.6). `scrollBase` is the
@@ -50,6 +51,9 @@ public:
     SpritePtr sprite() const { return m_sprite; }
     int rowHeight() const { return 14; }
     int visibleRows() const;
+    // Height of the white item area; by default the control height minus the 6 px non-client strip.
+    void setClientHeight(int h) { m_clientH = h; redraw(); }
+    int clientHeight() const { return m_clientH > 0 ? m_clientH : m_rect.height() - 6; }
 
     bool mousePress(const QPoint &p, Qt::MouseButton b, qint64 nowMs);
     bool mouseMove(const QPoint &p);

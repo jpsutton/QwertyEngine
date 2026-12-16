@@ -93,6 +93,7 @@ public:
 
     void setButtonEnabled(int id, bool enabled);
     void setFocusButton(int id);
+    void clearFocus(); // no button has the keyboard focus (all frame 0 until one is hovered or clicked)
     int focusedButton() const;
     void setCancelResult(int id) { m_cancelResult = id; }
     // Called with the id of the pressed button (after the dialog closed itself, when
@@ -142,7 +143,14 @@ private:
     QPoint m_origin;
     SpritePtr m_board;
     std::vector<Button> m_buttons;
+    struct TextInfo {
+        QSize size;
+        QFont font;
+        QColor color;
+        int flags;
+    };
     std::vector<SpritePtr> m_texts;
+    std::vector<TextInfo> m_textInfo; // what setText needs to draw a text again
     std::vector<SpritePtr> m_images;
     std::vector<std::unique_ptr<EditBox>> m_edits;
     size_t m_pageButtons = 0, m_pageTexts = 0, m_pageImages = 0, m_pageEdits = 0;

@@ -81,7 +81,7 @@ int main(int argc, char *argv[])
     shell.setSession(&session);
     shell.setFileChooser([](const QString &title, const QString &filter, bool save, const QString &defaultName) {
         return save ? QFileDialog::getSaveFileName(nullptr, title, defaultName, filter)
-                    : QFileDialog::getOpenFileName(nullptr, title, QString(), filter);
+                    : QFileDialog::getOpenFileName(nullptr, title, defaultName, filter); // an open dialog starts in `defaultName`
     });
     qe::registerFeatures(shell);
 

@@ -650,6 +650,8 @@ void GameBase::pause()
     for (auto &o : m_objects)
         o->pause();
     onPaused(true);
+    if (m_line)
+        m_line->setCaretOn(false); // no caret while the pause box is open (round-7 GP2)
     shell().showMessage(shell().str(6280), {1274, 1275, 1145}, [this](int id) {
         m_paused = false;
         for (auto &o : m_objects)
@@ -666,7 +668,9 @@ void GameBase::pause()
         }
         m_typing.shiftTimes(now() - m_pauseStart);
         onPaused(false);
-    });
+        if (m_line)
+            m_line->setCaretOn(true);
+    }, 1275); // the game pause boxes open with START OVER focused (round-7 GP1)
 }
 
 void GameBase::applicationActivated(bool active)

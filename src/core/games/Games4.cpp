@@ -183,6 +183,7 @@ protected:
             // The penguin dives into the water, for wins and losses alike.
             const QPoint p = m_peng ? m_peng->bounds().topLeft() : QPoint(470, 51);
             m_jumping = m_riding = false;
+            m_crouching = m_crouched = false; // a pending crouch would freeze the dive on its 4th frame (PG5a)
             setPenguin(2396, p, GameObj::Kind::OneShot, 350, 100);
             m_peng->restart();
             effect(QStringLiteral("penguin.res"), QStringLiteral("PGPDIVE"));
