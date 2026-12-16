@@ -1,0 +1,54 @@
+# Build, test and package the AppImage on an Ubuntu runner (x86_64 or arm64).
+# build.yml's linux-appimage and linux-appimage-arm64 jobs run this; they are
+# separate jobs rather than a matrix so their check names exist even when the
+# jobs are skipped (a docs-only pull request), as required checks need.
+name: Linux AppImage
+description: Build, test and package the AppImage
+inputs:
+  qt-version:
+    description: Qt version for install-qt-action
+    required: true
+  qt-arch:
+    description: Qt arch for install-qt-action (linux_gcc_64, linux_gcc_arm64)
+    required: true
+  artifact:
+    description: Name of the AppImage artifact
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Build tools and the libraries Qt's X11 and Wayland plugins load
+      shell: bash
+      run: |
+        sudo apt-get update >/dev/null
+        sudo apt-get install -y --no-install-recommends ninja-build libgl-dev libegl1 \
+          libxkbcommon-dev libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 \
+          libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 \
+          libxcb-xkb1 libwayland-client0 libwayland-cursor0 libwayland-egl1 >/dev/null
+    - uses: jurplel/install-qt-action@v4
+      with:
+        version: ${{ inputs.qt-version }}
+        arch: ${{ inputs.qt-arch }}
+        cache: true
+    - name: Build
+      shell: bash
+      run: |
+        cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+        cmake --build build
+    - name: Tests
+      shell: bash
+      env:
+        QT_QPA_PLATFORM: offscreen
+      # On failure, run the failed tests again verbosely: ctest's summary hides
+      # a test that exits without output (a crash, an abort).
+      run: ctest --test-dir build --output-on-failure || { ctest --test-dir build --rerun-failed -VV; exit 1; }
+    - name: AppImage
+      shell: bash
+      run: scripts/ci/package-linux.sh build dist
+    - uses: actions/upload-artifact@v7
+      with:
+        name: ${{ inputs.artifact }}
+        path: dist/*.AppImage
+        if-no-files-found: error
+        retention-days: 14
+        compression-level: 0

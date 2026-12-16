@@ -1,0 +1,293 @@
+# Full build on pull requests into main: the package for every platform, built
+# and tested on its own OS.
+#
+#   required (release.yml refuses to publish without them):
+#     linux-appimage  x86_64 AppImage
+#     linux-arch      Arch package, republished by jpsutton/arch-repo
+#   best effort (a release ships them if they built):
+#     linux-appimage-arm64, flatpak, windows (+ windows-installer), macos
+#   macos is also a required check on main (branch protection), so the pull request
+#   cannot merge without it. GitHub's arm64 macOS runners sometimes never pick the
+#   job up; re-run it on the pull request rather than release without macOS.
+#
+# windows-installer turns the Windows zip into the NSIS installer on Linux, and
+# windows-install installs and uninstalls it on Windows. release.yml repeats only
+# the installer step (seconds, no compiling), because the installer has to wrap
+# the signed exe.
+#
+# A pull request that only touches docs builds nothing (see `changes`).
+#
+# Nothing is signed here. release.yml takes the artifacts of the final PR head,
+# signs them and publishes them without rebuilding. workflow_dispatch runs it on
+# any branch, for testing the build itself.
+name: build
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# staging is the head of the staging -> main pull request, so every merge into
+# staging pushes to it and starts a new full build. Only the newest head matters,
+# so a push cancels the build still running for the previous one.
+concurrency:
+  group: build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  QT_VERSION: 6.12.1
+
+jobs:
+  # Whether the pull request changes anything besides docs (Markdown and docs/).
+  # A docs-only pull request skips every build; skipped jobs still report, which
+  # satisfies the required checks. A manual run always builds.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      source: ${{ steps.files.outputs.source }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/ci
+      - id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          CHANGED: ${{ github.event.pull_request.changed_files }}
+        run: scripts/ci/changes.sh
+
+  # The oldest supported Ubuntu runner (24.04) sets the glibc the AppImage needs (2.39).
+  linux-appimage:
+    needs: changes
+    # Runs unless changes found docs only; if changes itself failed, this still runs.
+    if: ${{ !cancelled() && needs.changes.outputs.source != 'false' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/linux-appimage
+        with:
+          qt-version: ${{ env.QT_VERSION }}
+          qt-arch: linux_gcc_64
+          artifact: qwertyengine-linux
+
+  linux-appimage-arm64:
+    needs: changes
+    # Runs unless changes found docs only; if changes itself failed, this still runs.
+    if: ${{ !cancelled() && needs.changes.outputs.source != 'false' }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/linux-appimage
+        with:
+          qt-version: ${{ env.QT_VERSION }}
+          qt-arch: linux_gcc_arm64
+          artifact: qwertyengine-linux-arm64
+
+  # The jpsutton pacman repository (jpsutton/arch-repo) republishes this package.
+  # It builds (and runs the tests) against the current Arch libraries, so it needs
+  # no Qt install step.
+  linux-arch:
+    needs: changes
+    # Runs unless changes found docs only; if changes itself failed, this still runs.
+    if: ${{ !cancelled() && needs.changes.outputs.source != 'false' }}
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Package
+        run: scripts/ci/package-arch.sh dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: qwertyengine-arch
+          path: dist/*.pkg.tar.zst
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  flatpak:
+    needs: changes
+    # Runs unless changes found docs only; if changes itself failed, this still runs.
+    if: ${{ !cancelled() && needs.changes.outputs.source != 'false' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:kde-6.11
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v7
+      - name: Version
+        id: version
+        run: echo "version=$(scripts/ci/version.sh)" >> "$GITHUB_OUTPUT"
+      - uses: flathub-infra/flatpak-github-actions/flatpak-builder@933e9e8ca36e85046ebca8e211f0785c6becac40
+        with:
+          manifest-path: flatpak/io.github.jpsutton.QwertyEngine.yml
+          bundle: qwertyengine-${{ steps.version.outputs.version }}-x86_64.flatpak
+          arch: x86_64
+          upload-artifact: false
+          cache-key: flatpak-builder-${{ github.sha }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: qwertyengine-flatpak
+          path: qwertyengine-*.flatpak
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  windows:
+    needs: changes
+    # Runs unless changes found docs only; if changes itself failed, this still runs.
+    if: ${{ !cancelled() && needs.changes.outputs.source != 'false' }}
+    runs-on: windows-latest
+    env:
+      # aqtinstall (3.3.0) can't read the Windows layout Qt's online repository
+      # uses from 6.11 on; 6.10 is the newest it installs there.
+      QT_VERSION: 6.10.3
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ilammy/msvc-dev-cmd@v1
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          arch: win64_msvc2022_64
+          cache: true
+      - name: Build
+        run: |
+          cmake -S . -B build -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+      - name: Tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        # On failure, run the failed tests again verbosely: ctest's summary
+        # hides a test that exits without output (a crash, an abort).
+        run: ctest --test-dir build --output-on-failure || { ctest --test-dir build --rerun-failed -VV; exit 1; }
+      - name: Failed tests' reports
+        if: failure()
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          [ -f build/Testing/Temporary/LastTestsFailed.log ] || exit 0
+          cut -d: -f2 build/Testing/Temporary/LastTestsFailed.log | tr -d '\r' | while read -r t; do
+            exe=$(find build -name "$t.exe" | head -n 1)
+            [ -n "$exe" ] || continue
+            echo "=== $exe"
+            status=0
+            "$exe" -o "$t.txt,txt" -o -,txt || status=$?
+            echo "exit status $status"
+            cat "$t.txt" || true
+          done
+      - name: Zip
+        run: scripts/ci/package-windows.sh build dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: qwertyengine-windows
+          path: dist/*.zip
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  # Apple silicon only. The deployment target is Qt's own minimum macOS.
+  macos:
+    needs: changes
+    # Runs unless changes found docs only; if changes itself failed, this still runs.
+    if: ${{ !cancelled() && needs.changes.outputs.source != 'false' }}
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          cache: true
+      - name: Build
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64
+          cmake --build build --parallel
+      - name: Tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        # On failure, run the failed tests again verbosely: ctest's summary
+        # hides a test that exits without output (a crash, an abort).
+        run: ctest --test-dir build --output-on-failure || { ctest --test-dir build --rerun-failed -VV; exit 1; }
+      - name: Bundle
+        run: scripts/ci/package-macos.sh build dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: qwertyengine-macos
+          path: dist/*.app.tar.gz
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  # The NSIS installer, made on Linux from the Windows zip (unsigned here).
+  windows-installer:
+    needs: [changes, windows]
+    if: ${{ !cancelled() && needs.changes.outputs.source != 'false' && needs.windows.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install NSIS
+        run: |
+          sudo apt-get update >/dev/null
+          sudo apt-get install -y --no-install-recommends nsis >/dev/null
+      - uses: actions/download-artifact@v7
+        with:
+          name: qwertyengine-windows
+          path: zip
+      - name: Installer
+        run: scripts/ci/package-nsis.sh zip/qwertyengine-*-windows-x64.zip dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: qwertyengine-windows-installer
+          path: dist/*-setup.exe
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  # Install silently, start the installed app, uninstall, and check that the
+  # uninstaller left nothing behind.
+  windows-install:
+    needs: [changes, windows-installer]
+    if: ${{ !cancelled() && needs.changes.outputs.source != 'false' && needs.windows-installer.result == 'success' }}
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: qwertyengine-windows-installer
+          path: dist
+      - name: Install, run, uninstall
+        shell: pwsh
+        env:
+          QT_COMMAND_LINE_PARSER_NO_GUI_MESSAGE_BOXES: "1"
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = Get-ChildItem dist/*-setup.exe | Select-Object -First 1
+          $dir = Join-Path $env:RUNNER_TEMP 'QwertyEngine'
+          # /D must be the last argument and unquoted.
+          $p = Start-Process $setup.FullName -ArgumentList '/S', "/D=$dir" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "installer exit code $($p.ExitCode)" }
+          foreach ($f in 'QwertyEngine.exe', 'Uninstall.exe') {
+            if (-not (Test-Path (Join-Path $dir $f))) { throw "no $f after install" }
+          }
+          $key = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\QwertyEngine'
+          if (-not (Test-Path $key)) { throw 'no Apps & features entry' }
+          $p = Start-Process (Join-Path $dir 'QwertyEngine.exe') -ArgumentList '--version' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "QwertyEngine.exe --version exit code $($p.ExitCode)" }
+          # _?= runs the uninstaller in place, so -Wait waits for it.
+          $p = Start-Process (Join-Path $dir 'Uninstall.exe') -ArgumentList '/S', "_?=$dir" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "uninstaller exit code $($p.ExitCode)" }
+          # With _?= the uninstaller can't delete itself or the folder; anything else is a leftover.
+          $left = Get-ChildItem -Recurse -File $dir | Where-Object Name -ne 'Uninstall.exe'
+          if ($left) { $left | ForEach-Object FullName; throw 'files left after uninstall' }
+          if (Test-Path $key) { throw 'Apps & features entry left after uninstall' }
