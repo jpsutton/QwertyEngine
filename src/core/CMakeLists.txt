@@ -21,6 +21,12 @@ qt_add_library(qwertyengine_core STATIC
     shell/ScreenScript.cpp
     shell/Shell.cpp
     shell/Text.cpp
+    lessons/Course.cpp
+    lessons/Curriculum.cpp
+    lessons/KeyAnalysis.cpp
+    lessons/KeyMap.cpp
+    lessons/KeyMapData.cpp
+    lessons/TextGen.cpp
     res/Crc32.cpp
     users/Archive.cpp
     users/UserRecord.cpp
