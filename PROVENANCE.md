@@ -7,9 +7,22 @@ that depends on one. See [docs/clean-room.md](docs/clean-room.md).
 
 | # | File | Received | From | Notes |
 | --- | --- | --- | --- | --- |
+| 1 | `spec/00-overview.md` | 2026-12-15 | dirty-side session 438b6248 | sha256 `0c8ff66b1a852415…`, verified against the sender's hash |
+| 2 | `spec/01-containers-and-formats.md` | 2026-12-15 | dirty-side session 438b6248 | sha256 `2cc9e9b2e7a8ac82…`, verified against the sender's hash |
+| 3 | `spec/02-resource-catalog.md` | 2026-12-15 | dirty-side session 438b6248 | sha256 `0d8a5024424509a4…`, verified against the sender's hash |
+| 4 | `spec/02-resource-catalog.tsv` | 2026-12-15 | dirty-side session 438b6248 | sha256 `6760c7eff3108e14…`, verified against the sender's hash |
+| 5 | `spec/03-ui-framework-and-scripts.md` | 2026-12-15 | dirty-side session 438b6248 | sha256 `6d3757c956a9d501…`, verified against the sender's hash |
+| 6 | `spec/04-lessons-and-typing-engine.md` | 2026-12-15 | dirty-side session 438b6248 | sha256 `534a007d1aaeb116…`, verified against the sender's hash |
+| 7 | `spec/05-users-settings-progress.md` | 2026-12-15 | dirty-side session 438b6248 | sha256 `60bcd04138f17b8c…`, verified against the sender's hash |
+| 8 | `spec/06-games-part1.md` | 2026-12-15 | dirty-side session 438b6248 | sha256 `0f176cc4bcf84d09…`, verified against the sender's hash |
+| 9 | `spec/06-games-part2.md` | 2026-12-15 | dirty-side session 438b6248 | sha256 `c14bd10be4f61f35…`, verified against the sender's hash |
+| 10 | `spec/07-audio-video-rendering.md` | 2026-12-15 | dirty-side session 438b6248 | sha256 `c674315ad7e7a2a9…`, verified against the sender's hash |
+| 11 | `spec/08-hub-screens.md` | 2026-12-15 | dirty-side session 438b6248 | sha256 `0f4db7f03971a1f6…`, verified against the sender's hash |
+| 12 | `spec/99-open-questions.md` | 2026-12-15 | dirty-side session 438b6248 | sha256 `ed12fef0d439f093…`, verified against the sender's hash |
 
 ## Design decisions
 
 | Date | Decision | Based on |
 | --- | --- | --- |
 | 2026-12-15 | Engine in Qt 6 and C++20; courseware is loaded at run time from the user's own install, never shipped | Project setup, no specification |
+| 2026-12-15 | Spec set accepted. Behaviour-level pseudocode in `04` and `05` (written by the dirty side) is used as an algorithm description; no code, disassembly or asset data found by scan | Specs 04, 05 |
