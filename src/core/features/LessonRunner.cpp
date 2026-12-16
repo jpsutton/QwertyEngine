@@ -115,6 +115,11 @@ void LessonRunner::begin(LessonItem &item, const Options &options)
         m_pie->setVisible(true);
     }
     m_running = true;
+    m_cue = -1;
+    if (!item.cues.isEmpty() && (item.flag(6) || item.dictationLetter > 0)) {
+        m_cue = 0;
+        playCue();
+    }
     updateDisplay();
     updateHands();
     updateCountdown();
@@ -305,7 +310,9 @@ bool LessonRunner::keyPress(QKeyEvent *e)
     if (e->key() == Qt::Key_Escape)
         return false; // pause is handled by the screen
     if (e->modifiers() & (Qt::AltModifier | Qt::ControlModifier)) {
-        return true; // Alt and Ctrl combinations are ignored (Ctrl+R replays a dictation cue)
+        if ((e->modifiers() & Qt::ControlModifier) && e->key() == Qt::Key_R)
+            playCue();
+        return true; // other Alt and Ctrl combinations are ignored
     }
     ushort k = 0;
     if (e->key() == Qt::Key_Backspace)
@@ -331,6 +338,7 @@ bool LessonRunner::keyPress(QKeyEvent *e)
     updateDisplay();
     updateHands();
     updatePie();
+    advanceCue();
     if (m_speedGauge && m_item->windowType >= 2)
         showSpeedCounter(liveAdjustedSpeed());
     updateCountdown();
@@ -343,6 +351,35 @@ bool LessonRunner::keyPress(QKeyEvent *e)
     else if (out.end == TypingSession::End::TooManyErrors)
         finish(LessonResult::End::TooManyErrors);
     return true;
+}
+
+void LessonRunner::playCue()
+{
+    if (!m_item || m_cue < 0 || m_cue >= m_item->cues.size())
+        return;
+    // Sound.res base id per dictation letter n (spec 04 §5.5); only the first cue's name selects it.
+    static const int bases[10] = {3402, 3538, 3419, 3430, 3443, 3455, 3467, 3488, 3501, 3520};
+    int letter = m_item->dictationLetter;
+    if (letter < 1) {
+        const QString name = m_item->cues.first().name; // DICTn.WAm
+        const int at = name.indexOf(QStringLiteral("DICT"), 0, Qt::CaseInsensitive);
+        if (at >= 0)
+            letter = name.mid(at + 4).toInt();
+    }
+    if (letter < 1 || letter > 10)
+        return;
+    m_shell.playVoiceId(bases[letter - 1] + m_cue);
+}
+
+void LessonRunner::advanceCue()
+{
+    if (!m_item || m_item->cues.isEmpty())
+        return;
+    const int pos = m_typing.position();
+    while (m_cue + 1 < m_item->cues.size() && pos >= m_item->cues[m_cue + 1].position) {
+        ++m_cue;
+        playCue();
+    }
 }
 
 void LessonRunner::tick()

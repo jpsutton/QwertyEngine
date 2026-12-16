@@ -140,7 +140,8 @@ public:
                 openCustomDialog(shell(), false, [this](const LessonRecord &r) { playChosen(r, false); });
             break;
         case 1161:
-            break; // repeat audio: dictation clips
+            m_runner.replayCue(); // repeat audio: the current dictation clip
+            break;
         default:
             break;
         }
