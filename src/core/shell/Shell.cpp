@@ -676,6 +676,8 @@ void Shell::buildExtension(const ScreenScript &s, bool chainedFromScreen)
         runAction(s.feature);
         return;
     }
+    if (m_movie && !m_movie->playing())
+        m_movie.reset(); // a held last movie frame goes when a new script loads (REPLAY, START OVER)
     // Spec 03 §5.3: the Mavis-says / help boards are kept while the "layered" flag left by the
     // previous script is set; the script's own SIZE line then sets or clears it.
     (void)chainedFromScreen;

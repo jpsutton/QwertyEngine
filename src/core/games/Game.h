@@ -167,6 +167,9 @@ protected:
     void stopTimer();
     // The MM:SS display of the countdown timer (spec 06p1 §1.3), drawn while a time limit runs.
     void showCountdown(const QPoint &pos, const QColor &foreground, const QColor &background);
+    // The same, with colours taken from screen palette entries (resolved at every draw).
+    void showCountdown(const QPoint &pos, int foregroundIndex, int backgroundIndex);
+    void hideCountdown();
     int remainingSeconds() const { return m_remaining; }
     void forceEnd(int outcome);
     void showEndDialog(const QString &text);
@@ -196,7 +199,7 @@ private:
     QTimer m_updateTimer, m_secondTimer, m_introTimer;
     bool m_running = false, m_paused = false;
     int m_outcome = 0;
-    int m_remaining = -1;
+    int m_remaining = -1, m_pendingSeconds = 0, m_cdFgIdx = -1, m_cdBgIdx = -1;
     bool m_countdown = false;
     qint64 m_caretToggle = 0;
     bool m_caretState = true;

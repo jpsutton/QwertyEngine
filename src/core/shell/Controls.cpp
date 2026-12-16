@@ -225,10 +225,10 @@ bool ListBox::mousePress(const QPoint &p, Qt::MouseButton b, qint64 nowMs)
         const bool double_ = row == m_lastClickRow && nowMs - m_lastClick <= 500;
         m_lastClick = nowMs;
         m_lastClickRow = row;
-        const bool changed = row != m_current;
         m_current = row;
         redraw();
-        if (changed && onSelectionChanged)
+        // A click selects even the row that is already selected (Practice shows the item name then).
+        if (onSelectionChanged)
             onSelectionChanged();
         if (double_ && onActivated)
             onActivated();
