@@ -663,6 +663,7 @@ void Shell::buildScreen(const ScreenScript &s)
         const Bitmap bg = m_assets.mavis(s.backgroundId);
         if (!bg.isNull()) {
             m_background = makeBackground(bg.image);
+            m_scriptBackground = true;
             m_background->z = 0;
             m_stage.setPalette(paletteOf(bg.image)); // the background's palette becomes the screen palette
             m_stage.add(m_background);
@@ -868,6 +869,7 @@ void Shell::setBackground(int mavisBitmapId)
     if (bg.isNull())
         return;
     m_background = makeBackground(bg.image);
+    m_scriptBackground = false;
     m_background->z = 0;
     m_stage.setPalette(paletteOf(bg.image));
     m_stage.add(m_background);
@@ -1157,7 +1159,7 @@ void Shell::mouseMove(const QPoint &p)
         if (!sp->visible || !sp->rect().contains(p))
             continue;
         if (sp->opaque && sp->z == 0)
-            continue; // screen backgrounds do not count
+            continue; // screen backgrounds do not count for the hover of buttons
         bool popup = false;
         for (const auto &hot : m_hots)
             popup |= hot->popup.get() == sp;
@@ -1176,8 +1178,10 @@ void Shell::mouseMove(const QPoint &p)
         anyObject = true; // a sprite that is not a button
         break;
     }
+    // A script's BACKGROUND picture is a stage object (spec 03 §8.4): an open sub-menu stays open over it.
+    const bool overScriptBackground = m_scriptBackground && m_background && m_background->visible && m_background->rect().contains(p);
     if (!anyObject) {
-        if (m_openMenu)
+        if (m_openMenu && !overScriptBackground)
             closeMenu();
         if (m_hovered) {
             leaveHot(m_hovered);

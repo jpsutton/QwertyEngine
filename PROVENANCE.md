@@ -56,6 +56,11 @@ that depends on one. See [docs/clean-room.md](docs/clean-room.md).
 | 47 | `spec/06-games-part1-4.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `52d042aeda149570…`; replaces spec 06p1-3: game result char/time rules, caret under boxes |
 | 48 | `spec/06-games-part2-6.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `de84b307bb9c2a28…`; replaces spec 06p2-5: Penguin end box timing and dive, speed rule, FOA rhythm example |
 | 49 | `spec/08-hub-screens-4.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `cfd435976e44fbd0…`; replaces spec 08-3: Start Lesson focus paths, pause box focus |
+| 50 | `spec/03-ui-framework-and-scripts-7.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `298b7fa365c5b6d4…`; replaces spec 03-6: sub-menu over BACKGROUND/SMACKER hit-test |
+| 51 | `spec/04-lessons-and-typing-engine-9.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `372518a1e0652d7a…`; replaces spec 04-8: Check-Out timestamps, caret on focus, dictation and hidden-text hands, clock start on any char |
+| 52 | `spec/05-users-settings-progress-8.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `7cf84335309316e2…`; replaces spec 05-7: user state after registration, Check-Out course, Other Text pointer, Over Time 0 label |
+| 53 | `spec/06-games-part1-5.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `a953b760a71863e0…`; replaces spec 06p1-4: forced 10-key switch keeps the course, next item spawns at once |
+| 54 | `spec/08-hub-screens-5.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `f640c2a12274dac0…`; replaces spec 08-4: Start focus rule, tour rows take focus, user state |
 
 ## Design decisions
 

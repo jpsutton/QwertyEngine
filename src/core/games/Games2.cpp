@@ -21,14 +21,22 @@ public:
     void start() override
     {
         // 10-key mode is forced while the game runs (spec 06p1 §4.1).
-        m_savedMode = shell().session()->user().settings.typingMode;
-        shell().session()->user().settings.typingMode = 1;
+        // The ordinary typing-mode switch: set the mode and re-initialise the course without resetting it,
+        // remembering placementPending (spec 06p1 §4.1); chapter/sub of either mode stay as they are.
+        Session &se = *shell().session();
+        m_savedMode = se.user().settings.typingMode;
+        m_savedPlacement = se.course().placementPending();
+        se.user().settings.typingMode = 1;
+        se.course().initialise();
         GameBase::start();
     }
 
     void shutdown() override
     {
-        shell().session()->user().settings.typingMode = m_savedMode;
+        Session &se = *shell().session();
+        se.user().settings.typingMode = m_savedMode;
+        se.course().initialise();
+        se.course().setPlacementPending(m_savedPlacement);
         delete m_box;
         m_box = nullptr;
         GameBase::shutdown();
@@ -258,6 +266,7 @@ private:
 
     qint64 m_caretToggle = 0, m_gapStart = 0;
     bool m_caretState = true;
+    bool m_savedPlacement = false;
     int m_savedMode = 0, m_scannerRate = 100, m_itemRate = 120, m_seconds = 5, m_last = -1, m_scanX = 380, m_left = 0, m_y = 200;
     int m_splatId = 0;
     QPoint m_splatPos;

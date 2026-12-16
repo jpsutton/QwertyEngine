@@ -298,15 +298,17 @@ private slots:
         QCOMPARE(m_shell->history(), QStringList{QStringLiteral("mvOther.fsc")});
     }
 
-    void leavingAnOpenMenuClosesIt()
+    void anOpenMenuStaysOpenOverTheScriptBackground()
     {
+        // The script's BACKGROUND picture is a non-button stage object: moving over it changes nothing
+        // (spec 03 §8.4, round-8 report MN1).
         m_shell->navigate(QStringLiteral("mvTest.fsc"));
         m_shell->mouseMove(QPoint(30, 470));
         m_shell->mousePress(QPoint(30, 470), Qt::LeftButton);
         QTest::qWait(100);
         QVERIFY(visibleSpriteAt(QPoint(0, 440)));
         m_shell->mouseMove(QPoint(400, 200));
-        QVERIFY(!visibleSpriteAt(QPoint(0, 440)));
+        QVERIFY(visibleSpriteAt(QPoint(0, 440)));
     }
 
     void pauseActionReachesTheFeature()

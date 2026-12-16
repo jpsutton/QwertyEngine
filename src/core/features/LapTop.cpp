@@ -61,7 +61,7 @@ public:
         loadDefinition();
         // Start Lesson is focused on entering a normal course lesson, but not from the placement prompt
         // or the designer (round-7 LD9b).
-        m_played = !(m_placement || sh.appMode() == 3);
+        m_played = true; // Start is focused whichever way the screen was reached (spec 08 §5.2)
         showEntryPanel();
         updateButtons(true);
         entryVoice();
@@ -428,10 +428,14 @@ private:
         // drawn unfocused (round-6 LD9).
         if (!running && m_played)
             sh.setControlFocus(12031);
-        sh.setControl(1164, running ? ButtonOp::Show : ButtonOp::Hide);
-        sh.setControl(1161, running ? ButtonOp::Hide : ButtonOp::Show);
+        // A running dictation lesson shows Repeat Audio (enabled) in the shared slot instead of Start Over.
+        const bool dictating = running && m_item.flag(6);
+        sh.setControl(1164, running && !dictating ? ButtonOp::Show : ButtonOp::Hide);
+        sh.setControl(1161, !running || dictating ? ButtonOp::Show : ButtonOp::Hide);
         if (!running)
             enable(1161, false); // nothing to repeat yet
+        else if (dictating)
+            enable(1161, true);
         (void)firstDisplay;
     }
 
@@ -466,6 +470,10 @@ private:
         if (m_state == State::Idle && (m_item.flag(6) || m_item.flag(5)) && !m_secondPress) {
             // The first press only shows Mavis' message; the second starts typing.
             m_secondPress = true;
+            // The first Start applies the "running" button states to History, Custom, Skip and Previous.
+            for (int id : {1178, 1020, 1019, 1165})
+                sh.setControl(id, ButtonOp::Disable);
+            sh.setControlFocus(12031);
             if (m_item.flag(6)) {
                 showPanel(sh.str(53));
                 sh.playVoiceId(3350 + m_session.rng().range(0, 2));
@@ -639,6 +647,8 @@ private:
             loadDefinition();
             showEntryPanel();
             updateButtons(false);
+            // The closed pause box hands the focus to the (now hidden) typing window: Start is frame 0.
+            sh.clearControlFocus();
             return;
         }
         const Evaluation e = evaluateLesson(m_session, m_item, r);

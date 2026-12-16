@@ -255,8 +255,10 @@ void LessonRunner::updateHands()
     if (!m_leftHand && !m_rightHand)
         return;
     const KeyMap &map = KeyMap::get(m_keyboard);
+    // Hidden-text lessons keep the hands at rest until the first key (posing them would reveal the text).
+    const bool rest = m_item && m_item->hiddenText && m_typing.keystrokes() == 0;
     const QChar next = m_typing.expected();
-    const int code = next.isNull() ? 0 : next.unicode();
+    const int code = (next.isNull() || rest) ? 0 : next.unicode();
     // The table value is a 0-based frame index (0 = rest); one still frame per character
     // (spec 04 §6.3). An index past the end of the FLC counts as 0.
     auto show = [&](AnimSprite *h, int frame) {
@@ -368,6 +370,8 @@ bool LessonRunner::keyPress(QKeyEvent *e)
     if (e->key() == Qt::Key_Escape)
         return false; // pause is handled by the screen
     if (e->modifiers() & (Qt::AltModifier | Qt::ControlModifier)) {
+        if (e->key() != Qt::Key_Escape && !e->text().isEmpty() && e->text()[0] != QChar(0))
+            m_typing.startClock(m_shell.now()); // Ctrl+R and friends start the clock too
         if ((e->modifiers() & Qt::ControlModifier) && e->key() == Qt::Key_R)
             playCue();
         return true; // other Alt and Ctrl combinations are ignored
@@ -380,6 +384,8 @@ bool LessonRunner::keyPress(QKeyEvent *e)
     else if (!e->text().isEmpty() && e->text()[0].isPrint())
         k = e->text()[0].unicode();
     else
+        if (e->key() == Qt::Key_Tab)
+            m_typing.startClock(m_shell.now()); // Tab counts as a first keystroke, then is dropped
         return e->key() == Qt::Key_Tab; // Tab is swallowed while typing
     const qint64 t = m_shell.now();
     const bool intro = m_item->windowType == 0;
