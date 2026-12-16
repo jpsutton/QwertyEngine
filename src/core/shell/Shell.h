@@ -167,6 +167,7 @@ public:
     TextBox *textBox(int id) const;
     EditBox *editBox(int id) const;
     void setControlFocus(int id);
+    void clearControlFocus() { focusHot(nullptr); }
     // Windows sends a synthetic pointer move when a window opens or closes under a resting pointer
     // (spec 03 §8.5): hover is re-evaluated at the last known position.
     void scheduleHoverRefresh();
@@ -298,6 +299,7 @@ private:
     // Current screen.
     QString m_screenName;
     SpritePtr m_background;
+    bool m_scriptBackground = false; // the background came from a screen script's BACKGROUND line
     std::vector<std::unique_ptr<Hot>> m_hots;     // all buttons, menu entries and controls
     std::vector<SpritePtr> m_menuSprites;         // menu bar and title bar
     ScreenScript m_menuScript;

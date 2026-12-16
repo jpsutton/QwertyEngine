@@ -86,7 +86,9 @@ bool Session::finishNewUser(const QString &fullName, QString *error)
     m_record.user.firstName = space < 0 ? name : name.left(space);
     m_record.user.lastName = space < 0 ? QString() : name.mid(space + 1);
     m_loggedIn = true;
-    return save(error);
+    const bool ok = save(error); // written with state 2 ...
+    m_record.user.state = 3;     // ... then the sign-in reloads the file: state 3 from here on (spec 05 §5.1)
+    return ok;
 }
 
 bool Session::save(QString *error)

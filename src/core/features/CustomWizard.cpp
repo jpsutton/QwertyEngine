@@ -467,6 +467,13 @@ void openCustomWizard(Shell &shell, const CustomFile *editing, std::function<voi
                 filter = QStringLiteral("Text Files (*.txt)");
             // The dialog opens in the process's current directory, i.e. the custom-lessons folder (spec 05 §6.6).
             const QString path = sh.chooseFile(sh.str(7463), filter, false, sh.session()->store().customDir());
+            // Whenever the dialog closes (pick, Cancel, rejected file) the pointer goes to the centre of the button.
+            const QPoint button = st.dlg->origin() + kPage + QPoint(73, 213);
+            struct Warp {
+                Shell &s;
+                QPoint p;
+                ~Warp() { emit s.warpCursorRequested(p); }
+            } warp{sh, button};
             if (path.isEmpty())
                 break;
             QFile f(path);

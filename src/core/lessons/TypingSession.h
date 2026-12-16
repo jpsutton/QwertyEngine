@@ -52,6 +52,8 @@ public:
 
     // Time from the first to the last keystroke, minus paused time (ms).
     quint32 elapsedMs() const;
+    // Any character message except NUL and Esc arms the clock before non-printables are dropped (spec 04 §6.6).
+    void startClock(qint64 t) { if (!m_started) { m_started = true; m_first = m_last = t; } }
     // Milliseconds from the first keystroke up to time `t` (0 before the first key).
     quint32 elapsedAt(qint64 t) const { return m_started && t > m_first ? quint32(t - m_first) : 0; }
     // The pause moved both times forward (spec 04 §10.2).
