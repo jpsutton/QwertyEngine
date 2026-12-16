@@ -3,6 +3,7 @@
 #include "features/Ergonomics.h"
 
 #include "session/Session.h"
+#include "shell/AviPlayer.h"
 #include "shell/Dialog.h"
 #include "shell/Shell.h"
 #include "shell/Text.h"
@@ -61,6 +62,7 @@ struct State {
     int rating[14];
     int flip[14];
     QSet<int> spoken[2];
+    std::unique_ptr<AviPlayer> video;
 };
 
 QImage ctrlImage(Shell &sh, int id)
@@ -196,6 +198,8 @@ void openErgonomics(Shell &shell)
 
     auto close = [s]() {
         Shell &sh = *s->shell;
+        if (s->video)
+            s->video->stop();
         ErgoInfo &e = sh.session()->user().ergo;
         for (int q = 0; q < 14; ++q)
             e.items[size_t(q)].rating = quint8(s->rating[q]);
@@ -237,7 +241,18 @@ void openErgonomics(Shell &shell)
             showPage(s);
             break;
         case 12553: {
-            // The body-position videos belong to the video work (spec 07 §3).
+            // BODYnn.AVI for the question (spec 05 §8), shown over the board until it ends or a click.
+            const int n = videoFor(st.i);
+            if (!n || !AviPlayer::available())
+                break;
+            if (!st.video) {
+                st.video = std::make_unique<AviPlayer>(st.shell->stage());
+                st.video->setZ(1100);
+                st.video->onFinished = [s](bool) { s->video->stop(); };
+            }
+            const QString path = st.shell->install().aviFile(QStringLiteral("BODY%1.AVI").arg(n, 2, 10, QLatin1Char('0')));
+            if (!path.isEmpty())
+                st.video->play(path, QPoint(160, 80));
             break;
         }
         case 2202:
@@ -249,6 +264,10 @@ void openErgonomics(Shell &shell)
     });
     d->pressHook = [s](const QPoint &p, Qt::MouseButton b) {
         State &st = *s;
+        if (st.video && st.video->playing()) {
+            st.video->stop(); // a click ends the video
+            return true;
+        }
         if (b != Qt::LeftButton || st.page != Checklist || st.i < 1 || st.i > 12)
             return false;
         static const QRect hits[3] = {QRect(QPoint(30, 140), QPoint(115, 215)), QRect(QPoint(120, 140), QPoint(200, 215)),

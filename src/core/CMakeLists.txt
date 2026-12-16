@@ -10,6 +10,7 @@ qt_add_library(qwertyengine_core STATIC
     audio/MiniaudioImpl.cpp
     audio/PcmClip.cpp
     features/Areas.cpp
+    features/Credits.cpp
     features/CustomWizard.cpp
     features/Designer.cpp
     features/Ergonomics.cpp
@@ -21,6 +22,7 @@ qt_add_library(qwertyengine_core STATIC
     features/Progress.cpp
     features/Registration.cpp
     features/Settings.cpp
+    features/Vcr.cpp
     features/TypingWindow.cpp
     games/Game.cpp
     games/Games1.cpp
@@ -34,6 +36,7 @@ qt_add_library(qwertyengine_core STATIC
     gfx/Stage.cpp
     session/Session.cpp
     shell/Assets.cpp
+    shell/AviPlayer.cpp
     shell/Controls.cpp
     shell/Dialog.cpp
     shell/Feature.cpp
@@ -72,6 +75,10 @@ target_include_directories(qwertyengine_core PUBLIC
     "${CMAKE_CURRENT_BINARY_DIR}"
 )
 target_link_libraries(qwertyengine_core PUBLIC Qt6::Core Qt6::Gui)
+if(TARGET Qt6::Multimedia)
+    target_link_libraries(qwertyengine_core PUBLIC Qt6::Multimedia)
+    target_compile_definitions(qwertyengine_core PUBLIC QE_HAVE_MULTIMEDIA)
+endif()
 
 # miniaudio (third_party/miniaudio, public domain / MIT-0): decoding and playback.
 target_include_directories(qwertyengine_core SYSTEM PUBLIC "${PROJECT_SOURCE_DIR}/third_party/miniaudio")
