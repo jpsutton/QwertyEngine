@@ -137,6 +137,9 @@ public:
     // Current screen: name of the SCREEN or TRANSITION script (e.g. "MAIN").
     const QString &screenName() const { return m_screenName; }
     const QStringList &history() const { return m_history; }
+    // The script loaded before the current one (the original keeps an unbounded list of every
+    // screen script it loaded, separate from the click history), or empty.
+    QString screenBefore() const { return m_loadedScripts.size() >= 2 ? m_loadedScripts[m_loadedScripts.size() - 2] : QString(); }
     QString currentHistoryEntry() const { return m_history.isEmpty() ? QString() : m_history.last(); }
     int appMode() const { return m_appMode; }
     void setAppMode(int mode) { m_appMode = mode; }
@@ -300,6 +303,7 @@ private:
     bool m_featurePartScreen = false;
     QStringList m_history;
     QStringList m_visited;
+    QStringList m_loadedScripts;
     Hot *m_focusControl = nullptr; // the control-panel button that last had the pointer
     int m_appMode = 0;
     int m_helpStringId = 0;

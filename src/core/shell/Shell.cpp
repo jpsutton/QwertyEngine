@@ -342,9 +342,11 @@ bool Shell::loadScript(const QString &fileName, bool chainedFromScreen)
         return false;
     switch (s.type) {
     case ScreenScript::Type::Screen:
+        m_loadedScripts.append(fileName);
         buildScreen(s);
         return true;
     case ScreenScript::Type::Transition:
+        m_loadedScripts.append(fileName);
         buildTransition(s);
         return true;
     case ScreenScript::Type::Extension:

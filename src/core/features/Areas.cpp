@@ -53,8 +53,8 @@ SpritePtr drawKeyboardPicture(Shell &sh, Session &session, int mode = -1)
 // Leave an area: back to the screen loaded before it (the classroom when unknown).
 void leaveArea(Shell &sh)
 {
-    const QStringList &h = sh.history();
-    sh.navigate(h.size() >= 2 ? h[h.size() - 2] : QStringLiteral("mvClsRm.fsc"));
+    const QString before = sh.screenBefore();
+    sh.navigate(before.isEmpty() ? QStringLiteral("mvClsRm.fsc") : before);
 }
 
 // Spec 04 §5.6: keep what can be typed, trim, a trailing '@' becomes CR.

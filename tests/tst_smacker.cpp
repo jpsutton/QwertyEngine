@@ -38,11 +38,13 @@ QByteArray makeMovie(const QByteArray &pcm)
     tree.put(0, 1);
     tree.put(0, 1);
     tree.put(0, 1);
-    tree.put(1, 1);
-    tree.put(0, 1);        // low byte tree: a leaf ...
+    tree.put(1, 1);        // the type tree is present
+    tree.put(1, 1);        // the low byte tree is present
+    tree.put(0, 1);        // its root is a leaf ...
     tree.put(0x0F, 8);     // ... with the value 0x0F
-    tree.put(0, 1);        // skipped bit
-    tree.put(0, 1);        // high byte tree: a leaf ...
+    tree.put(0, 1);        // closing bit
+    tree.put(1, 1);        // the high byte tree is present
+    tree.put(0, 1);        // its root is a leaf ...
     tree.put(0x09, 8);     // ... with 0x09
     tree.put(0, 1);
     for (int i = 0; i < 3; ++i)

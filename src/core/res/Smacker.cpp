@@ -136,11 +136,17 @@ bool SmackerFile::open(const QByteArray &data, QString *error)
         if (!br.bit())
             continue; // tree not present
         bt.present = true;
+        // Each of the two byte trees has its own presence bit and a closing 0 bit; an absent
+        // tree always decodes to 0 without using bits.
         SmallTree lo, hi;
-        lo.build(br, 0);
-        br.bit();
-        hi.build(br, 0);
-        br.bit();
+        if (br.bit()) {
+            lo.build(br, 0);
+            br.bit();
+        }
+        if (br.bit()) {
+            hi.build(br, 0);
+            br.bit();
+        }
         if (!lo.ok || !hi.ok)
             return fail(QStringLiteral("bad Smacker tree"));
         int esc[3];

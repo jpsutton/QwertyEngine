@@ -13,8 +13,6 @@ namespace qe {
 
 namespace {
 
-bool g_disclaimerAccepted = false;
-
 struct Row {
     QString title;
     bool category = false;
@@ -283,18 +281,7 @@ Feature *createVcr(Shell &shell) { return new Vcr(shell); }
 
 void registerVcrAction(Shell &shell)
 {
-    shell.registerAction(QStringLiteral("Disclaimer"), [](Shell &s) {
-        if (g_disclaimerAccepted) {
-            s.navigate(QStringLiteral("mvVCR.fsc"));
-            return;
-        }
-        s.showMessage(s.str(65), {1, 2}, [&s](int id) {
-            if (id != 1)
-                return;
-            g_disclaimerAccepted = true;
-            s.navigate(QStringLiteral("mvVCR.fsc"));
-        });
-    });
+    // The Disclaimer action itself is run by the shell (spec 03 §9.6).
     shell.registerFeature(QStringLiteral("VCR"), [](Shell &s) { return createVcr(s); });
 }
 
