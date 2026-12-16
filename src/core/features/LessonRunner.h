@@ -44,7 +44,7 @@ public:
     // Remove everything the runner shows.
     void clear();
     // See LessonRunner::finishDisplay: keep the meters and hands, drop the typing window.
-    void finishDisplay(bool resetHands, bool fullPie = false);
+    void finishDisplay(bool resetHands, bool fullPie = false, bool keepWindow = false); // keepWindow: the designer's Yes/No box opens over the window
     bool running() const { return m_running; }
 
     // Keyboard input from the shell; returns true when the key was used.

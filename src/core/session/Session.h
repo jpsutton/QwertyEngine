@@ -82,6 +82,8 @@ private:
     std::unique_ptr<Course> m_course;
     std::array<KeyStats, 2> m_keyStats;
     bool m_loggedIn = false;
+    // The program-wide savedQuizSub pair (spec 05 §3.2): a new user inherits the previous user's value.
+    quint16 m_carryQuizSub[2] = {0, 0};
 };
 
 } // namespace qe

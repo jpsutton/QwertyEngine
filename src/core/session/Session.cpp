@@ -44,6 +44,8 @@ bool Session::login(const QString &fullName, QString *error)
         return false;
     r.user.state = 3; // loaded from disk
     setRecord(r);
+    for (int m = 0; m < 2; ++m)
+        m_carryQuizSub[m] = m_record.script.mode[size_t(m)].savedQuizSub;
     // Course initialisation (spec 05 §3.2): placement pending iff chapter and level are 0.
     m_course->initialise();
     return true;
@@ -62,6 +64,8 @@ void Session::beginNewUser()
         u.accuracyGoal = 90;
         u.knownKeys = 0;
     }
+    for (int m = 0; m < 2; ++m)
+        r.script.mode[size_t(m)].savedQuizSub = m_carryQuizSub[m]; // left over from the previous user
     r.settings.musicFile = m_install.ini().value(QStringLiteral("BackgroundMusic"), QStringLiteral("file"), QStringLiteral("Easy.wav"));
     if (!m_install.digitalAudio()) {
         r.settings.soundEffects = 1;
@@ -93,6 +97,8 @@ bool Session::save(QString *error)
         s.keyProficiency = m_keyStats[size_t(m)].persistent;
         s.keyAnalysisCount = quint16(m_keyStats[size_t(m)].persistentCount);
     }
+    for (int m = 0; m < 2; ++m)
+        m_carryQuizSub[m] = m_record.script.mode[size_t(m)].savedQuizSub;
     return m_store.save(m_record, error);
 }
 

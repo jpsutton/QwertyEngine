@@ -318,7 +318,6 @@ void showPage(const std::shared_ptr<W> &sp, std::shared_ptr<Pages> pages)
         }
         d->addButton(1184, QPoint(14, 202) + P);
         pages->hovers.push_back({QRect(14, 202, 84, 22), 7502});
-        pages->hovers.push_back({QRect(15, 40, 132, 15), 7497}); // the title edit
         w.descText = d->addText(QRect(QPoint(256, 58) + P, QSize(172, 164)), describeSource(w), font, Qt::black, Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap);
         // The help panel opens with STR 41225 and afterwards follows the mouse pointer only (spec 05 §6.6).
         w.helpText = d->addText(QRect(QPoint(32, 277) + P, QSize(428, 55)), sh.str(41225), font, Qt::black, Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap);
@@ -547,6 +546,9 @@ void openCustomWizard(Shell &shell, const CustomFile *editing, std::function<voi
         static const int defaultHelp[4] = {0, 7503, 7505, 7504}; // page 0 shows nothing off a control
         int help = defaultHelp[st.page];
         const QPoint rel = p - kPage - st.dlg->origin();
+        // The title edit is a plain system edit: it reports no hover, the panel stays as it is.
+        if (st.page == 0 && QRect(15, 40, 132, 15).contains(rel))
+            return false;
         for (const auto &h : pages->hovers)
             if (h.first.contains(rel))
                 help = h.second;

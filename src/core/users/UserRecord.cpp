@@ -275,8 +275,8 @@ QByteArray writeUserRecord(const UserRecord &rec)
     writeStats(w, rec.stats);
     w.objectHeader(QStringLiteral("CErgonomicsSettings"), 50);
     for (const ErgoItem &e : rec.ergo.items) {
+        w.u8(e.extra); // byte 0 `extra`, byte 1 `rating` (spec 05 §3.6)
         w.u8(e.rating);
-        w.u8(e.extra);
         for (quint8 s : e.slot)
             w.u8(s);
     }
@@ -313,8 +313,8 @@ bool readUserRecord(const QByteArray &data, UserRecord *out, QString *error)
         readStats(r, rec.stats);
     if (r.objectClass() == QLatin1String("CErgonomicsSettings")) {
         for (ErgoItem &e : rec.ergo.items) {
-            e.rating = r.u8();
             e.extra = r.u8();
+            e.rating = r.u8();
             for (quint8 &s : e.slot)
                 s = r.u8();
         }

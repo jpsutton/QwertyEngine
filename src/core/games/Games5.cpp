@@ -112,7 +112,7 @@ protected:
         // The altimeter and the compass are on screen from the start, before the first key (round-6 FO5).
         m_alt = add(fly(4340), GameObj::Kind::Single, 24, 100, QPoint(500, 360), true);
         m_alt->setFrame(kAltUnits / 2 + 1);
-        m_compass = add(fly(2610), GameObj::Kind::Plain, 25, 50, QPoint(20, 360), true);
+        m_compass = add(fly(2600), GameObj::Kind::Plain, 25, 50, QPoint(20, 360), true); // shown, stopped (FO5)
         m_last = now();
         rebuildStrip();
         m_secInGames = 90;
@@ -373,34 +373,39 @@ private:
         });
     }
 
-    void setSync(Sync s)
+    void setSync(Sync s, qint64 at = -1)
     {
         if (s != m_sync) {
             m_sync = s;
-            m_nextChange = m_gt;
+            m_nextChange = at >= 0 ? at : m_gt; // only a real change of state re-bases the step clock
         }
     }
 
     void flightStep(qint64 dt)
     {
-        // Missed beat.
-        if (m_warm && m_beatRunning && double(m_gt) > m_expected + kSlack) {
-            setSync(Sync::Missed);
-            m_expected = double(m_gt) + m_period;
-        }
-        // Altitude.
-        if (m_sync != Sync::None && m_gt > m_nextChange) {
-            // The half-steps are integers (spec 06p2 §4.5): NoSync is scaled by the integer multiplier 2.
-            const double d = m_sync == Sync::In ? std::trunc(-m_tune.inSync)
-                           : m_sync == Sync::Out ? std::trunc(-m_tune.outSync)
-                                                 : std::trunc(-m_tune.noSync * 2.0);
-            const double y1 = m_my + d;
-            const double y2 = qMin(y1, double(kAltLo));
-            const double y3 = y2 + d;
-            if (y3 > kAltHi && y3 < kAltLo)
-                m_my = y3;
-            m_nextChange = m_gt + 1000;
-            moveMachine();
+        // The beat clock and the altitude steps run on a 1 ms virtual tick, as the original's
+        // back-to-back updates do (spec 06p2 §4.5): a step every ~1001 ms on a fixed phase.
+        const qint64 from = qMax<qint64>(m_gt - qMin<qint64>(dt, 200) + 1, 0);
+        for (qint64 t = from; t <= m_gt; ++t) {
+            // Missed beat.
+            if (m_warm && m_beatRunning && double(t) > m_expected + kSlack) {
+                setSync(Sync::Missed, t);
+                m_expected = double(t) + m_period;
+            }
+            // Altitude: one step per update at most, no catch-up.
+            if (m_sync != Sync::None && t > m_nextChange) {
+                // The half-steps are integers: NoSync is scaled by the integer multiplier 2.
+                const double d = m_sync == Sync::In ? std::trunc(-m_tune.inSync)
+                               : m_sync == Sync::Out ? std::trunc(-m_tune.outSync)
+                                                     : std::trunc(-m_tune.noSync * 2.0);
+                const double y1 = m_my + d;
+                const double y2 = qMin(y1, double(kAltLo));
+                const double y3 = y2 + d;
+                if (y3 > kAltHi && y3 < kAltLo)
+                    m_my = y3;
+                m_nextChange = t + 1000;
+                moveMachine();
+            }
         }
         // Horizontal jitter on a 1 ms virtual tick.
         m_jitter += dt;
@@ -586,7 +591,13 @@ private:
             return;
         m_loseKind = kind;
         m_crashed = true;
-        m_beatRunning = false;
+        if (kind == 1) {
+            // Blown off course: both strip rows are hidden in the same step (spec 06p2 §4.8, FO7).
+            m_stripHidden = true;
+            m_strip.clear();
+        } else {
+            m_beatRunning = false; // the altitude crash keeps the strip, frozen
+        }
         forceEnd(4);
     }
 
