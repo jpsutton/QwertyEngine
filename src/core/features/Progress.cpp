@@ -90,7 +90,7 @@ QImage drawChart(const QSize &size, int axisX, int top, int base, const QVector<
         if (!(framed && v == 0))
             p.drawLine(axisX - 3, y, axisX, y);
         p.setPen(Qt::black);
-        p.drawText(QRect(0, y - 6, axisX - (framed ? 5 : 6), 12), Qt::AlignRight | Qt::AlignVCenter, QString::number(v));
+        p.drawText(QRect(0, y - 6, axisX - 5, 12), Qt::AlignRight | Qt::AlignVCenter, QString::number(v));
     }
     for (int i = 0; i < barGroups.size(); ++i) {
         const double cx = firstCentre + i * pitch;

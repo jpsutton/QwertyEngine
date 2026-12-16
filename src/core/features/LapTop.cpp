@@ -474,6 +474,7 @@ private:
             for (int id : {1178, 1020, 1019, 1165})
                 sh.setControl(id, ButtonOp::Disable);
             sh.setControlFocus(12031);
+            m_runner.showRestHands(m_item);
             if (m_item.flag(6)) {
                 showPanel(sh.str(53));
                 sh.playVoiceId(3350 + m_session.rng().range(0, 2));

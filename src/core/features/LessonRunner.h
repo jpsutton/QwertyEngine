@@ -43,6 +43,8 @@ public:
     void begin(LessonItem &item, const Options &options);
     // Remove everything the runner shows.
     void clear();
+    // Guide hands at rest on the keyboard, before any typing begins (dictation waiting for the second Start).
+    void showRestHands(const LessonItem &item);
     // See LessonRunner::finishDisplay: keep the meters and hands, drop the typing window.
     void finishDisplay(bool resetHands, bool fullPie = false, bool keepWindow = false); // keepWindow: the designer's Yes/No box opens over the window
     bool running() const { return m_running; }
@@ -78,6 +80,7 @@ public:
     void showSpeedCounter(int value);
 
 private:
+    void createHands(const LessonItem &item);
     void finish(LessonResult::End end);
     void updateDisplay();
     void updateHands();

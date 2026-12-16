@@ -83,6 +83,7 @@ void showPage(const std::shared_ptr<State> &sp)
     State &s = *sp;
     Shell &sh = *s.shell;
     GraphicDialog *d = s.dlg;
+    const int previouslyFocused = d->focusedButton(); // a clicked NEXT keeps the focus on the next page
     d->clearPage();
     const ErgoInfo &ergo = sh.session()->user().ergo;
 
@@ -152,7 +153,10 @@ void showPage(const std::shared_ptr<State> &sp)
     d->addButton(2202, QPoint(547, 403));
     d->setButtonEnabled(12554, !(checklist && i == 0));
     d->setButtonEnabled(12555, !(!checklist && i == 13));
-    d->clearFocus(); // no button is focused when a page is laid out (round-7 ER7)
+    if (previouslyFocused > 0)
+        d->setFocusButton(previouslyFocused);
+    else
+        d->clearFocus(); // nothing is focused when the window opens (round-7 ER7)
 
     // Narration: each item at most once per opening and page.
     if (sh.prefs().voice && !s.spoken[s.page].contains(i)) {

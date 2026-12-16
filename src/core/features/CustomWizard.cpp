@@ -330,7 +330,7 @@ void showPage(const std::shared_ptr<W> &sp, std::shared_ptr<Pages> pages)
         QStringList names;
         for (const Source &s : w.sources)
             names << s.name;
-        w.list = std::make_unique<ListBox>(sh.assets(), sh.stage(), 1192, QRect(QPoint(16, 117) + P + d->origin(), QSize(200, 83)), false, 20, 1003);
+        w.list = std::make_unique<ListBox>(sh.assets(), sh.stage(), 1192, QRect(QPoint(16, 116) + P + d->origin(), QSize(202, 83)), false, 20, 1003);
         w.list->setClientHeight(62); // 4 full rows and the top of the 5th (round-7 LD11)
         w.list->setItems(names);
         w.list->setCurrentRow(w.userText ? -1 : w.sourceIndex);
