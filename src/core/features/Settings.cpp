@@ -238,9 +238,9 @@ void showTab(const std::shared_ptr<State> &sp)
     s.list.reset();
 
     // Frame: tabs (Audio, User, Typing left to right), bottom buttons.
+    d->addTab(12580, QPoint(418, 5)); // creation order Typing, Audio, User: the later tab wins the 2 px overlaps
     d->addTab(12581, QPoint(217, 5));
     d->addTab(12582, QPoint(315, 5));
-    d->addTab(12580, QPoint(418, 5));
     d->setChecked(12580, s.tab == kTyping);
     d->setChecked(12581, s.tab == kAudio);
     d->setChecked(12582, s.tab == kUser);

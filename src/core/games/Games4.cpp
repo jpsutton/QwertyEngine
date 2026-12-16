@@ -215,6 +215,7 @@ private:
         }
         m_peng = add(pg(id), kind, z, rate, pos, true);
         m_peng->setHideWhenDone(false);
+        m_penguinIsShore = id == 2394;
     }
 
     void updateVelocity()
@@ -336,8 +337,11 @@ private:
     {
         if (m_crouched || m_crouching || !m_riding)
             return;
-        const QPoint p = m_peng->bounds().topLeft() - QPoint(0, m_squawked ? 30 : 0);
+        // Spec 06p2 §3.7: the crouch appears 16 px lower while the penguin is still the shore sprite
+        // and 30 px higher after a squawk; the first crouch clears the "from shore" flag.
+        const QPoint p = m_peng->bounds().topLeft() + QPoint(0, (m_penguinIsShore ? 16 : 0) - (m_squawked ? 30 : 0));
         m_squawked = false;
+        m_fromShore = false;
         setPenguin(2395, p, GameObj::Kind::OneShot, 350, 100);
         m_peng->restart();
         m_crouching = true;
@@ -358,7 +362,12 @@ private:
         Q_UNUSED(target)
         effect(QStringLiteral("penguin.res"), QStringLiteral("PGPJUMP"));
         const QPoint p = m_peng->bounds().topLeft();
-        if (m_crouched && m_peng && m_peng->frame() >= 3) {
+        if (!fromBerg) {
+            // The first boarding: the shore sprite itself plays the leap from frame 0 (it is moved by
+            // the jump tracking) and the "from shore" flag is set.
+            m_peng->restart();
+            m_fromShore = true;
+        } else if (m_crouched && m_peng && m_peng->frame() >= 3) {
             // continue from the crouch pose
             m_peng->start();
         } else {
@@ -367,7 +376,6 @@ private:
         }
         m_crouched = m_crouching = false;
         m_jumpPos = QPointF(p);
-        m_jumpFromBerg = fromBerg;
         m_jumping = true;
         m_riding = false;
         m_typingOn = false;
@@ -388,7 +396,7 @@ private:
             f = qAbs(int(b.plate->vx()) / 100) + 0.15;
         const double bx = b.plate->x(), by = b.plate->y();
         double dy = by - m_jumpPos.y() - 145;
-        if (m_jumpFromBerg && n - frame <= 10)
+        if (m_fromShore && n - frame <= 10)
             dy -= 16;
         m_jumpPos.rx() += int((bx - m_jumpPos.x()) * f);
         m_jumpPos.ry() += int(dy * f);
@@ -508,7 +516,7 @@ private:
     std::vector<Berg> m_bergs;
     int m_nextWord = 0, m_lastSpawned = -1, m_cur = -1, m_laneA = 0, m_laneB = 0;
     int m_wordTyped = 0;
-    bool m_boarded = false, m_typingOn = false, m_riding = false, m_jumping = false, m_landed = false, m_jumpFromBerg = false;
+    bool m_boarded = false, m_typingOn = false, m_riding = false, m_jumping = false, m_landed = false, m_fromShore = false, m_penguinIsShore = true;
     bool m_crouching = false, m_crouched = false, m_squawked = false;
     bool m_crashed = false, m_ending = false;
     QPointF m_jumpPos;

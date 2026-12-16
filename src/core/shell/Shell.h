@@ -301,6 +301,7 @@ private:
     std::unique_ptr<Feature> m_feature;
     QString m_featureName;
     bool m_featurePartScreen = false;
+    bool m_layered = false; // spec 03 §5.3 "layered" flag for EXTENSION scripts
     QStringList m_history;
     QStringList m_visited;
     QStringList m_loadedScripts;
