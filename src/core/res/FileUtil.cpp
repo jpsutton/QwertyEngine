@@ -13,19 +13,18 @@ QString resolveCaseInsensitive(const QString &base, const QString &relative)
     for (const QString &part : parts) {
         if (part == QLatin1String("."))
             continue;
-        const QString direct = current + QLatin1Char('/') + part;
-        if (QFileInfo::exists(direct)) {
-            current = direct;
-            continue;
-        }
+        // Look the name up in the directory listing, so that the result carries the spelling on
+        // disk even on a case-insensitive file system (where an exists() check would accept any case).
         const QDir dir(current);
         QString found;
         const QStringList names = dir.entryList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden);
         for (const QString &name : names) {
-            if (name.compare(part, Qt::CaseInsensitive) == 0) {
+            if (name == part) {
                 found = name;
                 break;
             }
+            if (found.isEmpty() && name.compare(part, Qt::CaseInsensitive) == 0)
+                found = name;
         }
         if (found.isEmpty())
             return QString();

@@ -81,7 +81,7 @@ private:
         const QByteArray data = f.readAll();
         if (data.size() < 14)
             return nullptr;
-        const Bitmap bm = dibToBitmap(QByteArrayView(data).mid(14));
+        const Bitmap bm = dibToBitmap(QByteArrayView(data.constData() + 14, data.size() - 14));
         if (bm.isNull())
             return nullptr;
         SpritePtr s = makeBitmapSprite(bm, shell().stage().palette());

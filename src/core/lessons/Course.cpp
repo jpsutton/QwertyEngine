@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "lessons/Course.h"
 
+#include <algorithm>
+
 #include "lessons/TextGen.h"
 
 #include <QRegularExpression>
@@ -87,7 +89,7 @@ void Course::setLevel(int level)
     if (mu().level == level)
         return;
     mu().level = quint16(level);
-    mu().knownKeys = quint16((mode() ? tenKey : typing)[level]);
+    mu().knownKeys = quint16(mode() ? tenKey[level] : typing[level]);
 }
 
 void Course::enterLesson(const CurriculumRecord &lesson)
@@ -232,7 +234,8 @@ void Course::applyPlacement(int resultIndex)
                                   {11, 'Y', 30, 1}, {13, '!', 30, 1}, {14, '3', 30, 1}, {25, '/', 40, 2}};
     static const Row tenKey[8] = {{1, '6', 100, 0}, {2, '9', 100, 0}, {3, '3', 20, 0},  {5, '.', 150, 1},
                                   {6, '.', 200, 2}, {6, '.', 200, 2}, {6, '.', 200, 2}, {6, '.', 200, 2}};
-    const Row &r = (mode() ? tenKey : typing)[qBound(0, resultIndex, 7)];
+    const int index = std::clamp(resultIndex, 0, 7);
+    const Row r = mode() ? tenKey[index] : typing[index];
     ModeScript &s = script();
     s.chapter = quint16(r.chapter);
     s.sub = 0;
