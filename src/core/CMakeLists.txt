@@ -16,6 +16,8 @@ qt_add_library(qwertyengine_core STATIC
     features/Registration.cpp
     features/TypingWindow.cpp
     games/Game.cpp
+    games/Games1.cpp
+    games/Games2.cpp
     gfx/AnimSprite.cpp
     gfx/Palette.cpp
     gfx/Sprite.cpp

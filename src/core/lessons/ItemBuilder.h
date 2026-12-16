@@ -31,6 +31,7 @@ struct LessonItem {
     bool flag(int i) const { return rec.definitionFlags[size_t(i)] != 0; }
     void setFlag(int i, bool v) { rec.definitionFlags[size_t(i)] = v ? 1 : 0; }
     bool option(int i) const { return rec.optionFlags[size_t(i)] != 0; }
+    void setOption(int i, bool v) { rec.optionFlags[size_t(i)] = v ? 1 : 0; }
     bool isCustom() const { return flag(19); }
     bool isReplay() const { return flag(20); }
 };
