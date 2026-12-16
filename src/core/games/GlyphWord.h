@@ -14,10 +14,13 @@ namespace qe {
 class GlyphWord
 {
 public:
-    GlyphWord(Shell &shell, const QString &container, int base, const QString &word, const QPoint &pos, int boxWidth, int spacing, int z)
+    // `margin` is subtracted from the box width before centring; `dropUpper` drops the first glyph
+    // 5 px when it is an upper-case letter (Penguin Crossing, spec 06p2 §2).
+    GlyphWord(Shell &shell, const QString &container, int base, const QString &word, const QPoint &pos, int boxWidth, int spacing, int z,
+              int margin = 0, bool dropUpper = false)
         : m_shell(shell), m_container(container), m_base(base), m_word(word), m_spacing(spacing), m_z(z)
     {
-        layout(pos, boxWidth);
+        layout(pos, boxWidth, margin, dropUpper);
     }
 
     void setTyped(int count)
@@ -54,7 +57,7 @@ private:
         m_glyphs[size_t(i)]->setVisible(true);
     }
 
-    void layout(const QPoint &pos, int boxWidth)
+    void layout(const QPoint &pos, int boxWidth, int margin, bool dropUpper)
     {
         m_origin = pos;
         std::vector<QByteArray> data;
@@ -70,9 +73,12 @@ private:
         }
         width = qMax(0, width - m_spacing);
         m_width = width;
-        int x = pos.x() + qMax(0, (boxWidth - 0 - width) / 2);
+        int x = pos.x() + qMax(0, (boxWidth - margin - width) / 2);
+        bool first = true;
         for (auto &g : tmp) {
-            g->setPosition(QPoint(x, pos.y()));
+            const bool drop = first && dropUpper && m_word[0].isUpper();
+            first = false;
+            g->setPosition(QPoint(x, pos.y() + (drop ? 5 : 0)));
             g->setVisible(true);
             x += g->size().width() + m_spacing;
             m_glyphs.push_back(std::move(g));

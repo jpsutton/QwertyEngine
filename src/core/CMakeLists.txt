@@ -19,6 +19,8 @@ qt_add_library(qwertyengine_core STATIC
     games/Games1.cpp
     games/Games2.cpp
     games/Games3.cpp
+    games/Games4.cpp
+    games/Games5.cpp
     gfx/AnimSprite.cpp
     gfx/Palette.cpp
     gfx/Sprite.cpp

@@ -10,6 +10,8 @@ namespace qe {
 void registerGames1(Shell &shell);
 void registerGames2(Shell &shell);
 void registerGames3(Shell &shell);
+void registerGames4(Shell &shell);
+void registerGames5(Shell &shell);
 
 void registerFeatures(Shell &shell)
 {
@@ -17,6 +19,8 @@ void registerFeatures(Shell &shell)
     registerGames1(shell);
     registerGames2(shell);
     registerGames3(shell);
+    registerGames4(shell);
+    registerGames5(shell);
     shell.registerFeature(QStringLiteral("LapTop"), [](Shell &s) { return createLapTop(s); });
 }
 
