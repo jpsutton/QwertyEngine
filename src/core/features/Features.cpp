@@ -2,6 +2,7 @@
 #include "shell/Features.h"
 
 #include "features/Areas.h"
+#include "features/Ergonomics.h"
 #include "features/Hub.h"
 #include "features/Progress.h"
 #include "features/Settings.h"
@@ -21,6 +22,7 @@ void registerFeatures(Shell &shell)
     registerHubFeatures(shell);
     registerSettingsActions(shell);
     registerProgressActions(shell);
+    registerErgonomicsAction(shell);
     registerGames1(shell);
     registerGames2(shell);
     registerGames3(shell);
