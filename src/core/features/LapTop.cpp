@@ -91,7 +91,7 @@ public:
             }
             return m_runner.keyPress(e);
         }
-        if (m_state == State::Idle && (e->key() == Qt::Key_Return || e->key() == Qt::Key_Enter)) {
+        if (m_state == State::Idle && (e->key() == Qt::Key_Return || e->key() == Qt::Key_Enter || e->key() == Qt::Key_Space)) {
             if (shell().controlEnabled(12031) && shell().controlVisible(12031)) {
                 startPressed();
                 return true;
@@ -431,7 +431,9 @@ private:
         // A running dictation lesson shows Repeat Audio (enabled) in the shared slot instead of Start Over.
         const bool dictating = running && m_item.flag(6);
         sh.setControl(1164, running && !dictating ? ButtonOp::Show : ButtonOp::Hide);
-        sh.setControl(1161, !running || dictating ? ButtonOp::Show : ButtonOp::Hide);
+        if (running && !dictating)
+            m_repeatGone = true; // after typing a non-dictation lesson the slot stays empty (RA-H)
+        sh.setControl(1161, dictating || (!running && !m_repeatGone) ? ButtonOp::Show : ButtonOp::Hide);
         if (!running)
             enable(1161, false); // nothing to repeat yet
         else if (dictating)
@@ -448,7 +450,10 @@ private:
             // The first press after a result only shows the next lesson's description.
             m_showingResult = false;
             m_runner.clear();
+            m_repeatGone = false; // a new lesson is loaded: Repeat Audio's slot shows again (disabled)
             showEntryPanel();
+            m_runner.showRestHands(m_item); // the hands stay at rest over the new description (HQ-1)
+            updateButtons(false);           // ► follows the new lesson (disabled on a quiz)
             return;
         }
         Shell &sh = shell();
@@ -761,7 +766,7 @@ private:
     bool m_generated = false;
     bool m_completedThis = false;
     bool m_secondPress = false;
-    bool m_played = false;
+    bool m_played = false, m_repeatGone = false;
     bool m_showingResult = false;
     Section m_sections;
     int m_checkpointIndex = 0;

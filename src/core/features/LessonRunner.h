@@ -45,6 +45,9 @@ public:
     void clear();
     // Guide hands at rest on the keyboard, before any typing begins (dictation waiting for the second Start).
     void showRestHands(const LessonItem &item);
+    // End panels of Practice and Speed Test: the speed counter goes blank; a speed test also drops the hands.
+    void hideSpeedCounter();
+    void removeHands() { m_leftHand.reset(); m_rightHand.reset(); }
     // See LessonRunner::finishDisplay: keep the meters and hands, drop the typing window.
     void finishDisplay(bool resetHands, bool fullPie = false, bool keepWindow = false); // keepWindow: the designer's Yes/No box opens over the window
     bool running() const { return m_running; }
@@ -74,8 +77,15 @@ public:
     void replayCue() { playCue(); }
     // Live adjusted speed from (position, errors) and the elapsed time.
     int liveAdjustedSpeed() const;
+    // The numbers as they stood before the last keystroke was judged (the live meters lag one key, spec 04 §9.1).
+    struct LiveStats {
+        quint32 chars = 0, ms = 0, keystrokes = 0, errors = 0;
+    };
+    LiveStats liveStats() const { return m_liveStats; }
     void updateLiveSpeed(qint64 t);
+    void startClockNow();
     int m_liveSpeed = 0;
+    LiveStats m_liveStats;
     // Used by the placement test: restart the live meters' section.
     void showSpeedCounter(int value);
 

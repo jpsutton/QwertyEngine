@@ -127,7 +127,7 @@ Evaluation evaluateLesson(Session &session, LessonItem &item, const LessonResult
 
     // The recent-lesson list: at every lesson end, twice for time expired / too many errors.
     // INTRO and DRILL lessons that end normally never reach this step in the original (spec 04 §9.2).
-    if (!((item.windowType == 0 || item.windowType == 1) && e.outcome >= 5))
+    if (!((item.windowType == 0 || item.windowType == 1) && e.outcome >= 5) && !placementEnd)
         addToRecent(session, item, (e.outcome == 3 || e.outcome == 4) ? 2 : 1);
 
     // Any lesson end on the lesson screen in course mode clears the placement flag.
@@ -145,8 +145,18 @@ Evaluation evaluateLesson(Session &session, LessonItem &item, const LessonResult
         e.text = promptText(session, 7303);
         return e;
     }
-    if (placementEnd)
-        return e; // the placement result is handled by the lesson screen
+    if (placementEnd) {
+        // The placement test reaches the key analysis too, with its typed string cut back to its leading part
+        // (spec 04 §10.3); the result itself is handled by the lesson screen.
+        KeystrokeLog log;
+        log.expected = item.rec.text.left(int(r.typed.size()));
+        log.typed = r.typed;
+        log.intervals = r.intervals;
+        log.stopOnError = item.flag(0);
+        const KeyMap::Kind kb = session.user().user.keyboardStyle ? KeyMap::Natural : KeyMap::Standard;
+        session.keyStats(mode).add(analyzeKeys(log, mode, kb));
+        return e;
+    }
 
     const bool intro = item.windowType == 0 && !game;
     const bool drill = item.windowType == 1 && !game;
@@ -160,7 +170,7 @@ Evaluation evaluateLesson(Session &session, LessonItem &item, const LessonResult
         return e;
     }
     if (drill) {
-        session.user().stats.mode[size_t(mode)].totalTypingMs += r.elapsedMs;
+        // DRILL time is not added to the total typing time (round 9b TT-D).
         if (plainCourseItem)
             course.afterLesson(item.def, 0, 0, {});
         return e;

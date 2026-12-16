@@ -110,7 +110,8 @@ protected:
             // Spec 06p1 §3.4: the box opens in the same step and the stage is not redrawn, so the
             // frozen bug parade and its placards stay visible behind it.
             m_jump->stop();
-            showEndDialog(resultText().isEmpty() ? shell().str(7303) : resultText());
+            const QString lost = resultText(); // once: every call records the run again
+            showEndDialog(lost.isEmpty() ? shell().str(7303) : lost);
             return;
         }
         // Completed: the bug is hidden at once; the placards go empty at the tongue's middle frame
