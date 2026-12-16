@@ -275,7 +275,11 @@ QString TextGenerator::dictionary(const TextRequest &req, int target)
             continue;
         if (rejectFrom11 && QStringLiteral("ABCDEFGQRSTVWXZ").contains(word[0]))
             continue;
-        if (focusCount(word) < required || forbidden(word))
+        // score(word): the focus characters it holds, 0 when it also holds a forbidden one (spec 04 §5.3);
+        // with requiredCount 0 (every F19 item) every word passes.
+        const int n = focusCount(word);
+        const int score = (n > 0 && forbidden(word)) ? 0 : n;
+        if (score < required)
             continue;
         text += word + QLatin1Char(' ');
         previous = word;
