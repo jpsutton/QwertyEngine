@@ -70,8 +70,9 @@ private slots:
         QVERIFY2(s.ok, qPrintable(s.error));
         QCOMPARE(s.buttons.size(), 2);
         QVERIFY(s.buttons[0].action.isEmpty());
-        QVERIFY(s.buttons[1].action.isEmpty());
-        QVERIFY(s.buttons[1].hidden);
+        // Positional: a lone HIDE is taken as the action name, with default visibility.
+        QCOMPARE(s.buttons[1].action, QStringLiteral("HIDE"));
+        QVERIFY(!s.buttons[1].hidden);
     }
 
     void aButtonWithoutAHighlightWordFails()

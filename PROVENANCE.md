@@ -20,6 +20,7 @@ that depends on one. See [docs/clean-room.md](docs/clean-room.md).
 | 11 | `spec/08-hub-screens.md` | 2026-12-15 | dirty-side session 438b6248 | sha256 `0f4db7f03971a1f6…`, verified against the sender's hash |
 | 12 | `spec/99-open-questions.md` | 2026-12-15 | dirty-side session 438b6248 | sha256 `ed12fef0d439f093…`, verified against the sender's hash |
 | 13 | `spec/01-containers-and-formats-1.md` | 2026-12-15 | dirty-side session 438b6248 | sha256 `2edf2f61117c38f4…`; replaces spec 01: adds "Encoder quirks the decoder must tolerate" (raw-copy chunk size, odd-width delta overrun), found by test round 1 |
+| 14 | `spec/03-ui-framework-and-scripts-1.md` | 2026-12-15 | dirty-side session 438b6248 | sha256 `dda35a978f1bbcfd…`; replaces spec 03: adds "Line structure" and "Positional arguments" to §5.3, answering my questions after test round 2 |
 
 ## Design decisions
 
@@ -29,3 +30,5 @@ that depends on one. See [docs/clean-room.md](docs/clean-room.md).
 | 2026-12-15 | Spec set accepted. Behaviour-level pseudocode in `04` and `05` (written by the dirty side) is used as an algorithm description; no code, disassembly or asset data found by scan | Specs 04, 05 |
 | 2026-12-15 | Test round 1 (`qe-verify` on the original install, run by the dirty side): the container layer matched the catalog everywhere. FLC decoding changed to ignore a raw-copy chunk's size field and to clip odd-width delta overruns | Spec 01-1 §5, test round 1 log |
 | 2026-12-15 | Rendering: one 32-bit compositor; sprites keep the original's palette rules (nearest-colour conversion, key = first stored pixel) as precomputed ARGB | Spec 07 §4.2, §4.3 |
+| 2026-12-15 | Test round 2 (`qe-verify`): all 34 scripts parse with nothing left over, all 467 sounds incl. MP3-in-WAVE decode, loose files decode. BUTTON arguments are taken by position as the original does | Spec 03-1 §5.3, test round 2 log |
+| 2026-12-15 | Audio: miniaudio (public domain) for decoding and mixing; clips are decoded to PCM, music decoded whole; lengths come from the decoded data, never from WAVE headers | Spec 07 §1.1, test round 2 |

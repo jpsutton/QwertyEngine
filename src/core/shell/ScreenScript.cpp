@@ -147,14 +147,10 @@ ButtonDef readButtonArgs(const Line &l, int first, bool screenButton)
         b.highlight = true;
     else if (hl != QLatin1String("NO_HIGHLIGHT") && screenButton)
         fail(QStringLiteral("button without YES_HIGHLIGHT or NO_HIGHLIGHT: %1").arg(l.raw.trimmed()));
-    QString action = arg(l, first + 5);
-    QString visibility = arg(l, first + 6);
-    if (visibility.isEmpty() && (action == QLatin1String("SHOW") || action == QLatin1String("HIDE"))) {
-        visibility = action;
-        action.clear();
-    }
-    b.action = unquote(action);
-    b.hidden = visibility == QLatin1String("HIDE");
+    // Arguments are taken strictly by position (spec 03 §5.3): the token after the
+    // highlight word is the action, the next one the visibility word.
+    b.action = unquote(arg(l, first + 5));
+    b.hidden = arg(l, first + 6) == QLatin1String("HIDE");
     return b;
 }
 
