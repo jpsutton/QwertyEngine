@@ -41,6 +41,10 @@ that depends on one. See [docs/clean-room.md](docs/clean-room.md).
 | 32 | `spec/06-games-part1-2.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `da464ad5fde82ab8…`; replaces spec 06p1-1: Chameleon win wait (§3.4) |
 | 33 | `spec/06-games-part2-3.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `a03f59f5cb38ed3c…`; replaces spec 06p2-2: no-sync multiplier, immediate iceberg spawn, Creature Lab gauge and end sequence |
 | 34 | `spec/07-audio-video-rendering-2.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `6a958ada6a07e16b…`; replaces spec 07-1: partial movie palettes (§3.2), dialog boards use their own colour table (§4.3) |
+| 35 | `spec/04-lessons-and-typing-engine-6.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `1839979ff4ff929e…`; replaces spec 04-5: F19 word filter accepts all words (§5.3) |
+| 36 | `spec/05-users-settings-progress-5.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `ae06c6e95033457c…`; replaces spec 05-4: custom folder case, designer labels 1174/1176, wizard text/LD5/LD6, ergonomics help text |
+| 37 | `spec/06-games-part1-3.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `b89bec9fbaaf47d8…`; replaces spec 06p1-2: Road Race pause pace car |
+| 38 | `spec/06-games-part2-4.md` | 2026-12-16 | dirty-side session 438b6248 | sha256 `42882b31fcd3f668…`; replaces spec 06p2-3: altitude and crash details, Creature Lab swirls hidden |
 
 ## Design decisions
 

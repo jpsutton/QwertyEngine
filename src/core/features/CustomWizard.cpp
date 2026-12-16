@@ -46,7 +46,7 @@ struct W {
     int timeLimit = 0, maxErrors = 0, length = 0, speed = 0, accuracy = 90;
     bool limitsInit = false, goalsInit = false;
     std::unique_ptr<ListBox> list;
-    int descText = -1, helpText = -1;
+    int descText = -1, helpText = -1, sourceLabel = -1;
     std::function<void(const QString &)> done;
 };
 
@@ -330,7 +330,7 @@ void showPage(const std::shared_ptr<W> &sp, std::shared_ptr<Pages> pages)
         e->onChanged = [sp]() { sp->title = sp->dlg->edit(1319)->text(); };
         d->setFocusEdit(1319);
         static const struct { int id, x, y, cat, help; } radios[4] = {
-            {1179, 25, 60, 0, 7498}, {1180, 25, 74, 1, 7499}, {1198, 100, 60, 3, 7501}, {1181, 100, 74, 2, 7500}};
+            {1179, 25, 60, 0, 7498}, {1180, 25, 74, 1, 7499}, {1198, 100, 60, 3, 7555}, {1181, 100, 74, 2, 7500}};
         for (const auto &r : radios) {
             d->addRadio(r.id, QPoint(r.x, r.y) + P);
             d->setChecked(r.id, w.category == r.cat);
@@ -338,8 +338,13 @@ void showPage(const std::shared_ptr<W> &sp, std::shared_ptr<Pages> pages)
         }
         d->addButton(1184, QPoint(14, 202) + P);
         pages->hovers.push_back({QRect(14, 202, 84, 22), 7502});
+        pages->hovers.push_back({QRect(15, 40, 132, 15), 7497}); // the title edit
         w.descText = d->addText(QRect(QPoint(256, 58) + P, QSize(172, 164)), describeSource(w), font, Qt::black, Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap);
-        w.helpText = d->addText(QRect(QPoint(32, 277) + P, QSize(428, 55)), sh.str(defaultHelp[0]), font, Qt::black, Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap);
+        // The help panel opens with STR 41225 and afterwards follows the mouse pointer only (spec 05 §6.6).
+        w.helpText = d->addText(QRect(QPoint(32, 277) + P, QSize(428, 55)), sh.str(41225), font, Qt::black, Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap);
+        // Label 1109: the name of the selected text source (STR 7155 after OTHER TEXT).
+        w.sourceLabel = d->addText(QRect(QPoint(14, 86) + P, QSize(204, 15)), w.userText ? sh.str(7155) : w.sources[size_t(w.sourceIndex)].name, font,
+                                   Qt::black, Qt::AlignLeft | Qt::AlignTop);
         QStringList names;
         for (const Source &s : w.sources)
             names << s.name;
@@ -353,6 +358,7 @@ void showPage(const std::shared_ptr<W> &sp, std::shared_ptr<Pages> pages)
             sp->sourceIndex = row;
             sp->userText = false;
             sp->dlg->setText(sp->descText, describeSource(*sp));
+            sp->dlg->setText(sp->sourceLabel, sp->sources[size_t(row)].name);
         };
         break;
     }
@@ -375,7 +381,9 @@ void showPage(const std::shared_ptr<W> &sp, std::shared_ptr<Pages> pages)
             const Bitmap pic = sh.assets().anyBitmap(c.pic);
             if (!pic.isNull()) {
                 const QImage full = makeBitmapSprite(pic, sh.stage().palette())->image;
-                d->addImage(full.copy(0, 0, full.width(), full.height() / 4), QPoint(c.px, c.py) + P);
+                // A disabled picture is frame 3 of its own strip: the grey look is part of the art.
+                const int frame = enabled ? 0 : 3;
+                d->addImage(full.copy(0, frame * (full.height() / 4), full.width(), full.height() / 4), QPoint(c.px, c.py) + P);
             }
             d->addRadio(c.radio, QPoint(c.x, c.y) + P);
             d->setChecked(c.radio, w.type == c.type);
@@ -500,6 +508,7 @@ void openCustomWizard(Shell &shell, const CustomFile *editing, std::function<voi
             if (st.list)
                 st.list->setCurrentRow(-1);
             st.dlg->setText(st.descText, QString());
+            st.dlg->setText(st.sourceLabel, sh.str(7155));
             break;
         }
         case 1261: case 1191: case 1187: case 1189: case 1199: case 1197: case 7515: case 1266: {
@@ -553,14 +562,14 @@ void openCustomWizard(Shell &shell, const CustomFile *editing, std::function<voi
         W &st = *w;
         if (st.list && st.list->mouseMove(p))
             return true;
-        static const int defaultHelp[4] = {7506, 7503, 7505, 7504};
+        static const int defaultHelp[4] = {0, 7503, 7505, 7504}; // page 0 shows nothing off a control
         int help = defaultHelp[st.page];
         const QPoint rel = p - kPage - st.dlg->origin();
         for (const auto &h : pages->hovers)
             if (h.first.contains(rel))
                 help = h.second;
         if (st.page == 0 && st.list && st.list->rect().contains(p))
-            help = 7497;
+            help = 7501;
         setHelp(st, help);
         return false;
     };
