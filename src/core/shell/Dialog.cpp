@@ -420,6 +420,13 @@ void GraphicDialog::mouseMove(const QPoint &p)
             m_buttons[i].hover = hover;
             if (!hover)
                 m_buttons[i].pressed = false;
+            else if (!m_buttons[i].tab && int(i) != m_focus) {
+                // A hovered push button takes the keyboard focus (spec 03 §8.5): one focused button at a time.
+                const int old = m_focus;
+                m_focus = int(i);
+                if (old >= 0 && old < int(m_buttons.size()))
+                    refresh(old);
+            }
             refresh(int(i));
         }
     }
@@ -584,7 +591,9 @@ void showMavisSays(Shell &shell, const QString &text, const std::vector<int> &bu
 {
     const int board = boardBitmap > 0 ? boardBitmap : 13100;
     const bool generic = board == 13100;
-    const QRect textRect = generic ? QRect(QPoint(67, 59), QPoint(340, 163)) : QRect(QPoint(65, 48), QPoint(348, 129));
+    const bool yesNo = buttons.size() == 2 && buttons[0] == 6 && buttons[1] == 7;
+    // The Yes/No box (DIALOG 209) has its own rectangles (spec 03 §9.4).
+    const QRect textRect = yesNo ? QRect(QPoint(72, 56), QPoint(339, 157)) : generic ? QRect(QPoint(67, 59), QPoint(340, 163)) : QRect(QPoint(65, 48), QPoint(348, 129));
     // The corners are exclusive: the original's rows are 33 px high etc.
     auto row = [](QPoint a, QPoint b) { return QRect(a, QSize(b.x() - a.x(), b.y() - a.y())); };
     const QRect rowA = generic ? row(QPoint(9, 209), QPoint(407, 258)) : row(QPoint(9, 215), QPoint(253, 260));
@@ -616,7 +625,11 @@ void showMavisSays(Shell &shell, const QString &text, const std::vector<int> &bu
         }
     };
 
-    if (buttons.size() == 1) {
+    if (yesNo) {
+        // Yes centred on x 140, No on x 273 of a 400 px row (thirds), both at y 221.
+        place(0, QPoint(140 - sizes[0].width() / 2, 221));
+        place(1, QPoint(273 - sizes[1].width() / 2, 221));
+    } else if (buttons.size() == 1) {
         centreInRow(0, rowA);
     } else if (buttons.size() == 2) {
         if (rowA.width() >= sizes[0].width() + sizes[1].width() + 10) {

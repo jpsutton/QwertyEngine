@@ -50,6 +50,12 @@ that depends on one. See [docs/clean-room.md](docs/clean-room.md).
 | 41 | `spec/05-users-settings-progress-6.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `f9ed26db1e2ff17f…`; replaces spec 05-5: savedQuizSub carry-over, ergonomics stored ratings, L15, designer ASK box, title edit hover |
 | 42 | `spec/06-games-part2-5.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `bf70ba78f283d23f…`; replaces spec 06p2-4: Penguin end timing, FOA instruments/strip/descent clock |
 | 43 | `spec/08-hub-screens-3.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `c88f0ffe680c8c95…`; replaces spec 08-2: History enable rule |
+| 44 | `spec/03-ui-framework-and-scripts-6.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `04c3b6fbc3d3caaa…`; replaces spec 03-5: Yes/No layout, box focus rules, focus not returned after a modal box |
+| 45 | `spec/04-lessons-and-typing-engine-8.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `2bd742c9a4425fac…`; replaces spec 04-7: course position at logout, key analysis only on outcome 6, game char count/time, END LESSON records nothing |
+| 46 | `spec/05-users-settings-progress-7.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `74dde94f4cf4c296…`; replaces spec 05-6: gameDrift, logout save, L15 on load, Other Text, Over Time, ergonomics help |
+| 47 | `spec/06-games-part1-4.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `52d042aeda149570…`; replaces spec 06p1-3: game result char/time rules, caret under boxes |
+| 48 | `spec/06-games-part2-6.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `de84b307bb9c2a28…`; replaces spec 06p2-5: Penguin end box timing and dive, speed rule, FOA rhythm example |
+| 49 | `spec/08-hub-screens-4.md` | 2026-12-17 | dirty-side session 438b6248 | sha256 `cfd435976e44fbd0…`; replaces spec 08-3: Start Lesson focus paths, pause box focus |
 
 ## Design decisions
 

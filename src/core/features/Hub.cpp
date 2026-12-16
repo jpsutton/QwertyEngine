@@ -204,11 +204,11 @@ private:
     {
         Session &session = *shell().session();
         if (result == 6) {
-            session.save();
+            session.saveAtLogout();
             session.store().purgeToDelete();
             shell().navigate(QStringLiteral("mvCredit.fsc"));
         } else if (result == 2070) {
-            session.save();
+            session.saveAtLogout();
             session.store().purgeToDelete();
         }
     }
@@ -624,7 +624,7 @@ void registerHubFeatures(Shell &shell)
         openQuitDialog(s, [&s](int result) {
             if (result == 6 || result == 2070) {
                 if (s.session()) {
-                    s.session()->save();
+                    s.session()->saveAtLogout();
                     s.session()->store().purgeToDelete();
                 }
                 s.navigate(result == 6 ? QStringLiteral("mvCredit.fsc") : QStringLiteral("mvLogin.fsc"));

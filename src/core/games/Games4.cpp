@@ -187,7 +187,7 @@ protected:
             setPenguin(2396, p, GameObj::Kind::OneShot, 350, 100);
             m_peng->restart();
             effect(QStringLiteral("penguin.res"), QStringLiteral("PGPDIVE"));
-            const int wait = m_peng->anim().frameCount() * m_peng->anim().frameDelayMs();
+            const int wait = (m_peng->anim().frameCount() - 1) * m_peng->anim().frameDelayMs();
             QTimer::singleShot(wait, this, [this]() { finale(); }); // no pause after the dive (spec 06p2 §3.9)
         } else {
             QTimer::singleShot(3000, this, [this]() { finale(); });
@@ -414,6 +414,10 @@ private:
         if (remaining <= 1 || !m_peng->started()) {
             m_jumping = false;
             m_riding = true;
+            if (m_jumpNoted) {
+                typing().shiftTimes(now() - m_jumpNoted);
+                m_jumpNoted = 0;
+            }
             m_rideOffset = QPoint(int(m_jumpPos.x() - bx), int(m_jumpPos.y() - by));
             m_peng->setFrame(n - 1);
             m_peng->stop();
@@ -437,6 +441,7 @@ private:
         const int vx = qMax(1, int(std::abs(done.plate->vx())));
         done.plate->setPos(done.plate->x() - 50, done.plate->y() + 50 / vx);
         // The finished word stays drawn on its iceberg in the typed colour (round-6 PG4).
+        m_jumpNoted = now(); // the jump that follows does not count for the speed (spec 04 §9.1)
         m_typingOn = false;
         showSpeed();
         const int next = m_bergs[size_t(bergIndex)].word + 1;
@@ -496,7 +501,8 @@ private:
             film = add(contentFlc(shell(), QStringLiteral("pgsucd.flc")), GameObj::Kind::OneShot, 400, 100, QPoint(0, 0));
         }
         film->restart();
-        const int wait = film->anim().frameCount() * film->anim().frameDelayMs() + 500;
+        // A one-shot is finished when its last real frame appears: the box opens at once (spec 06p2 §3.9).
+        const int wait = (film->anim().frameCount() - 1) * film->anim().frameDelayMs();
         QTimer::singleShot(wait, this, [this, out]() {
             const QString standard = resultText();
             const QString text = out == 4 ? shell().str(7303) : m_crashed ? shell().str(67) : standard;
@@ -521,6 +527,7 @@ private:
     int m_nextWord = 0, m_lastSpawned = -1, m_cur = -1, m_laneA = 0, m_laneB = 0;
     int m_wordTyped = 0;
     bool m_boarded = false, m_typingOn = false, m_riding = false, m_jumping = false, m_landed = false, m_fromShore = false, m_penguinIsShore = true;
+    qint64 m_jumpNoted = 0;
     bool m_crouching = false, m_crouched = false, m_squawked = false;
     bool m_crashed = false, m_ending = false;
     QPointF m_jumpPos;

@@ -166,8 +166,9 @@ Evaluation evaluateLesson(Session &session, LessonItem &item, const LessonResult
         return e;
     }
 
-    // Key analysis for completed lessons of window type >= 2.
-    {
+    // Key analysis runs only for outcome 6 (a lesson finished on the lesson screen in course mode) and for a
+    // finished speed test; never for games, designer tests, Practice or aborted/failed runs (spec 04 §10.3).
+    if (e.outcome == 6 || (item.windowType == 11 && r.end == LessonResult::End::Completed)) {
         KeystrokeLog log;
         log.expected = item.rec.text;
         log.typed = r.typed;

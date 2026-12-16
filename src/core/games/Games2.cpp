@@ -124,6 +124,10 @@ protected:
         }
         if (m_state == State::Scanning && !m_flash->visible()) {
             m_state = State::Typing;
+            if (m_gapStart) {
+                typing().shiftTimes(now() - m_gapStart);
+                m_gapStart = 0;
+            }
             m_open = true;
             m_left = m_seconds;
             m_wordErrors = false;
@@ -223,6 +227,7 @@ private:
     {
         m_open = false;
         m_box->setVisible(false);
+        m_gapStart = now(); // the gap until the next price box does not count for the speed (spec 04 §9.1)
         // Step over the separator.
         if (!typing().expected().isNull())
             typing().key(' ', now());
@@ -247,7 +252,7 @@ private:
             forceEnd(5);
     }
 
-    qint64 m_caretToggle = 0;
+    qint64 m_caretToggle = 0, m_gapStart = 0;
     bool m_caretState = true;
     int m_savedMode = 0, m_scannerRate = 100, m_itemRate = 120, m_seconds = 5, m_last = -1, m_scanX = 380, m_left = 0, m_y = 200;
     int m_splatId = 0;

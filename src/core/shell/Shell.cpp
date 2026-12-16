@@ -1599,8 +1599,12 @@ void Shell::openDialog(std::unique_ptr<Dialog> dialog)
 {
     // A dialog opened over another one (a Mavis-says box over the registration wizard) stacks
     // on top; the one underneath stays visible but gets no input.
-    if (m_dialog)
+    if (m_dialog) {
+        m_dialog->loseFocus();
         m_dialogStack.push_back(std::move(m_dialog));
+    }
+    // The box takes the keyboard focus from the control-panel button that opened it, and gives it back to nobody.
+    focusHot(nullptr);
     // The screen underneath stops reacting while the dialog is up.
     if (m_hovered)
         leaveHot(m_hovered);

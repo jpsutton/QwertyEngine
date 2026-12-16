@@ -138,8 +138,8 @@ void showPage(const std::shared_ptr<State> &sp)
         d->addButton(12553, kPageOrigin + QPoint(210, 224));
         d->setButtonEnabled(12553, videoFor(i) != 0);
     }
-    if (i <= 12 || !checklist)
-        d->addText(QRect(kPageOrigin + QPoint(32, 285), QSize(255, 45)), sh.str(checklist ? 63612 : 63613), font, Qt::black,
+    // The instruction line depends only on the view, never on i (spec 05 §8).
+    d->addText(QRect(kPageOrigin + QPoint(32, 285), QSize(255, 45)), sh.str(checklist ? 63612 : 63613), font, Qt::black,
                    Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap);
 
     // Frame.

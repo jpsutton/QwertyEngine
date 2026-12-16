@@ -36,16 +36,20 @@ struct SlotBars {
     QString label;
 };
 
-int niceStep(double max)
+int niceStep(double max, bool five = true)
 {
     // Observed on the original: data 40 -> step 6, 87 -> 20, 150 -> 30, 191 -> 30, i.e. the smallest
     // step of 1/2/3/6 x 10^n that gives at most 7 intervals up to the data maximum.
     // (data 31 -> 5, 40 -> 6, 60 -> 10, 87 -> 20, 150 -> 30, 191 -> 30)
-    static const int mant[] = {1, 2, 3, 5, 6};
+    // Summary uses {1,2,3,5,6} x 10^n (31 -> 5), Over Time {1,2,3,6} x 10^n (31 -> 6): the two charts differ.
+    static const int mantFive[] = {1, 2, 3, 5, 6};
+    static const int mantNoFive[] = {1, 2, 3, 6};
+    const int *mant = five ? mantFive : mantNoFive;
+    const int count = five ? 5 : 4;
     for (int scale = 1; scale <= 100000; scale *= 10)
-        for (int m : mant)
-            if (max / (m * scale) <= 7.0)
-                return m * scale;
+        for (int mi = 0; mi < count; ++mi)
+            if (max / (mant[mi] * scale) <= 7.0)
+                return mant[mi] * scale;
     return 100000;
 }
 
@@ -61,7 +65,7 @@ QImage drawChart(const QSize &size, int axisX, int top, int base, const QVector<
     for (const SlotBars &s : barGroups)
         for (double v : s.value)
             max = qMax(max, v);
-    const int step = niceStep(max);
+    const int step = niceStep(max, !framed);
     const int tickMax = int(max / step) * step; // the top label may lie below the data maximum
     const double scale = double(base - top) / max; // the largest value reaches the top of the plot
     const QColor grey(166, 166, 166);

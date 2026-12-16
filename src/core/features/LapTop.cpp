@@ -628,6 +628,18 @@ private:
             placementDone(r);
             return;
         }
+        if (r.end == LessonResult::End::Quit && !m_placement) {
+            // END LESSON from the pause box does not run the end-of-lesson step at all: nothing is
+            // recorded (spec 04 §9.2). In designer mode the Yes/No box follows.
+            if (sh.appMode() == 3) {
+                designerEnd(r, Evaluation());
+                return;
+            }
+            loadDefinition();
+            showEntryPanel();
+            updateButtons(false);
+            return;
+        }
         const Evaluation e = evaluateLesson(m_session, m_item, r);
         m_session.save();
         if (!m_placement && m_item.windowType >= 2 && r.end == LessonResult::End::Completed)
@@ -673,9 +685,9 @@ private:
     void designerEnd(const LessonResult &r, const Evaluation &e)
     {
         Shell &sh = shell();
-        auto ask = [this]() {
+        auto ask = [this, r]() {
             Shell &s2 = shell();
-            s2.showMessage(s2.str(63693), {6, 7}, [this](int id) {
+            s2.showMessage(s2.str(63693), {6, 7}, [this, r](int id) {
                 Shell &s3 = shell();
                 if (id == 6) {
                     s3.navigate(QStringLiteral("mvDesign.fsc"));
@@ -684,6 +696,10 @@ private:
                 s3.setAppMode(0);
                 m_runner.clear();
                 if (course().placementPending()) {
+                    if (r.end == LessonResult::End::Quit) {
+                        evaluateLesson(m_session, m_item, r); // the base end-of-lesson runs with outcome 2 only here
+                        m_session.save();
+                    }
                     s3.navigate(QStringLiteral("TryLesson"));
                     return;
                 }

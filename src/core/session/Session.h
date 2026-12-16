@@ -54,6 +54,9 @@ public:
     bool finishNewUser(const QString &fullName, QString *error = nullptr);
     // Save the record (statistics blocks are copied back first). No-op when nobody is signed in.
     bool save(QString *error = nullptr);
+    // The save made at logout (switching user, exit): the course position falls back to the chapter
+    // start when the next item is an INTRO, DRILL or PROF lesson (spec 04 §8.2).
+    bool saveAtLogout(QString *error = nullptr);
     void logout();
 
     // Settings -> the shell's sound switches and the music file (spec 07 §2.3).
