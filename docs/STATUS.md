@@ -35,8 +35,13 @@ repository). The dirty side runs real-data checks and reports in words.
 ## Not implemented yet
 
 Check `git log` and the feature registry (`src/core/features/Features.cpp`) for the
-current state. At the time of writing these are missing: Smacker movies (transitions
-are skipped), settings sheet, progress window and certificates, ergonomics,
-practice area, speed-test area, Keys & Fingers, lesson designer and its dialogs,
-history and custom-lesson dialogs, video viewer, credits, and any game not listed in
-`src/core/games`.
+current state. At the time of writing these are missing: Smacker/AVI movies
+(transitions and the game arrival movies are skipped), settings sheet, progress
+window and certificates (the Print Certificate buttons only re-show the panel),
+ergonomics, lesson designer and its dialogs, history and custom-lesson dialogs (the
+Speed Test "Custom" button re-shows the entry panel), video viewer, credits.
+
+Known simplifications: Practice import does not write its copy into the install's
+`Practice\<age>\Custom` folder (the copies are never listed again); the Penguin
+ambient water sound is re-triggered by a timer instead of looped; the Far Off
+Adventures arrival movie is replaced by a short wait.

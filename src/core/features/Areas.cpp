@@ -1,0 +1,626 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// The Practice area, the Speed Test area and Keys & Fingers (spec 04 §13, spec 08 §4, §5.9).
+#include "features/Areas.h"
+
+#include "features/LessonRunner.h"
+#include "features/TypingWindow.h"
+#include "gfx/AnimSprite.h"
+#include "lessons/CFormat.h"
+#include "lessons/Evaluation.h"
+#include "lessons/ItemBuilder.h"
+#include "lessons/KeyMap.h"
+#include "lessons/Scoring.h"
+#include "lessons/TextGen.h"
+#include "session/Session.h"
+#include "shell/Controls.h"
+#include "shell/Shell.h"
+#include "shell/Text.h"
+
+#include <QFile>
+#include <QRegularExpression>
+
+namespace qe {
+
+namespace {
+
+const QRect kAreaWindow(115, 24, 417, 280); // (115,24)-(532,304)
+
+KeyMap::Kind keyboardKind(const Session &session)
+{
+    if (session.mode() == 1)
+        return KeyMap::Keypad;
+    return session.user().user.keyboardStyle ? KeyMap::Natural : KeyMap::Standard;
+}
+
+SpritePtr drawKeyboardPicture(Shell &sh, Session &session)
+{
+    const int id = session.mode() == 1 ? 2491 : (session.user().user.keyboardStyle ? 2490 : 2489);
+    const Bitmap bm = sh.assets().mavis(id);
+    if (bm.isNull())
+        return nullptr;
+    SpritePtr s = makeBitmapSprite(bm, sh.stage().palette());
+    s->pos = QPoint(0, 310);
+    s->z = 5;
+    s->passThrough = true;
+    sh.stage().add(s);
+    return s;
+}
+
+// Leave an area: back to the entry the user came from (the media center when unknown).
+void leaveArea(Shell &sh)
+{
+    const QStringList &h = sh.history();
+    sh.navigate(h.size() >= 2 ? h[h.size() - 2] : QStringLiteral("mvMedCtr.fsc"));
+}
+
+// Spec 04 §5.6: keep what can be typed, trim, a trailing '@' becomes CR.
+QString filterImported(const QByteArray &raw, int mode, bool *truncated = nullptr)
+{
+    QByteArray bytes = raw;
+    if (bytes.size() > 36000) {
+        bytes.truncate(36000);
+        if (truncated)
+            *truncated = true;
+    }
+    QString out;
+    for (const char b : bytes) {
+        const uchar c = uchar(b);
+        const bool keep = mode == 1 ? ((c >= '0' && c <= '9') || c == ' ' || c == '.' || c == '\r') : ((c >= 0x20 && c < 0x7F) || c == '\r');
+        if (keep)
+            out += QChar(c);
+    }
+    out = out.trimmed();
+    if (out.endsWith(QLatin1Char('@'))) {
+        out.chop(1);
+        out += QLatin1Char('\r');
+    }
+    return out;
+}
+
+struct Numbers {
+    int gross = 0, adjusted = 0, accuracy = 0;
+};
+
+Numbers numbersFor(int mode, quint32 chars, quint32 ms, quint32 keystrokes, quint32 errors)
+{
+    Numbers n;
+    n.gross = int(typingSpeed(mode, chars, ms));
+    n.adjusted = int(adjustedSpeed(quint32(n.gross), accuracyFraction(keystrokes, errors)));
+    n.accuracy = accuracyTruncated(keystrokes, errors);
+    return n;
+}
+
+// ================================================================== Practice area
+class PracticeArea : public Feature
+{
+public:
+    explicit PracticeArea(Shell &s) : Feature(s), m_session(*s.session()), m_runner(s, *s.session(), this) {}
+
+    void start() override
+    {
+        Shell &sh = shell();
+        sh.setBackground(11004);
+        m_keyboard = drawKeyboardPicture(sh, m_session);
+        const int age = m_session.user().user.ageGroup;
+        m_prefix = age == 2 ? QStringLiteral("A-") : age == 1 ? QStringLiteral("13-") : QStringLiteral("8-");
+        m_runner.onEnd = [this](const LessonResult &r) { practiceEnded(r); };
+        loadTop();
+    }
+
+    void shutdown() override
+    {
+        m_runner.clear();
+        shell().stage().remove(m_board);
+    }
+
+    bool keyPress(QKeyEvent *e) override
+    {
+        if (!m_typing)
+            return false;
+        if (e->key() == Qt::Key_Escape) {
+            pause();
+            return true;
+        }
+        return m_runner.keyPress(e);
+    }
+
+    void pause() override
+    {
+        if (!m_typing)
+            return;
+        const int mode = m_item.rec.mode;
+        const TypingSession &t = m_runner.typing();
+        const quint32 keys = t.keystrokes();
+        const quint32 correct = keys > t.errors() ? keys - t.errors() : 0;
+        const Numbers n = numbersFor(mode, quint32(t.position()), t.elapsedMs(), keys, t.errors());
+        const int acc = keys ? qBound(0, int(double(correct) / double(keys) * 100.0), 100) : 0;
+        const QString text = formatC(shell().str(mode == 1 ? 32 : 23), {qMax(0, n.gross), qMax(0, n.adjusted), acc});
+        m_runner.pauseWithText(1148, text, [this](int id) {
+            if (id == 1275)
+                beginPractice();
+            else if (id == 1148)
+                endPractice();
+        });
+    }
+
+    void applicationActivated(bool active) override
+    {
+        if (!active)
+            pause();
+    }
+
+    QString controlClicked(int id) override
+    {
+        if (m_typing)
+            return QString();
+        if (id == 12140)
+            openSelected();
+        else if (id == 12141)
+            loadTop();
+        else if (id == 12142)
+            importFile();
+        return QString();
+    }
+
+    void listSelectionChanged(int id) override
+    {
+        if (id != 12143)
+            return;
+        if (ListBox *l = shell().listBox(12143))
+            setCaption(l->itemText(l->currentRow()));
+    }
+
+    void listActivated(int id) override
+    {
+        if (id == 12143)
+            openSelected();
+    }
+
+private:
+    struct Entry {
+        QString name, target;
+        int board = 0;
+    };
+
+    QString entryText(const QString &name)
+    {
+        const QByteArray raw = shell().assets().data(QStringLiteral("Practice.res"), m_prefix + name.toUpper());
+        return QString::fromLatin1(raw);
+    }
+
+    static QStringList tokens(const QString &rest)
+    {
+        return rest.split(QRegularExpression(QStringLiteral("[ \t]+")), Qt::SkipEmptyParts);
+    }
+
+    void parseList(const QString &text, bool main)
+    {
+        m_entries.clear();
+        for (const QString &raw : text.split(QLatin1Char('\n'))) {
+            const QString line = raw.trimmed();
+            if (!line.startsWith(QLatin1Char('"')))
+                continue;
+            const int close = line.indexOf(QLatin1Char('"'), 1);
+            if (close < 0)
+                continue;
+            Entry e;
+            e.name = line.mid(1, close - 1);
+            const QStringList t = tokens(line.mid(close + 1));
+            if (!t.isEmpty())
+                e.target = t[0];
+            if (main && t.size() > 1)
+                e.board = t[1].toInt();
+            m_entries.push_back(e);
+        }
+        if (ListBox *l = shell().listBox(12143)) {
+            QStringList names;
+            for (const Entry &e : m_entries)
+                names << e.name;
+            l->setItems(names);
+        }
+    }
+
+    void setCaption(const QString &text)
+    {
+        if (TextBox *t = shell().textBox(12144))
+            t->setText(text);
+    }
+
+    void showBoard(int id)
+    {
+        shell().stage().remove(m_board);
+        m_board.reset();
+        if (!id)
+            return;
+        const Bitmap bm = shell().assets().mavis(id);
+        if (bm.isNull())
+            return;
+        m_board = makeBitmapSprite(bm, shell().stage().palette());
+        m_board->pos = QPoint(116, 20);
+        m_board->z = 3;
+        m_board->passThrough = true;
+        shell().stage().add(m_board);
+    }
+
+    // The category list (typing) or the number lists (10-key).
+    void loadTop()
+    {
+        showBoard(0);
+        if (m_session.mode() == 1) {
+            parseList(entryText(QStringLiteral("TENKEY")), false);
+            m_inMain = false;
+            setCaption(QStringLiteral("Numbers"));
+        } else {
+            parseList(entryText(QStringLiteral("MAIN")), true);
+            m_inMain = true;
+            setCaption(QString());
+        }
+    }
+
+    void openSelected()
+    {
+        ListBox *l = shell().listBox(12143);
+        if (!l)
+            return;
+        const int row = l->currentRow();
+        if (row < 0 || row >= int(m_entries.size()))
+            return;
+        const Entry e = m_entries[size_t(row)];
+        if (m_inMain) {
+            parseList(entryText(e.target), false);
+            m_inMain = false;
+            setCaption(e.name);
+            showBoard(e.board);
+            return;
+        }
+        // A text item: strip any path and ".txt", upper-case.
+        QString base = e.target;
+        base = base.mid(base.lastIndexOf(QLatin1Char('\\')) + 1);
+        base = base.mid(base.lastIndexOf(QLatin1Char('/')) + 1);
+        if (base.endsWith(QLatin1String(".txt"), Qt::CaseInsensitive))
+            base.chop(4);
+        startText(filterImported(shell().assets().data(QStringLiteral("Practice.res"), m_prefix + base.toUpper()), m_session.mode()));
+    }
+
+    void importFile()
+    {
+        Shell &sh = shell();
+        const QString path = sh.chooseFile(sh.str(28), QStringLiteral("*.txt"), false);
+        if (path.isEmpty())
+            return;
+        QFile f(path);
+        if (!f.open(QIODevice::ReadOnly))
+            return;
+        bool truncated = false;
+        const QString text = filterImported(f.readAll(), m_session.mode(), &truncated);
+        if (truncated)
+            sh.showMessage(sh.str(7404), {1}, {});
+        startText(text);
+    }
+
+    void setPickerVisible(bool v)
+    {
+        Shell &sh = shell();
+        if (ListBox *l = sh.listBox(12143))
+            l->setVisible(v);
+        if (TextBox *t = sh.textBox(12144))
+            t->setVisible(v);
+        for (int id : {12140, 12141, 12142})
+            sh.setControl(id, v ? ButtonOp::Show : ButtonOp::Hide);
+        if (m_board)
+            m_board->visible = v;
+        sh.stage().touch();
+    }
+
+    void startText(const QString &text)
+    {
+        if (text.isEmpty())
+            return;
+        if (m_session.mode() == 1) {
+            bool digit = false;
+            for (const QChar c : text)
+                digit |= c.isDigit();
+            if (!digit) {
+                shell().showMessage(shell().str(25), {1}, {});
+                return;
+            }
+        }
+        m_text = text;
+        setPickerVisible(false);
+        beginPractice();
+    }
+
+    void beginPractice()
+    {
+        m_runner.clear();
+        m_item = itembuilder::practice(m_session, m_text);
+        LessonRunner::Options o;
+        o.windowRect = kAreaWindow;
+        o.pie = false;
+        o.appMode = 1;
+        o.timeLimit = 0;
+        o.errorLimit = 255;
+        m_typing = true;
+        m_runner.begin(m_item, o);
+    }
+
+    void endPractice()
+    {
+        m_runner.clear();
+        m_typing = false;
+        setPickerVisible(true);
+    }
+
+    void practiceEnded(const LessonResult &r)
+    {
+        m_runner.clear();
+        m_typing = false;
+        const int mode = m_item.rec.mode;
+        const Numbers n = numbersFor(mode, r.chars, r.elapsedMs, r.keystrokes, r.errors);
+        const QString text = formatC(shell().str(mode == 1 ? 33 : 24), {n.gross, n.adjusted, n.accuracy});
+        // Style 5: Start Over / End Practice. Practice is not recorded (spec 04 §13.2).
+        shell().showMessage(text, {1275, 1148}, [this](int id) {
+            if (id == 1275) {
+                setPickerVisible(false);
+                beginPractice();
+            } else {
+                endPractice();
+            }
+        });
+    }
+
+    Session &m_session;
+    LessonRunner m_runner;
+    LessonItem m_item;
+    SpritePtr m_keyboard, m_board;
+    QString m_prefix, m_text;
+    std::vector<Entry> m_entries;
+    bool m_inMain = true;
+    bool m_typing = false;
+};
+
+// ================================================================== Speed Test area
+class SpeedTestArea : public Feature
+{
+public:
+    explicit SpeedTestArea(Shell &s) : Feature(s), m_session(*s.session()), m_runner(s, *s.session(), this) {}
+
+    void start() override
+    {
+        Shell &sh = shell();
+        sh.setBackground(11001);
+        m_keyboard = drawKeyboardPicture(sh, m_session);
+        m_runner.onEnd = [this](const LessonResult &r) { testEnded(r); };
+        entryPanel();
+    }
+
+    void shutdown() override { m_runner.clear(); }
+
+    bool keyPress(QKeyEvent *e) override
+    {
+        if (!m_typing)
+            return false;
+        if (e->key() == Qt::Key_Escape) {
+            pause();
+            return true;
+        }
+        return m_runner.keyPress(e);
+    }
+
+    void pause() override
+    {
+        if (!m_typing)
+            return;
+        m_runner.pause(1147, 20, [this](int id) {
+            if (id == 1275)
+                beginTest(false);
+            else if (id == 1147) {
+                m_runner.clear();
+                m_typing = false;
+                leaveArea(shell());
+            }
+        });
+    }
+
+    void applicationActivated(bool active) override
+    {
+        if (!active)
+            pause();
+    }
+
+private:
+    void entryPanel()
+    {
+        Shell &sh = shell();
+        // First visit of a run: STIntro01, later visits STIntro03.
+        if (!sh.playVoiceOnce(QStringLiteral("STIntro"), QStringLiteral("STIntro01")))
+            sh.playVoice(QStringLiteral("STIntro03"));
+        sh.showMessage(sh.str(63706), {12176, 12179, 12178}, [this](int id) {
+            if (id == 12176)
+                beginTest(true);
+            else if (id == 12179)
+                customTest();
+            else
+                leaveArea(shell());
+        });
+    }
+
+    // The custom-lesson chooser (dialog 119) is part of the custom lesson work (spec 05 §6).
+    void customTest() { entryPanel(); }
+
+    void beginTest(bool fresh)
+    {
+        m_runner.clear();
+        if (fresh) {
+            // One length-weighted random paragraph of the age group's collection (spec 04 §13.3).
+            const int age = m_session.user().user.ageGroup;
+            const int list = age == 2 ? 9080 : age == 1 ? 9081 : 9082;
+            TextGenerator gen([this](int id) { return m_session.lessonObject(id); }, m_session.rng());
+            const QString raw = gen.entries(list, 1);
+            m_item = itembuilder::speedTest(m_session, TextGenerator::postProcess(raw, false, false).text, QStringLiteral("Speed Test"));
+        }
+        LessonRunner::Options o;
+        o.windowRect = kAreaWindow;
+        o.pie = false;
+        o.appMode = shell().appMode();
+        o.errorLimit = 255;
+        m_typing = true;
+        m_runner.begin(m_item, o);
+    }
+
+    void testEnded(const LessonResult &r)
+    {
+        Shell &sh = shell();
+        m_runner.clear();
+        m_typing = false;
+        const Evaluation e = evaluateLesson(m_session, m_item, r); // recorded as kind 2
+        m_session.save();
+        const int ms = int(r.elapsedMs);
+        const QString text = formatC(sh.str(17), {e.grossSpeed, e.adjustedSpeed, ms / 60000, (ms % 60000) / 1000});
+        sh.playVoice(QStringLiteral("STCong0%1").arg(m_session.rng().range(1, 3)));
+        showEnd(text);
+    }
+
+    void showEnd(const QString &text)
+    {
+        shell().showMessage(text, {7514, 7518}, [this, text](int id) {
+            if (id == 7514) {
+                // Printing the certificate belongs to the progress/certificate work (spec 05 §7.7).
+                showEnd(text);
+                return;
+            }
+            leaveArea(shell());
+        });
+    }
+
+    Session &m_session;
+    LessonRunner m_runner;
+    LessonItem m_item;
+    SpritePtr m_keyboard;
+    bool m_typing = false;
+};
+
+// ================================================================== Keys & Fingers
+class KeysNFingers : public Feature
+{
+public:
+    explicit KeysNFingers(Shell &s) : Feature(s), m_session(*s.session()) {}
+
+    void start() override
+    {
+        Shell &sh = shell();
+        const int mode = m_session.mode();
+        m_kind = keyboardKind(m_session);
+        sh.setBackground(mode == 1 ? 11010 : 3161);
+        const int overlay = mode == 1 ? 3251 : (m_kind == KeyMap::Natural ? 3252 : (mode == 0 ? 3250 : 3251));
+        const Bitmap bm = sh.assets().mavis(overlay);
+        if (!bm.isNull()) {
+            m_overlay = makeBitmapSprite(bm, sh.stage().palette());
+            m_overlay->pos = QPoint(0, 0);
+            m_overlay->z = 5;
+            m_overlay->passThrough = true;
+            sh.stage().add(m_overlay);
+        }
+        m_guide = std::make_shared<Sprite>();
+        m_guide->pos = m_box.topLeft();
+        m_guide->z = 20;
+        m_guide->passThrough = true;
+        sh.stage().add(m_guide);
+
+        auto make = [&](int id, const QPoint &p) {
+            auto h = std::make_unique<AnimSprite>(sh.stage(), sh.assets().data(QStringLiteral("anim.res"), id), p, 40);
+            h->setVisible(true);
+            return h;
+        };
+        if (mode == 1) {
+            m_right = make(2506, QPoint(286, 336));
+        } else if (m_kind == KeyMap::Natural) {
+            m_left = make(2507, QPoint(40, 315));
+            m_right = make(2508, QPoint(213, 315));
+        } else {
+            m_left = make(2504, QPoint(109, 315));
+            m_right = make(2505, QPoint(230, 315));
+        }
+        sh.setElement(QStringLiteral("IDC_PAUSE"), ButtonOp::Disable);
+        sh.setElement(QStringLiteral("IDC_GOTO"), ButtonOp::Enable);
+        sh.setElement(QStringLiteral("IDC_SETTNGS"), ButtonOp::Disable);
+        if (!sh.onceKeySet(QStringLiteral("FingerPosition")))
+            sh.setOnceKey(QStringLiteral("FingerPosition")), sh.playVoiceId(3330);
+        drawGuide(QChar());
+    }
+
+    void shutdown() override
+    {
+        shell().stage().remove(m_overlay);
+        shell().stage().remove(m_guide);
+    }
+
+    bool keyPress(QKeyEvent *e) override
+    {
+        if (e->key() == Qt::Key_Escape)
+            return true; // no dialog
+        QChar c;
+        if (e->key() == Qt::Key_Return || e->key() == Qt::Key_Enter)
+            c = m_session.mode() == 1 ? QLatin1Char(' ') : QLatin1Char('\r');
+        else if (e->key() == Qt::Key_Tab)
+            c = QLatin1Char('\t');
+        else if (e->key() == Qt::Key_Backspace)
+            c = QChar(8);
+        else if (!e->text().isEmpty() && e->text()[0].isPrint())
+            c = e->text()[0];
+        else
+            return true;
+        drawGuide(c);
+        const KeyMap &map = KeyMap::get(m_kind);
+        const int code = c.unicode();
+        auto show = [](AnimSprite *h, int frame) {
+            if (h)
+                h->setFrame(frame >= 0 && frame < h->frameCount() ? frame : 0);
+        };
+        if (m_kind == KeyMap::Keypad) {
+            show(m_right.get(), map.rightFrame(code));
+        } else {
+            show(m_left.get(), map.leftFrame(code));
+            show(m_right.get(), map.rightFrame(code));
+        }
+        return true;
+    }
+
+    int helpStringAt(const QPoint &p) override { return p.y() < 309 ? 63670 : 63669; }
+
+private:
+    void drawGuide(QChar key)
+    {
+        Shell &sh = shell();
+        if (key.isNull()) {
+            m_guide->image = QImage();
+            return;
+        }
+        KeyGuideTexts t;
+        t.list9005 = splitList(m_session.lessonObject(9005));
+        t.str41258 = sh.str(41258);
+        t.str15 = sh.str(15);
+        t.str16 = sh.str(16);
+        t.str59 = sh.str(59);
+        t.str60 = sh.str(60);
+        t.str61 = sh.str(61);
+        t.str62 = sh.str(62);
+        m_guide->image = renderKeyGuide(t, key, true, false, m_kind, m_box.size(), 0);
+        m_guide->source = m_guide->image.rect();
+        sh.stage().touch();
+    }
+
+    Session &m_session;
+    KeyMap::Kind m_kind = KeyMap::Standard;
+    QRect m_box = QRect(108, 173, 427, 58);
+    SpritePtr m_overlay, m_guide;
+    std::unique_ptr<AnimSprite> m_left, m_right;
+};
+
+} // namespace
+
+Feature *createPracticeArea(Shell &shell) { return new PracticeArea(shell); }
+Feature *createSpeedTestArea(Shell &shell) { return new SpeedTestArea(shell); }
+Feature *createKeysNFingers(Shell &shell) { return new KeysNFingers(shell); }
+
+} // namespace qe

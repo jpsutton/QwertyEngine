@@ -227,10 +227,11 @@ void LessonRunner::updateHands()
     const KeyMap &map = KeyMap::get(m_keyboard);
     const QChar next = m_typing.expected();
     const int code = next.isNull() ? 0 : next.unicode();
-    // A pose's first frame (1-based in the original's table); 0 means the hand is not used.
+    // The table value is a 0-based frame index (0 = rest); one still frame per character
+    // (spec 04 §6.3). An index past the end of the FLC counts as 0.
     auto show = [&](AnimSprite *h, int frame) {
         if (h)
-            h->setFrame(frame > 0 ? frame - 1 : 0);
+            h->setFrame(frame >= 0 && frame < h->frameCount() ? frame : 0);
     };
     if (m_keyboard == KeyMap::Keypad) {
         show(m_rightHand.get(), map.rightFrame(code == '\r' ? 13 : code));
@@ -359,11 +360,16 @@ void LessonRunner::tick()
 
 void LessonRunner::pause(int endButtonId, int stringId, std::function<void(int)> onChoice)
 {
+    pauseWithText(endButtonId, m_shell.str(stringId), std::move(onChoice));
+}
+
+void LessonRunner::pauseWithText(int endButtonId, const QString &text, std::function<void(int)> onChoice)
+{
     if (!m_running)
         return;
     m_timer.stop();
     m_pauseStart = m_shell.now();
-    m_shell.showMessage(m_shell.str(stringId), {1274, 1275, endButtonId}, [this, onChoice](int id) {
+    m_shell.showMessage(text, {1274, 1275, endButtonId}, [this, onChoice](int id) {
         if (id == 1274 || id == 2)
             resumeAfterPause(m_shell.now() - m_pauseStart);
         if (onChoice)

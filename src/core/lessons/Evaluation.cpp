@@ -69,14 +69,19 @@ QString feedbackText(Session &session, const LessonItem &item, const Evaluation 
     const int mode = item.rec.mode;
     QString opener;
     Rand &rng = session.rng();
-    switch (e.rating) {
+    // After a failed quiz the text is built with rating 0; the spoken reaction keeps the real one
+    // (spec 04 §9.3).
+    const int textRating = session.course().lastStepWasNotFailedQuiz ? e.rating : 0;
+    switch (textRating) {
     case 0: opener = entry(rng.range(14, 19)); break;
     case 1: opener = entry(rng.range(20, 25)); break;
     case 2: opener = entry(rng.range(26, 27)); break;
     default: opener = entry(rng.range(28, 31)); break;
     }
-    if (item.fromCourse && item.def.windowType() == 2)
-        opener = e.rating == 2 ? session.install().exeText("Good job.", QStringLiteral("Good job."))
+    // The proficiency opener is used while the flag is set at the time the text is built, that is
+    // on the quiz that has just sent the user to the proficiency lesson.
+    if (session.course().script().proficiencyPending)
+        opener = textRating == 2 ? session.install().exeText("Good job.", QStringLiteral("Good job."))
                                : session.install().exeText("Don't get discouraged.", QStringLiteral("Don't get discouraged."));
     const QString unit = entry(mode == 1 ? 35 : 34).mid(1); // the unit with its extra first letter dropped
     const QString label = entry(mode == 1 ? 32 : 33);
@@ -84,7 +89,7 @@ QString feedbackText(Session &session, const LessonItem &item, const Evaluation 
     text += formatC(entry(1), {e.accuracyPct});
     text += formatC(entry(2), {label, e.grossSpeed, unit});
     text += formatC(errors == 1 ? entry(3) : entry(4), {errors});
-    text += formatC(entry(5), {e.adjustedSpeed, unit});
+    text += formatC(entry(5), {e.adjustedSpeed, entry(mode == 1 ? 35 : 34)}); // the only place for the 4-letter unit
     return text;
 }
 
@@ -199,13 +204,8 @@ Evaluation evaluateLesson(Session &session, LessonItem &item, const LessonResult
 
     // Text and voice.
     e.text = feedbackText(session, item, e, int(r.errors));
-    if (course.promotedIntermediate) {
-        e.text = promptText(session, 6270);
-        e.promoted = true;
-    } else if (course.promotedAdvanced) {
-        e.text = promptText(session, 6271);
-        e.promoted = true;
-    }
+    // Strings 6270/6271 are overwritten by the feedback text and never shown (spec 04 §8.2).
+    e.promoted = course.promotedIntermediate || course.promotedAdvanced;
     if (course.script().detourActive)
         e.text = session.install().exeText("Results indicate that you have", QString()) + e.text;
 

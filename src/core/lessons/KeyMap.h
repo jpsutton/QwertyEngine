@@ -52,8 +52,8 @@ public:
 
     // Entry for a character code 0..127, or null when the map has none.
     const KeyInfo *find(int code) const;
-    // First frame of the guide hand's pose for the character (1 = resting pose,
-    // 0 = not handled by that hand). Keypad maps have one hand.
+    // 0-based frame index of the guide hand's pose for the character (0 = rest or not
+    // handled by that hand, 1 = the hand's Shift pose). Keypad maps have one hand.
     int leftFrame(int code) const;
     int rightFrame(int code) const;
 

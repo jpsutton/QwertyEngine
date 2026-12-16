@@ -111,6 +111,7 @@ void Course::afterLesson(const CurriculumRecord &lesson, int accuracy, int speed
 {
     ModeScript &s = script();
     const int lv = level();
+    lastStepWasNotFailedQuiz = true;
     if (placementPending())
         return;
     if (!lesson.isQuiz) {
@@ -160,6 +161,7 @@ void Course::afterLesson(const CurriculumRecord &lesson, int accuracy, int speed
             s.sub = quint16(s.sub + 3);
         }
     } else {
+        lastStepWasNotFailedQuiz = false;
         ++s.failCount;
         if (s.remedialStage == 3)
             s.remedialStage = 0;
