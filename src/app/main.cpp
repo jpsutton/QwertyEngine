@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "FirstRunWindow.h"
 #include "StageView.h"
 
 #include "qwertyengine/version.h"
 #include "res/FileUtil.h"
+#include "res/GameImport.h"
 #include "session/Session.h"
 #include "shell/Features.h"
 
@@ -13,21 +15,6 @@
 #include <QMainWindow>
 #include <QMessageBox>
 #include <QSettings>
-
-namespace {
-
-// The folder with the resource containers: the one given, or a `Run` folder inside it.
-QString findRunDir(const QString &path)
-{
-    for (const QString &rel : {QString(), QStringLiteral("Run"), QStringLiteral("run")}) {
-        const QString dir = rel.isEmpty() ? path : qe::resolveCaseInsensitive(path, rel);
-        if (!dir.isEmpty() && !qe::resolveCaseInsensitive(dir, QStringLiteral("mavis.res")).isEmpty())
-            return dir;
-    }
-    return QString();
-}
-
-} // namespace
 
 int main(int argc, char *argv[])
 {
@@ -42,26 +29,29 @@ int main(int argc, char *argv[])
     parser.addHelpOption();
     parser.addVersionOption();
     QCommandLineOption runDirOption(QStringList{QStringLiteral("run-dir"), QStringLiteral("r")},
-                                    QStringLiteral("Folder holding the original game's .res files."), QStringLiteral("dir"));
+                                    QStringLiteral("Folder holding the original game's .res files, or its disc image (.iso)."), QStringLiteral("path"));
+    QCommandLineOption setupOption(QStringLiteral("setup"),
+                                   QStringLiteral("Show the first-run window again to choose other game files."));
     QCommandLineOption userDirOption(QStringLiteral("user-dir"),
                                      QStringLiteral("Folder for user records (default: the application data folder)."),
                                      QStringLiteral("dir"));
     parser.addOption(runDirOption);
     parser.addOption(userDirOption);
+    parser.addOption(setupOption);
     parser.process(app);
 
     QSettings settings;
-    QString runDir = findRunDir(parser.value(runDirOption));
-    if (runDir.isEmpty())
-        runDir = findRunDir(settings.value(QStringLiteral("runDir")).toString());
-    while (runDir.isEmpty()) {
-        const QString picked = QFileDialog::getExistingDirectory(
-            nullptr, QStringLiteral("Select the folder with the original game's files (it holds mavis.res)"));
-        if (picked.isEmpty())
+    // The game files: given on the command line (a folder or a disc image), else the choice saved by an
+    // earlier run. Without either, the first-run window asks for them once.
+    const QString given = parser.value(runDirOption);
+    QString runDir = qe::findRunDir(given); // empty for a disc image: the window copies it
+    if (runDir.isEmpty() && given.isEmpty() && !parser.isSet(setupOption))
+        runDir = qe::findRunDir(settings.value(QStringLiteral("runDir")).toString());
+    if (runDir.isEmpty()) {
+        FirstRunWindow window(given);
+        if (window.exec() != QDialog::Accepted)
             return 1;
-        runDir = findRunDir(picked);
-        if (runDir.isEmpty())
-            QMessageBox::warning(nullptr, QStringLiteral("QwertyEngine"), QStringLiteral("mavis.res was not found in that folder."));
+        runDir = window.runDir();
     }
     settings.setValue(QStringLiteral("runDir"), runDir);
 
@@ -71,6 +61,7 @@ int main(int argc, char *argv[])
     QString error;
     if (!install.open(runDir, &error)) {
         QMessageBox::critical(nullptr, QStringLiteral("QwertyEngine"), error);
+        settings.remove(QStringLiteral("runDir")); // the next start asks for the game files again
         return 1;
     }
 
