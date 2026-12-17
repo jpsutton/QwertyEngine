@@ -18,6 +18,10 @@
 
 int main(int argc, char *argv[])
 {
+    // The AVI videos (Indeo 3) have no hardware decoder, but Qt's FFmpeg backend can still set up GPU decoding
+    // and show a black picture when that fails; plain software decoding is all 320x240 needs.
+    if (!qEnvironmentVariableIsSet("QT_FFMPEG_DECODING_HW_DEVICE_TYPES"))
+        qputenv("QT_FFMPEG_DECODING_HW_DEVICE_TYPES", "none");
     QApplication app(argc, argv);
     QApplication::setApplicationName(QStringLiteral("QwertyEngine"));
     QApplication::setApplicationVersion(QLatin1StringView(qe::kVersion));
