@@ -152,6 +152,12 @@ jobs:
         with:
           name: qwertyengine-linux
           path: appimage
+      # A desktop Ubuntu has these (Mesa, xkbcommon); the runner image does not, and
+      # the AppImage doesn't bundle the system graphics libraries.
+      - name: Desktop libraries
+        run: |
+          sudo apt-get update >/dev/null
+          sudo apt-get install -y --no-install-recommends libopengl0 libegl1 libxkbcommon-x11-0 libxcb-cursor0 >/dev/null
       - name: Start the AppImage
         env:
           # No FUSE on the runner: the AppImage runs by extracting itself.
