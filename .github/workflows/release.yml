@@ -7,8 +7,9 @@
 #   - Windows: QwertyEngine.exe is Authenticode-signed with the same certificate,
 #     then wrapped in the NSIS installer, whose uninstaller and setup .exe are
 #     signed too. The release ships the installer and the portable zip.
-#   - Linux: the AppImages, the Flatpak bundle and the Arch package get only the
-#     GPG signature below; jpsutton/arch-repo republishes the Arch package.
+#   - Linux: the AppImages, the Flatpak bundle, the Ubuntu 26.04 .deb and the Arch
+#     package get only the GPG signature below; jpsutton/arch-repo republishes the
+#     Arch package.
 #   - Every file: a detached GPG signature (QWERTYENGINE_GPG_KEY), plus a signed SHA256SUMS.
 # Then it tags the release v<version>, creates a GitHub Release with all of it and
 # tells jpsutton/arch-repo to publish.
@@ -75,6 +76,7 @@ jobs:
       windows: ${{ steps.build.outputs.windows }}
       flatpak: ${{ steps.build.outputs.flatpak }}
       linux_arm64: ${{ steps.build.outputs.linux_arm64 }}
+      ubuntu: ${{ steps.build.outputs.ubuntu }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -139,7 +141,7 @@ jobs:
               exit 1
             }
           done
-          for pair in macos:macos windows:windows flatpak:flatpak linux_arm64:linux-appimage-arm64; do
+          for pair in macos:macos windows:windows flatpak:flatpak linux_arm64:linux-appimage-arm64 ubuntu:linux-ubuntu; do
             key=${pair%%:*}
             job=${pair#*:}
             if [ "$(conclusion "$job")" = success ]; then
@@ -244,11 +246,13 @@ jobs:
           WINDOWS: ${{ needs.sign-windows.result }}
           FLATPAK: ${{ needs.prepare.outputs.flatpak }}
           LINUX_ARM64: ${{ needs.prepare.outputs.linux_arm64 }}
+          UBUNTU: ${{ needs.prepare.outputs.ubuntu }}
         run: |
           set -euo pipefail
           gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n qwertyengine-linux -D dist
           gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n qwertyengine-arch -D dist
           [ "$LINUX_ARM64" = true ] && gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n qwertyengine-linux-arm64 -D dist
+          [ "$UBUNTU" = true ] && gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n qwertyengine-ubuntu -D dist
           [ "$FLATPAK" = true ] && gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n qwertyengine-flatpak -D dist
           for platform in macos windows; do
             result=MACOS; [ "$platform" = windows ] && result=WINDOWS
