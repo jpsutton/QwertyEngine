@@ -48,9 +48,17 @@ QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
 
 Releases are on the [Releases page](https://github.com/jpsutton/QwertyEngine/releases):
 AppImages (x86_64, arm64), a Flatpak bundle, an Arch package (also in
-[jpsutton/arch-repo](https://github.com/jpsutton/arch-repo)), a Windows
-installer and portable zip, and a macOS app for Apple silicon. See
-[docs/verifying-downloads.md](docs/verifying-downloads.md) to check them.
+[jpsutton/arch-repo](https://github.com/jpsutton/arch-repo)), a `.deb` for
+Ubuntu 26.04, a Windows installer and portable zip, and a macOS app for Apple
+silicon. See [docs/verifying-downloads.md](docs/verifying-downloads.md) to check
+them.
+
+On Ubuntu 26.04, install the `.deb` with apt, which also pulls in the Qt 6
+packages it needs:
+
+```sh
+sudo apt install ./qwertyengine_<version>_amd64.deb
+```
 
 ## License
 
