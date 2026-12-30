@@ -5,7 +5,9 @@
 #     linux-appimage  x86_64 AppImage
 #     linux-arch      Arch package, republished by jpsutton/arch-repo
 #   best effort (a release ships them if they built):
-#     linux-appimage-arm64, flatpak, windows (+ windows-installer), macos
+#     linux-ubuntu (.deb for Ubuntu 26.04) and linux-appimage-ubuntu (the AppImage
+#     started on 26.04), linux-appimage-arm64, flatpak, windows (+ windows-installer),
+#     macos
 #   macos is also a required check on main (branch protection), so the pull request
 #   cannot merge without it. GitHub's arm64 macOS runners sometimes never pick the
 #   job up; re-run it on the pull request rather than release without macOS.
@@ -109,6 +111,54 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
+
+  # The .deb for Ubuntu 26.04, built and tested against the distribution's own Qt
+  # (6.10), then installed with apt and started. Runs on GitHub's 26.04 runner
+  # rather than in an ubuntu:26.04 container, which would pull from Docker Hub.
+  linux-ubuntu:
+    needs: changes
+    # Runs unless changes found docs only; if changes itself failed, this still runs.
+    if: ${{ !cancelled() && needs.changes.outputs.source != 'false' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Package
+        run: scripts/ci/package-deb.sh dist
+      - name: Install
+        run: sudo apt-get install -y ./dist/*.deb
+      - name: Start the installed app
+        run: scripts/ci/smoke-linux.sh qwertyengine
+      - uses: actions/upload-artifact@v7
+        with:
+          name: qwertyengine-ubuntu
+          path: dist/*.deb
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  # The x86_64 AppImage, started on Ubuntu 26.04 (it is built on 24.04, so this
+  # shows it still runs on the newer distribution).
+  linux-appimage-ubuntu:
+    needs: [changes, linux-appimage]
+    if: ${{ !cancelled() && needs.changes.outputs.source != 'false' && needs.linux-appimage.result == 'success' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/ci
+      - uses: actions/download-artifact@v7
+        with:
+          name: qwertyengine-linux
+          path: appimage
+      - name: Start the AppImage
+        env:
+          # No FUSE on the runner: the AppImage runs by extracting itself.
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: |
+          chmod +x appimage/*.AppImage
+          scripts/ci/smoke-linux.sh appimage/*.AppImage
 
   flatpak:
     needs: changes

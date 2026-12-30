@@ -1,0 +1,5 @@
+# GitHub's ubuntu-26.04 runner is generally available, but the actionlint release
+# this repo's checks run does not list the label yet.
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04
